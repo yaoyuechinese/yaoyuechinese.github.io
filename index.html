@@ -1317,15 +1317,34 @@
     /* ===== Ô ĐIỀN TỰ (田字格) DẠNG BÀI CHỌN NÉT / BỘ THỦ CÒN THIẾU (HSK 3.0) ===== */
     .tzg-word {
       display: inline-flex;
-      align-items: flex-end;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: center;
-      flex-wrap: nowrap;
       border-radius: 10px;
       overflow: hidden;
       border: 2px solid #2F7A9C;
       background: #FFFFFF;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     }
+    .tzg-row {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+    .tzg-py-full {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1E3A5F;
+      background: #F0F9FF;
+      border-bottom: 1.5px solid #2F7A9C;
+      padding: 3px 8px;
+      white-space: nowrap;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .tzg-sm .tzg-py-full { font-size: 11px; padding: 2px 6px; }
+    .tzg-lg .tzg-py-full { font-size: 14px; padding: 4px 10px; }
     .tzg-cell {
       display: flex;
       flex-direction: column;
@@ -10501,40 +10520,29 @@
         return document.documentElement.getAttribute("data-site-lang") === "zh";
       }
 
-      // Tách Pinyin theo đúng số chữ Hán của từ (hỗ trợ cả dạng có dấu cách và viết liền như "fángjiān")
+      // Tách Pinyin theo đúng số chữ Hán của từ (hỗ trợ cả dạng có dấu cách, gạch nối thành ngữ như "yìzhēn-jiànxiě", NFC/NFD, âm uốn lưỡi r)
       function splitPinyinSyllables(pinyin, charCount) {
-        const clean = String(pinyin || "").split("|")[0].split("/")[0].replace(/[（(][^）)]*[）)]/g, "").trim();
+        const clean = String(pinyin || "").normalize("NFC").split("|")[0].split("/")[0].replace(/[（(][^）)]*[）)]/g, "").trim();
         if (!clean) return Array(charCount).fill("");
-        const spaceParts = clean.split(/[\s'’·-]+/).filter(Boolean);
+        const spaceParts = clean.split(/[\s'’‘·\-–—_,，、]+/).filter(Boolean);
         if (spaceParts.length === charCount) return spaceParts;
         if (charCount === 1) return [clean];
 
-        // Tách âm tiết viết liền theo nguyên tắc Pinyin chuẩn
-        const normV = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
-        const sylRegex = new RegExp(
-          "(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?" +
-          "(?:iang|iong|uang|uang|ueng|ang|eng|ing|ong|iao|iou|uai|uei|ian|uan|üan|van|ai|ei|ao|ou|an|en|in|un|ün|ia|ie|ua|uo|üe|ve|er|[" + normV + "])" +
-          "(?:(?=[bpmfdtnlgkhjqxrzcsyw]|$)|(?=['’]))",
-          "gi"
-        );
-        // Nếu tách đơn giản hơn bằng bộ âm tiết chuẩn không dấu + map lại vị trí gốc
         const stripMap = {
           "ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
           "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
           "ū":"u","ú":"u","ǔ":"u","ù":"u","ǖ":"v","ǘ":"v","ǚ":"v","ǜ":"v","ü":"v"
         };
-        const rawChars = Array.from(clean.replace(/[\s'’·-]+/g, ""));
-        const ascii = rawChars.map(ch => stripMap[ch.toLowerCase()] || ch.toLowerCase()).join("");
         const VALID_SYLS = new Set([
           "a","o","e","er","ai","ei","ao","ou","an","en","ang","eng",
           "ba","bo","bai","bei","bao","ban","ben","bang","beng","bi","bie","biao","bian","bin","bing","bu",
           "pa","po","pai","pei","pao","pou","pan","pen","pang","peng","pi","pie","piao","pian","pin","ping","pu",
           "ma","mo","me","mai","mei","mao","mou","man","men","mang","meng","mi","mie","miao","miu","mian","min","ming","mu",
           "fa","fo","fei","fou","fan","fen","fang","feng","fu",
-          "da","de","dai","dei","dao","dou","dan","den","dang","deng","dong","di","die","diao","diu","dian","ding","du","duo","dui","duan","dun",
+          "da","de","dai","dei","dao","dou","dan","den","dang","deng","dong","di","dia","die","diao","diu","dian","ding","du","duo","dui","duan","dun",
           "ta","te","tai","tei","tao","tou","tan","tang","teng","tong","ti","tie","tiao","tian","ting","tu","tuo","tui","tuan","tun",
-          "na","ne","nai","nei","nao","nou","nan","nen","nang","neng","nong","ni","nie","niao","niu","nian","nin","niang","ning","nu","nuo","nuan","nv","nve",
-          "la","le","lai","lei","lao","lou","lan","lang","leng","long","li","lia","lie","liao","liu","lian","lin","liang","ling","lu","luo","luan","lun","lv","lve",
+          "na","ne","nai","nei","nao","nou","nan","nen","nang","neng","nong","ni","nie","niao","niu","nian","nin","niang","ning","nu","nuo","nuan","nv","nve","nue",
+          "la","le","lo","lai","lei","lao","lou","lan","lang","leng","long","li","lia","lie","liao","liu","lian","lin","liang","ling","lu","luo","luan","lun","lv","lve","lue",
           "ga","ge","gai","gei","gao","gou","gan","gen","gang","geng","gong","gu","gua","guo","guai","gui","guan","gun","guang",
           "ka","ke","kai","kei","kao","kou","kan","ken","kang","keng","kong","ku","kua","kuo","kuai","kui","kuan","kun","kuang",
           "ha","he","hai","hei","hao","hou","han","hen","hang","heng","hong","hu","hua","huo","huai","hui","huan","hun","huang",
@@ -10548,34 +10556,74 @@
           "za","ze","zi","zai","zei","zao","zou","zan","zen","zang","zeng","zong","zu","zuo","zui","zuan","zun",
           "ca","ce","ci","cai","cao","cou","can","cen","cang","ceng","cong","cu","cuo","cui","cuan","cun",
           "sa","se","si","sai","sao","sou","san","sen","sang","seng","song","su","suo","sui","suan","sun",
-          "ya","yo","ye","yai","yao","you","yan","yin","yang","ying","yong","yu","yue","yuan","yun",
+          "yi","ya","yo","ye","yai","yao","you","yan","yin","yang","ying","yong","yu","yue","yuan","yun",
           "wa","wo","wai","wei","wan","wen","wang","weng","wu"
         ]);
 
-        // DP tách đúng charCount âm tiết hợp lệ
-        const n = ascii.length;
-        const memo = {};
-        function dp(pos, rem) {
-          const key = pos + ":" + rem;
-          if (key in memo) return memo[key];
-          if (rem === 0) return pos === n ? [] : null;
-          if (pos >= n) return null;
-          for (let len = Math.min(6, n - pos); len >= 1; len--) {
-            const sub = ascii.slice(pos, pos + len);
-            if (VALID_SYLS.has(sub)) {
-              const rest = dp(pos + len, rem - 1);
-              if (rest !== null) {
-                memo[key] = [rawChars.slice(pos, pos + len).join(""), ...rest];
-                return memo[key];
+        // Hàm DP tách 1 đoạn viết liền thành đúng targetCnt âm tiết (hỗ trợ cả âm uốn lưỡi -r và đứng riêng r)
+        function splitChunk(chunkStr, targetCnt) {
+          const rawChars = Array.from(chunkStr);
+          const ascii = rawChars.map(ch => stripMap[ch.toLowerCase()] || ch.toLowerCase()).join("");
+          const n = ascii.length;
+          const memo = {};
+          function isSyl(s) {
+            if (VALID_SYLS.has(s)) return true;
+            if (s === "r") return true;
+            if (s.length >= 2 && s.endsWith("r") && VALID_SYLS.has(s.slice(0, -1))) return true;
+            return false;
+          }
+          function dp(pos, rem) {
+            const key = pos + ":" + rem;
+            if (key in memo) return memo[key];
+            if (rem === 0) return pos === n ? [] : null;
+            if (pos >= n) return null;
+            for (let len = Math.min(7, n - pos); len >= 1; len--) {
+              const sub = ascii.slice(pos, pos + len);
+              if (isSyl(sub)) {
+                const rest = dp(pos + len, rem - 1);
+                if (rest !== null) {
+                  memo[key] = [rawChars.slice(pos, pos + len).join(""), ...rest];
+                  return memo[key];
+                }
               }
             }
+            memo[key] = null;
+            return null;
           }
-          memo[key] = null;
-          return null;
+          return dp(0, targetCnt);
         }
-        const splitRes = dp(0, charCount);
+
+        // Ưu tiên tách tôn trọng dấu cách / gạch nối (vd: "yìzhēn-jiànxiě" -> 2 cụm, mỗi cụm 2 âm tiết)
+        if (spaceParts.length > 1 && spaceParts.length < charCount) {
+          const chunkMemo = {};
+          function splitGroups(gIdx, rem) {
+            const k = gIdx + ":" + rem;
+            if (k in chunkMemo) return chunkMemo[k];
+            if (gIdx === spaceParts.length) return rem === 0 ? [] : null;
+            const leftGroups = spaceParts.length - gIdx - 1;
+            const maxTake = rem - leftGroups;
+            for (let take = 1; take <= maxTake; take++) {
+              const partRes = splitChunk(spaceParts[gIdx], take);
+              if (partRes) {
+                const rest = splitGroups(gIdx + 1, rem - take);
+                if (rest) {
+                  chunkMemo[k] = [...partRes, ...rest];
+                  return chunkMemo[k];
+                }
+              }
+            }
+            chunkMemo[k] = null;
+            return null;
+          }
+          const grpRes = splitGroups(0, charCount);
+          if (grpRes && grpRes.length === charCount) return grpRes;
+        }
+
+        const joined = clean.replace(/[\s'’‘·\-–—_,，、]+/g, "");
+        const splitRes = splitChunk(joined, charCount);
         if (splitRes && splitRes.length === charCount) return splitRes;
-        // Fallback nếu không tách đều được: trả mảng có chuỗi ở giữa
+
+        // Fallback gọn đẹp: 1 thanh Pinyin duy nhất trải ngang toàn bộ từ (không dồn lệch vào ô đầu)
         const fb = Array(charCount).fill("");
         fb[0] = clean;
         return fb;
@@ -10752,12 +10800,13 @@
         const sizeCls = size === "sm" ? "tzg-sm" : (size === "lg" ? "tzg-lg" : "");
 
         const cellsHtml = q.chars.map((ch, idx) => {
-          const py = q.spanAllPy ? (idx === 0 ? q.pinyin : "·") : (q.syllables[idx] || "");
+          const py = q.spanAllPy ? "" : (q.syllables[idx] || "");
+          const pyBar = q.spanAllPy ? "" : `<div class="tzg-py">${escapeHtml(py)}</div>`;
           const isTarget = idx === q.charIdx;
           if (!isTarget) {
             return `
               <div class="tzg-cell">
-                <div class="tzg-py">${escapeHtml(py)}</div>
+                ${pyBar}
                 <div class="tzg-box"><span class="tzg-char">${escapeHtml(ch)}</span></div>
               </div>
             `;
@@ -10765,14 +10814,14 @@
           if (revealed) {
             return `
               <div class="tzg-cell tzg-cell-solved">
-                <div class="tzg-py">${escapeHtml(py)}</div>
+                ${pyBar}
                 <div class="tzg-box"><span class="tzg-char">${escapeHtml(ch)}</span></div>
               </div>
             `;
           }
           return `
             <div class="tzg-cell tzg-cell-target">
-              <div class="tzg-py">${escapeHtml(py)}</div>
+              ${pyBar}
               <div class="tzg-box tzg-lay-${q.layout}">
                 <span class="tzg-part">${escapeHtml(q.keep)}</span>
                 <span class="tzg-slot">${filledPart ? escapeHtml(filledPart) : "?"}</span>
@@ -10781,7 +10830,8 @@
           `;
         }).join("");
 
-        return `<div class="tzg-word ${sizeCls}">${cellsHtml}</div>`;
+        const fullHeader = q.spanAllPy ? `<div class="tzg-py-full">${escapeHtml(q.pinyin)}</div>` : "";
+        return `<div class="tzg-word ${sizeCls}">${fullHeader}<div class="tzg-row">${cellsHtml}</div></div>`;
       }
 
       function formatExplain(q) {
