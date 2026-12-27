@@ -22,6 +22,7 @@
 
   </script>
   <script src="./exams/hsk4_01.js"></script>
+  <script src="./exams/hsk5_01.js"></script>
   <script src="./exams/hsk6_01.js"></script>
   <script src="./exams/hsk6_02.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -16912,6 +16913,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
+    function getEmbeddedHsk5Sample01() {
+      return Array.isArray(window.EMBEDDED_HSK5_SAMPLE_01)
+        ? window.EMBEDDED_HSK5_SAMPLE_01.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk6Sample01() {
       return Array.isArray(window.EMBEDDED_HSK6_SAMPLE_01)
         ? window.EMBEDDED_HSK6_SAMPLE_01.map(normalizeExamRowAssets)
@@ -16924,7 +16931,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17035,6 +17042,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           "714802146",
           "162403973",
           "476992470",
+          "1184621703", // HSK4_SAMPLE_01
+          "1529345542", // HSK5_SAMPLE_01
           "1739808538", // HSK6_SAMPLE_01
           "523269858"   // HSK6_MOCK_02
         ]));
@@ -17096,6 +17105,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const fallbackOthers = EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID));
           const fallbackHsk2 = !hasHsk2InSheet ? EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets) : [];
           const fallbackHsk4 = !seenExamIds.has("HSK4_SAMPLE_01") ? getEmbeddedHsk4Sample01() : [];
+          const fallbackHsk5 = !seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : [];
           const fallbackHsk6 = [
             ...(!seenExamIds.has("HSK6_SAMPLE_01") ? getEmbeddedHsk6Sample01() : []),
             ...(!seenExamIds.has("HSK6_MOCK_02") ? getEmbeddedHsk6Mock02() : [])
@@ -17114,7 +17124,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               }));
             fallbackHsk3 = [...fallbackHsk3, ...noiSupplement];
           }
-          allExamQuestions = [...collectedFromGids, ...fallbackHsk2, ...fallbackHsk3, ...fallbackHsk4, ...fallbackHsk6, ...fallbackOthers];
+          allExamQuestions = [...collectedFromGids, ...fallbackHsk2, ...fallbackHsk3, ...fallbackHsk4, ...fallbackHsk5, ...fallbackHsk6, ...fallbackOthers];
           if (badge && isCurrentUserAdmin()) badge.textContent = `• Sẵn sàng ${allExamQuestions.length} câu hỏi đề thi`;
           if (notify && isCurrentUserAdmin()) showToast(`✅ Đã tải ${collectedFromGids.length} câu hỏi đề thi từ Google Sheet!`, "lantern");
           renderExamLobby();
@@ -17123,7 +17133,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17156,8 +17166,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       }).join("");
     }
 
-    const EXAM_OPEN_FIRST_LEVELS = new Set(["1", "2", "3", "4", "7-9"]);
-    const EXAM_ALL_LOCKED_LEVELS = new Set(["5"]);
+    const EXAM_OPEN_FIRST_LEVELS = new Set(["1", "2", "3", "4", "5", "7-9"]);
+    const EXAM_ALL_LOCKED_LEVELS = new Set([]);
     const EXAM_EXTRA_UNLOCKED_SLOTS = {
       "6": new Set([1, 2])
     };
@@ -17406,23 +17416,24 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk2 = lvlStr === "2" || /^HSK2/i.test(examIdStr);
         const isHsk3 = lvlStr === "3" || /^HSK3/i.test(examIdStr);
         const isHsk4 = lvlStr === "4" || /^HSK4/i.test(examIdStr);
+        const isHsk5 = lvlStr === "5" || /^HSK5/i.test(examIdStr);
         const isHsk6 = lvlStr === "6" || /^HSK6/i.test(examIdStr);
-        const ngheMin = isHsk1 ? 15 : isHsk2 ? 20 : isHsk3 ? 23 : isHsk4 ? 25 : isHsk6 ? 35 : 30;
-        const docMin  = isHsk1 ? 17 : isHsk2 ? 25 : isHsk3 ? 30 : isHsk4 ? 30 : 40;
-        const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : isHsk4 ? 25 : isHsk6 ? 45 : 30;
-        const noiMin  = isHsk6 ? 23 : isHsk4 ? 20 : isHsk3 ? 15 : 15;
-        const hasOralBreak = isHsk4 || isHsk6;
+        const ngheMin = isHsk1 ? 15 : isHsk2 ? 20 : isHsk3 ? 23 : isHsk4 ? 25 : isHsk5 ? 30 : isHsk6 ? 35 : 30;
+        const docMin  = isHsk1 ? 17 : isHsk2 ? 25 : isHsk3 ? 30 : isHsk4 ? 30 : isHsk5 ? 35 : 40;
+        const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : isHsk4 ? 25 : isHsk5 ? 40 : isHsk6 ? 45 : 30;
+        const noiMin  = (isHsk5 || isHsk6) ? 23 : isHsk4 ? 20 : isHsk3 ? 15 : 15;
+        const hasOralBreak = isHsk4 || isHsk5 || isHsk6;
 
         const stages = [];
         const skillConfigs = [
           { id: "S_NGHE", phase: 1, title: "一、听力", skill: "Nghe", minutes: ngheMin, filter: q => q.Skill === "Nghe", breakAfterSeconds: 0 },
           { id: "S_DOC",  phase: 1, title: "二、阅读", skill: "Đọc",  minutes: docMin,  filter: q => q.Skill === "Đọc", breakAfterSeconds: 0 },
           {
-            id: "S_VIET", phase: 1, title: (isHsk4 || isHsk6) ? "三、写作" : "三、书写", skill: "Viết", minutes: vietMin,
+            id: "S_VIET", phase: 1, title: (isHsk4 || isHsk5 || isHsk6) ? "三、写作" : "三、书写", skill: "Viết", minutes: vietMin,
             filter: q => q.Skill === "Viết",
             breakAfterSeconds: hasOralBreak ? 30 * 60 : 0,
             breakTitle: hasOralBreak ? "第一阶段与第二阶段之间休息（30分钟）" : "",
-            breakNextText: isHsk6 ? "下一考试部分：第二阶段 • 四、口语（23分钟）" : isHsk4 ? "下一考试部分：第二阶段 • 四、口语（20分钟）" : "",
+            breakNextText: (isHsk5 || isHsk6) ? "下一考试部分：第二阶段 • 四、口语（23分钟）" : isHsk4 ? "下一考试部分：第二阶段 • 四、口语（20分钟）" : "",
             allowStudentSkipBreak: hasOralBreak
           },
           { id: "S_NOI",  phase: 2, title: "四、口语", skill: "Nói",  minutes: noiMin,  filter: q => q.Skill === "Nói", breakAfterSeconds: 0, isUnifiedOralStage: true }
@@ -17928,6 +17939,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk2Level = qLvl === "2" || /^HSK2/i.test(qEid);
         const isHsk3Level = qLvl === "3" || /^HSK3/i.test(qEid);
         const isHsk4Level = qLvl === "4" || /^HSK4/i.test(qEid);
+        const isHsk5Level = qLvl === "5" || /^HSK5/i.test(qEid);
         const isHsk6Level = qLvl === "6" || /^HSK6/i.test(qEid);
         const qNo = parseInt(q.Question_No, 10) || (idx + 1);
 
@@ -17995,6 +18007,14 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               if ([6, 11].includes(qNo)) startNew = true;
             } else if (partName.includes("第二部分")) {
               if ([21, 27].includes(qNo)) startNew = true;
+            } else if (realCount >= 5) {
+              startNew = true;
+            }
+          } else if (isHsk5Level) {
+            if (partName.includes("第一部分")) {
+              if ([6, 11, 16].includes(qNo)) startNew = true;
+            } else if (partName.includes("第二部分")) {
+              if ([24, 28, 32].includes(qNo)) startNew = true;
             } else if (realCount >= 5) {
               startNew = true;
             }
@@ -18075,6 +18095,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return Boolean(activeExamSession && (String(activeExamSession.level || "").trim() === "4" || /^HSK4/i.test(String(activeExamSession.examId || ""))));
     }
 
+    function isCurrentExamHsk5() {
+      return Boolean(activeExamSession && (String(activeExamSession.level || "").trim() === "5" || /^HSK5/i.test(String(activeExamSession.examId || ""))));
+    }
+
     function isCurrentExamHsk6() {
       return Boolean(activeExamSession && (String(activeExamSession.level || "").trim() === "6" || /^HSK6/i.test(String(activeExamSession.examId || ""))));
     }
@@ -18112,6 +18136,13 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         if (num === 74 || num === 75) return 330; // 回答问题：3.5 phút chuẩn bị (210s) + 2 phút nói (120s)
         return 120;
       }
+      if (isCurrentExamHsk5()) {
+        const num = parseInt(n, 10);
+        if (num === 73 || num === 74) return 90;  // 听后复述：1.5 phút (90s, không chuẩn bị)
+        if (num === 75) return 300;               // 看图说话：3 phút chuẩn bị (180s) + 2 phút nói (120s)
+        if (num === 76 || num === 77) return 360; // 回答问题：3.5 phút chuẩn bị (210s) + 2.5 phút nói (150s)
+        return 150;
+      }
       if (isCurrentExamHsk6()) {
         const num = parseInt(n, 10);
         if (num === 83 || num === 84) return 90;  // 听后复述：1.5 phút (90s)
@@ -18137,6 +18168,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const num = parseInt(n, 10);
         return num >= 71 && num <= 75;
       }
+      if (isCurrentExamHsk5()) {
+        const num = parseInt(n, 10);
+        return num >= 73 && num <= 77;
+      }
       if (isCurrentExamHsk6()) {
         const num = parseInt(n, 10);
         return num >= 83 && num <= 87;
@@ -18153,6 +18188,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       if (isCurrentExamHsk4()) {
         const num = parseInt(n, 10);
         return num >= 71 && num <= 75;
+      }
+      if (isCurrentExamHsk5()) {
+        const num = parseInt(n, 10);
+        return num >= 73 && num <= 77;
       }
       if (isCurrentExamHsk6()) {
         const num = parseInt(n, 10);
@@ -18484,6 +18523,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       let customPartHint = partInstructionMap[realFirstQ.Question_Type] || "请完成以下试题。";
       const isHsk3Cur = String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""));
       const isHsk4Cur = String(s.level || "").trim() === "4" || /^HSK4/i.test(String(s.examId || ""));
+      const isHsk5Cur = String(s.level || "").trim() === "5" || /^HSK5/i.test(String(s.examId || ""));
       const isHsk6Cur = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
       if (isHsk2Cur && cluster.part.includes("书写") && cluster.part.includes("第一部分")) {
         customPartHint = "请选择正确的笔画或部件（A–F），补全词语中的缺笔汉字。";
@@ -18509,6 +18549,23 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           if (firstQNum === 71 || firstQNum === 72) customPartHint = "听后复述。请听完录音后用自己的话复述主要内容（无准备时间，每题40秒）。";
           else if (firstQNum === 73) customPartHint = "看图说话。请根据三幅图片内容讲述完整故事（准备3分钟，作答2分钟）。";
           else customPartHint = "回答问题。请就题目提出的话题发表观点并说明理由（准备3.5分钟，回答2分钟）。";
+        }
+      } else if (isHsk5Cur) {
+        if (stage.skill === "Nghe") {
+          customPartHint = "请根据所听内容选出正确答案。";
+        } else if (stage.skill === "Đọc") {
+          if (cluster.part.includes("第一部分")) customPartHint = "选词或选句填空。请选出最恰当的选项填入空白处。";
+          else if (cluster.part.includes("第二部分")) customPartHint = "段落排序。请将 A–E 五个段落按正确逻辑顺序排列。";
+          else customPartHint = "阅读理解。请根据短文内容选出正确答案。";
+        } else if (stage.skill === "Viết") {
+          customPartHint = cluster.part.includes("第一部分")
+            ? "看图写作。请根据四幅图片写一篇不少于100字的故事。"
+            : "话题作文。请围绕题目写一篇不少于200字的短文。";
+        } else if (stage.skill === "Nói") {
+          const firstQNum = parseInt(String(realFirstQ.Question_No || ""), 10);
+          if (firstQNum === 73 || firstQNum === 74) customPartHint = "听后复述。请听完录音短文后用自己的话复述主要内容（无准备时间，每题1.5分钟）。";
+          else if (firstQNum === 75) customPartHint = "看图说话。请根据三幅图片内容讲述完整故事（准备3分钟，作答2分钟）。";
+          else customPartHint = "回答问题。请就题目提出的话题发表观点并说明理由（准备3.5分钟，回答2.5分钟）。";
         }
       } else if (isHsk6Cur) {
         if (stage.skill === "Nghe") {
@@ -18548,6 +18605,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk2Exam = curExamLvl === "2" || /^HSK2/i.test(curExamId);
         const isHsk3Exam = curExamLvl === "3" || /^HSK3/i.test(curExamId);
         const isHsk4Exam = curExamLvl === "4" || /^HSK4/i.test(curExamId);
+        const isHsk5Exam = curExamLvl === "5" || /^HSK5/i.test(curExamId);
         const isHsk6Exam = curExamLvl === "6" || /^HSK6/i.test(curExamId);
         const dynamicListenList = buildDynamicAudioSlugCandidates(curExamId, "");
         const defaultAudioList = isHsk1Exam
@@ -18589,6 +18647,20 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                           "hsk4_sample01.mp3",
                           "audio/hsk4_01.m4a",
                           "hsk4_01.m4a"
+                        ]
+                      : [])
+                  ]
+              : isHsk5Exam
+                ? [
+                    ...dynamicListenList,
+                    ...(extractExamSlotNum(curExamId) === 1
+                      ? [
+                          "audio/hsk5_sample01.m4a",
+                          "hsk5_sample01.m4a",
+                          "audio/hsk5_sample01.mp3",
+                          "hsk5_sample01.mp3",
+                          "audio/hsk5_01.m4a",
+                          "hsk5_01.m4a"
                         ]
                       : [])
                   ]
@@ -18704,9 +18776,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const speakPromptPlayer = document.getElementById("exam-speak-prompt-player");
       const isHsk3SpeakStage = (String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""))) && stage.skill === "Nói";
       const isHsk4SpeakStage = (String(s.level || "").trim() === "4" || /^HSK4/i.test(String(s.examId || ""))) && stage.skill === "Nói";
+      const isHsk5SpeakStage = (String(s.level || "").trim() === "5" || /^HSK5/i.test(String(s.examId || ""))) && stage.skill === "Nói";
       const isHsk6SpeakStage = (String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""))) && stage.skill === "Nói";
       const isUnifiedOral = Boolean(stage.isUnifiedOralStage || stage.id === "P2_KOUSHI" || stage.skill === "Nói");
-      const hasPromptAudioQ = isHsk3SpeakStage || isHsk4SpeakStage || isHsk6SpeakStage || isUnifiedOral || cluster.questions.some(qq => isSpeakingPromptAudioQuestion(qq.Question_No));
+      const hasPromptAudioQ = isHsk3SpeakStage || isHsk4SpeakStage || isHsk5SpeakStage || isHsk6SpeakStage || isUnifiedOral || cluster.questions.some(qq => isSpeakingPromptAudioQuestion(qq.Question_No));
       if (hasPromptAudioQ && speakPromptBar && speakPromptPlayer) {
         speakPromptBar.classList.remove("hidden");
         const rawSpeakMedia = ((cluster.mediaUrl && !isLikelyImageUrl(cluster.mediaUrl)) ? cluster.mediaUrl : (s.globalSpeakAudioUrl || "")).trim();
@@ -18730,6 +18803,20 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                       "hsk4_sample01_speak.mp3",
                       "audio/hsk4_01_speak.m4a",
                       "hsk4_01_speak.m4a"
+                    ]
+                  : [])
+              ]
+          : isHsk5SpeakStage
+            ? [
+                ...dynamicSpeakList,
+                ...(extractExamSlotNum(s.examId) === 1
+                  ? [
+                      "audio/hsk5_sample01_speak.m4a",
+                      "hsk5_sample01_speak.m4a",
+                      "audio/hsk5_sample01_speak.mp3",
+                      "hsk5_sample01_speak.mp3",
+                      "audio/hsk5_01_speak.m4a",
+                      "hsk5_01_speak.m4a"
                     ]
                   : [])
               ]
@@ -19145,9 +19232,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const nStr = String(qNo).trim();
           const isHsk3Q = String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""));
           const isHsk4Q = String(s.level || "").trim() === "4" || /^HSK4/i.test(String(s.examId || ""));
+          const isHsk5Q = String(s.level || "").trim() === "5" || /^HSK5/i.test(String(s.examId || ""));
           const isHsk6Q = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
           const qNumInt = parseInt(nStr, 10);
-          const isTransSpeak = !isHsk4Q && !isHsk6Q && ((q.Skill === "Dịch") || String(q.Part || "").includes("口译") || (q.Question_Type === "SPEAK" && (nStr === "85" || nStr === "86")));
+          const isTransSpeak = !isHsk4Q && !isHsk5Q && !isHsk6Q && ((q.Skill === "Dịch") || String(q.Part || "").includes("口译") || (q.Question_Type === "SPEAK" && (nStr === "85" || nStr === "86")));
           const savedScratch = (activeExamSession && activeExamSession.speakDrafts && activeExamSession.speakDrafts[nStr]) || "";
           {
           const isHsk3SpeakCompact = isHsk3Q && qNumInt >= 71 && qNumInt <= 85;
@@ -19163,6 +19251,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                 : qNumInt === 73
                   ? `口语第二部分（看图说话）• 第3题：准备 3 分钟（03:00）+ 录音作答 2 分钟（02:00）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
                   : `口语第三部分（回答问题）• 第${qNumInt - 70}题：准备 3.5 分钟（03:30）+ 录音作答 2 分钟（02:00）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+            : isHsk5Q
+              ? (qNumInt === 73 || qNumInt === 74)
+                ? `口语第一部分（听后复述）• 第${qNumInt - 72}题：听完短文后直接复述（无准备时间），限时 1.5 分钟（01:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                : qNumInt === 75
+                  ? `口语第二部分（看图说话）• 第3题：准备 3 分钟（03:00）+ 录音作答 2 分钟（02:00）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                  : `口语第三部分（回答问题）• 第${qNumInt - 72}题：准备 3.5 分钟（03:30）+ 录音作答 2.5 分钟（02:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
             : isHsk6Q
               ? (qNumInt === 83 || qNumInt === 84)
                 ? `口语第一部分（听后复述）• 第${qNumInt - 82}题：听完短文后直接复述（无准备时间），限时 1.5 分钟（01:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
@@ -19188,6 +19282,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   : (qNumInt === 74 || qNumInt === 75)
                     ? "⏳ 开始准备（3.5分钟后自动录音）"
                     : "🎤 开始复述录音（无准备 • 00:40）")
+            : isHsk5Q
+              ? (qNumInt === 75
+                  ? "⏳ 开始准备（3分钟后自动录音）"
+                  : (qNumInt === 76 || qNumInt === 77)
+                    ? "⏳ 开始准备（3.5分钟后自动录音）"
+                    : "🎤 开始复述录音（无准备 • 01:30）")
             : isHsk6Q
               ? (qNumInt === 85
                   ? "⏳ 开始准备（3分钟后自动录音）"
@@ -19292,6 +19392,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           } else if (isCurrentExamHsk4()) {
             if (qKey === "73") phaseEl.textContent = "⏳ 请观察上方三幅图片，听到提示后点击“开始准备（3分钟后自动录音）”";
             else phaseEl.textContent = "⏳ 请阅读题目，听到提示后点击“开始准备（3.5分钟后自动录音）”";
+          } else if (isCurrentExamHsk5()) {
+            if (qKey === "75") phaseEl.textContent = "⏳ 请观察上方三幅图片，听到提示后点击“开始准备（3分钟后自动录音）”";
+            else phaseEl.textContent = "⏳ 请阅读题目，听到提示后点击“开始准备（3.5分钟后自动录音）”";
           } else if (isCurrentExamHsk6()) {
             if (qKey === "85") phaseEl.textContent = "⏳ 请观察上方四幅图片，听到提示后点击“开始准备（3分钟后自动录音）”";
             else phaseEl.textContent = "⏳ 请阅读题目，听到提示后点击“开始准备（3.5分钟后自动录音）”";
@@ -19357,7 +19460,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const clockEl = document.getElementById(`speak-countdown-${qNo}`);
       const statusEl = document.getElementById(`speak-rec-status-${qNo}`);
 
-      const isHsk79Q91PrepSpeak = !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk6() && String(qNo).trim() === "91";
+      const isHsk79Q91PrepSpeak = !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && String(qNo).trim() === "91";
       const totalAllocated = isHsk79Q91PrepSpeak ? 360 : getSpeakingDurationSeconds(qNo);
       const isDirectSpeakTimed = isSpeakingLockedQuestion(qNo);
       let remainingSec = totalAllocated;
@@ -19421,16 +19524,18 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const isHsk3EssaySpeak = !isRetellSpeak && isCurrentExamHsk3() && (String(qNo).trim() === "84" || String(qNo).trim() === "85");
       const isHsk4PicSpeak = !isRetellSpeak && isCurrentExamHsk4() && String(qNo).trim() === "73";
       const isHsk4EssaySpeak = !isRetellSpeak && isCurrentExamHsk4() && (String(qNo).trim() === "74" || String(qNo).trim() === "75");
+      const isHsk5PicSpeak = !isRetellSpeak && isCurrentExamHsk5() && String(qNo).trim() === "75";
+      const isHsk5EssaySpeak = !isRetellSpeak && isCurrentExamHsk5() && (String(qNo).trim() === "76" || String(qNo).trim() === "77");
       const isHsk6PicSpeak = !isRetellSpeak && isCurrentExamHsk6() && String(qNo).trim() === "85";
       const isHsk6EssaySpeak = !isRetellSpeak && isCurrentExamHsk6() && (String(qNo).trim() === "86" || String(qNo).trim() === "87");
-      const isHsk79TransSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk6() && (String(qNo).trim() === "85" || String(qNo).trim() === "86");
-      const isHsk79Q87PrepSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk6() && String(qNo).trim() === "87";
+      const isHsk79TransSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && (String(qNo).trim() === "85" || String(qNo).trim() === "86");
+      const isHsk79Q87PrepSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && String(qNo).trim() === "87";
       function updateSpeakHud() {
         if (isRetellSpeak) {
           if (clockEl) clockEl.textContent = formatMMSS(remainingSec);
           if (!recordingStarted) beginMicrophoneCapture();
           if (phaseEl) phaseEl.textContent = `🎙️ 正在复述录音（无准备时间 • 剩余 ${formatMMSS(remainingSec)}，时间到自动跳转）`;
-        } else if (isHsk4PicSpeak) {
+        } else if (isHsk4PicSpeak || isHsk5PicSpeak) {
           if (remainingSec > 120) {
             const prepLeft = remainingSec - 120;
             if (clockEl) clockEl.textContent = formatMMSS(prepLeft);
@@ -19463,7 +19568,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             if (!recordingStarted) beginMicrophoneCapture();
             if (phaseEl) phaseEl.textContent = `作答阶段：正在录音（剩余 ${formatMMSS(remainingSec)}，时间到自动跳转）`;
           }
-        } else if (isHsk6EssaySpeak) {
+        } else if (isHsk5EssaySpeak || isHsk6EssaySpeak) {
           if (remainingSec > 150) {
             const prepLeft = remainingSec - 150;
             if (clockEl) clockEl.textContent = formatMMSS(prepLeft);
@@ -19879,6 +19984,18 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
           </div>
         `;
+      } else if (isCurrentExamHsk5()) {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2.5 text-inkCharcoal leading-relaxed font-hanzi">
+            <p><b>一、HSK 3.0（五级）考试流程：</b></p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><b>第一阶段：</b>一、听力（35题，随录音时长自动计时 + 1分钟检查）→ 二、阅读（35题，35分钟）→ 三、写作（2题，40分钟）。</li>
+              <li><b>阶段间休息：</b><b>30分钟</b>中场休息（可等待倒计时结束，或按需点击跳过直接进入口语）。</li>
+              <li><b>第二阶段：</b>四、口语（5题，随口语录音全程自动计时：听后复述2题无准备时间各1.5分钟、看图说话1题准备3分钟+作答2分钟、回答问题2题各准备3.5分钟+回答2.5分钟）。</li>
+            </ul>
+            <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
+          </div>
+        `;
       } else if (isCurrentExamHsk6()) {
         document.getElementById("exam-util-body").innerHTML = `
           <div class="space-y-2.5 text-inkCharcoal leading-relaxed font-hanzi">
@@ -19915,6 +20032,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             <p>• <b>阅读第一部分（第33–42题）：</b>选词填空，每组从 A–F 六个选项中选出5个正确词语（其中1项为干扰项）。</p>
             <p>• <b>写作（第65–70题）：</b>第65–69题看图用指定词语造句；第70题写一篇不少于 <b>80字</b> 的短文。</p>
             <p>• <b>口语（第71–75题）：</b>听后复述无准备时间（40秒）；看图说话与回答问题可利用下方草稿框速记提纲，交卷后可查看参考答案与范文。</p>
+          </div>
+        `;
+      } else if (isCurrentExamHsk5()) {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2 text-inkCharcoal leading-relaxed font-hanzi">
+            <p>• <b>阅读第二部分（第46–55题）：</b>段落排序，请将 A–E 五个段落按正确逻辑顺序依次选出。</p>
+            <p>• <b>写作（第71–72题）：</b>第71题看四幅图写不少于 <b>100字</b> 的故事；第72题话题作文不少于 <b>200字</b>。</p>
+            <p>• <b>口语（第73–77题）：</b>听后复述无准备时间（1.5分钟）；看图说话与回答问题可利用下方草稿框速记提纲，交卷后可查看参考范文。</p>
           </div>
         `;
       } else if (isCurrentExamHsk6()) {
