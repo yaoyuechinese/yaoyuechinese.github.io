@@ -8,7 +8,7 @@ window.EMBEDDED_HSK2_MOCK_03 = [
     "Part": "听力 - 第一部分",
     "Question_No": "例如",
     "Question_Type": "EXAMPLE",
-    "Media_URL": "audio/hsk2_mock03.mp3",
+    "Media_URL": "audio/hsk2_mock03.m4a",
     "Passage": "",
     "Question_Text": "听一句话，选择正确图片。（例题）",
     "Option_A": "pic/hsk2mock03/p1_ex_a.jpg",
