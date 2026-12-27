@@ -24012,7 +24012,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       }
 
       function resolveActiveSeason() {
-        if (seasonPref && seasonPref !== "auto") return seasonPref;
+        const effSeason = isSkyAdmin() ? seasonPref : "auto";
+        if (effSeason && effSeason !== "auto") return effSeason;
         let month = new Date().getMonth() + 1;
         try {
           const mStr = new Intl.DateTimeFormat("en-GB", { timeZone: detectedTimeZone, month: "numeric" }).format(new Date());
@@ -24155,9 +24156,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           return;
         }
 
-        // ===== BẢNG ĐIỀU KHIỂN TOÀN QUYỀN ADMIN (ĐỒNG BỘ TOÀN BỘ HỌC VIÊN) =====
+        // ===== BẢNG ĐIỀU KHIỂN QUYỀN ADMIN (CHỈ XEM THỬ TRÊN MÁY ADMIN · HỌC VIÊN TỰ ĐỘNG THEO IP) =====
         if (titleEl) {
-          titleEl.textContent = zh ? "👑 全站天气与四时控制" : "👑 Quản Trị Bầu Trời & Lễ Hội";
+          titleEl.textContent = zh ? "👑 天气与四时场景（仅管理员可调）" : "👑 Bầu Trời & Lễ Hội (Admin)";
         }
 
         const ipSummary = zh
@@ -24167,7 +24168,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         body.innerHTML = `
           <div class="p-2.5 rounded-2xl bg-amber-50/90 border border-amber-300/90 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10.5px] font-black text-amber-950 leading-snug" data-keep-vi="true">👑 ${zh ? "管理员权限 · 更改后全体学员实时同步" : "Toàn quyền Admin · Đổi là toàn bộ học viên đổi theo"}</span>
+              <span class="text-[10.5px] font-black text-amber-950 leading-snug" data-keep-vi="true">👑 ${zh ? "管理员预览模式 · 仅本机生效（学员按各自 IP 自动更新）" : "Quyền Admin · Chỉ đổi trên máy Admin (Học viên luôn tự động theo IP)"}</span>
             </div>
             <div class="text-[10.5px] font-bold text-stone-600 leading-snug" data-keep-vi="true">📍 ${escapeHtml(ipSummary)}</div>
             <button type="button" onclick="resetSkyAutoByIp()"
@@ -24177,7 +24178,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   : "bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300"
               }" data-keep-vi="true">
               <span>🌐</span>
-              <span>${zh ? (isFullAuto ? "已开启：全站按各自 IP 自动同步" : "恢复全站按 IP 自动同步") : (isFullAuto ? "Đang bật: Toàn web tự động theo IP" : "Khôi phục toàn web tự động theo IP")}</span>
+              <span>${zh ? (isFullAuto ? "已开启：按 IP 实时自动同步" : "恢复按 IP 实时自动同步") : (isFullAuto ? "Đang bật: Tự động theo IP & giờ thực tế" : "Bật lại Tự động theo IP & giờ thực tế")}</span>
             </button>
           </div>
 
@@ -24289,10 +24290,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       function evaluateAtmosphere() {
         const zh = isSkyZh();
-        let phase = timePref === "auto" ? resolveAutoPhaseByClock() : timePref;
+        const isAdm = isSkyAdmin();
+        const effTimePref = isAdm ? timePref : "auto";
+        const effWxPref = isAdm ? wxPref : "auto";
+        let phase = effTimePref === "auto" ? resolveAutoPhaseByClock() : effTimePref;
         if (!["morning", "noon", "afternoon", "night"].includes(phase)) phase = "noon";
         activeTimePhase = phase;
-        activeWeatherKey = wxPref === "auto" ? ipWeatherKey : wxPref;
+        activeWeatherKey = effWxPref === "auto" ? ipWeatherKey : effWxPref;
         if (!SKY_GRADIENTS[phase][activeWeatherKey]) activeWeatherKey = "clear";
 
         const wxMeta = WEATHER_TYPES.find(w => w.key === activeWeatherKey) || WEATHER_TYPES[1];
@@ -24314,7 +24318,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
           const phaseTxt = zh ? phaseMeta.zh : phaseMeta.vi;
           const wxTxt = zh ? wxMeta.zh : wxMeta.label;
-          if (timePref === "auto" && wxPref === "auto") {
+          if (effTimePref === "auto" && effWxPref === "auto") {
             const prefix = ipCityName ? `${ipCityName} · ` : "";
             const tempSuffix = ipTempText ? ` ${ipTempText}` : "";
             labelEl.textContent = `${prefix}${phaseTxt} · ${wxTxt}${tempSuffix}`;
@@ -24323,11 +24327,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
         }
         if (btnEl) {
-          if (isSkyAdmin()) {
+          if (isAdm) {
             const caption = getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh);
             btnEl.title = zh
-              ? `时区：${detectedTimeZone} · ${caption} · 管理员全局控制`
-              : `Múi giờ: ${detectedTimeZone} · ${caption} · Bấm để điều chỉnh toàn hệ thống`;
+              ? `时区：${detectedTimeZone} · ${caption} · 管理员预览控制`
+              : `Múi giờ: ${detectedTimeZone} · ${caption} · Bấm để xem thử Buổi & Thời tiết`;
           } else {
             btnEl.title = zh ? "开关特效与节日装饰" : "Bật / tắt hiệu ứng & lễ hội";
           }
@@ -24347,71 +24351,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
       }
 
-      function applyGlobalAtmosphereConfig(cfg) {
-        if (!cfg || typeof cfg !== "object") return;
-        const nextTime = normalizeSavedPhase(cfg.timePref || "auto");
-        const nextWx = WEATHER_TYPES.some(w => w.key === cfg.wxPref) ? cfg.wxPref : "auto";
-        const nextSeason = ["auto", "spring", "summer", "autumn", "winter"].includes(cfg.seasonPref) ? cfg.seasonPref : "auto";
-        const nextHol = String(cfg.holidayPref || "auto").trim() || "auto";
-
-        const changed = (nextTime !== timePref) || (nextWx !== wxPref) || (nextSeason !== seasonPref);
-        timePref = nextTime;
-        wxPref = nextWx;
-        seasonPref = nextSeason;
-        writeGlobalAtmosCache({
-          timePref,
-          wxPref,
-          seasonPref,
-          holidayPref: nextHol,
-          updatedAt: cfg.updatedAt || ""
-        });
-        if (changed) {
-          evaluateAtmosphere();
-        }
-        if (window.VnHolidayCtrl && typeof window.VnHolidayCtrl.applyGlobalHolidayPref === "function") {
-          window.VnHolidayCtrl.applyGlobalHolidayPref(nextHol);
-        }
-      }
-
-      async function pullGlobalAtmosphereFromServer() {
-        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
-        if (!postFn) return;
-        try {
-          const res = await postFn({ action: "community_atmosphere_get" });
-          if (res && res.ok && res.atmosphere) {
-            applyGlobalAtmosphereConfig(res.atmosphere);
-          }
-        } catch (e) {}
-      }
-
-      async function pushGlobalAtmospherePatch(patch) {
-        if (!isSkyAdmin() || typeof currentAuthUser === "undefined" || !currentAuthUser || !currentAuthUser.email) return;
-        const nextCache = writeGlobalAtmosCache(patch || {});
-        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
-        if (!postFn) return;
-        try {
-          const res = await postFn(Object.assign({
-            action: "community_atmosphere_set",
-            email: currentAuthUser.email.toLowerCase(),
-            adminEmail: currentAuthUser.email.toLowerCase()
-          }, patch || {}));
-          if (res && res.ok && res.atmosphere) {
-            writeGlobalAtmosCache(res.atmosphere);
-          } else if (res && res.error && typeof showToast === "function") {
-            showToast(`⚠️ ${res.error}`, "gold");
-          }
-        } catch (e) {
-          // Giữ cache cục bộ để không gián đoạn thao tác
-          return nextCache;
-        }
-      }
-
-      window.YaoYueAtmosphereSync = {
-        applyGlobalAtmosphere: applyGlobalAtmosphereConfig,
-        pullFromServer: pullGlobalAtmosphereFromServer,
-        pushPatch: pushGlobalAtmospherePatch
-      };
-
       window.openSkyPickerPopover = function () {
         const pop = document.getElementById("sky-picker-popover");
         if (!pop) return;
@@ -24419,7 +24358,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (typeof closeTopStreakPopover === "function") closeTopStreakPopover();
         renderSkyPickerPopover();
         pop.classList.remove("hidden");
-        pullGlobalAtmosphereFromServer();
       };
 
       window.closeSkyPickerPopover = function () {
@@ -24440,39 +24378,39 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       window.setSkyTimePref = function (nextPhase) {
         if (!isSkyAdmin()) return;
         timePref = normalizeSavedPhase(nextPhase);
+        writeGlobalAtmosCache({ timePref });
         evaluateAtmosphere();
-        pushGlobalAtmospherePatch({ timePref });
         const zh = isSkyZh();
         const pm = TIME_PHASES.find(p => p.key === activeTimePhase);
         const wm = WEATHER_TYPES.find(w => w.key === activeWeatherKey);
         if (typeof showToast === "function" && pm && wm) {
-          showToast(`👑 ${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${zh ? "已同步全体学员" : "Đã áp dụng toàn bộ học viên"}`, "dark");
+          showToast(`${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh)}`, "dark");
         }
       };
 
       window.setSkyWxPref = function (nextWx) {
         if (!isSkyAdmin()) return;
         wxPref = WEATHER_TYPES.some(w => w.key === nextWx) ? nextWx : "auto";
+        writeGlobalAtmosCache({ wxPref });
         evaluateAtmosphere();
-        pushGlobalAtmospherePatch({ wxPref });
         const zh = isSkyZh();
         const pm = TIME_PHASES.find(p => p.key === activeTimePhase);
         const wm = WEATHER_TYPES.find(w => w.key === activeWeatherKey);
         if (typeof showToast === "function" && pm && wm) {
-          showToast(`👑 ${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${zh ? "已同步全体学员" : "Đã áp dụng toàn bộ học viên"}`, "dark");
+          showToast(`${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh)}`, "dark");
         }
       };
 
       window.setSkySeasonPref = function (nextSeason) {
         if (!isSkyAdmin()) return;
         seasonPref = ["auto", "spring", "summer", "autumn", "winter"].includes(nextSeason) ? nextSeason : "auto";
+        writeGlobalAtmosCache({ seasonPref });
         evaluateAtmosphere();
-        pushGlobalAtmospherePatch({ seasonPref });
         const zh = isSkyZh();
         const sAct = resolveActiveSeason();
         const rCond = getRiverCondition(activeWeatherKey, sAct);
         if (typeof showToast === "function") {
-          showToast(`👑 🌊 ${getRiverCaption(rCond, sAct, zh)} (${zh ? "全体同步" : "toàn hệ thống"})`, "dark");
+          showToast(`🌊 ${getRiverCaption(rCond, sAct, zh)}`, "dark");
         }
       };
 
@@ -24507,16 +24445,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         timePref = "auto";
         wxPref = "auto";
         seasonPref = "auto";
+        writeGlobalAtmosCache({ timePref: "auto", wxPref: "auto", seasonPref: "auto" });
         evaluateAtmosphere();
-        pushGlobalAtmospherePatch({ timePref: "auto", wxPref: "auto", seasonPref: "auto" });
         const zh = isSkyZh();
         if (typeof showToast === "function") {
-          showToast(zh ? "👑 🌐 已恢复全体学员按 IP 与当前时间自动同步" : "👑 🌐 Đã chuyển toàn bộ học viên về tự động theo IP & giờ thực tế", "dark");
+          showToast(zh ? "🌐 已恢复按 IP 与当前时间自动同步" : "🌐 Đã bật lại tự động theo IP & giờ thực tế", "dark");
         }
       };
-
-      setTimeout(() => { pullGlobalAtmosphereFromServer(); }, 800);
-      setInterval(() => { pullGlobalAtmosphereFromServer(); }, 3 * 60 * 1000);
 
       // Đóng popover khi bấm ra ngoài hoặc nhấn Esc
       document.addEventListener("click", (e) => {
@@ -32285,13 +32220,63 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       const LEVEL_UPDATE_COOLDOWN_DAYS = 30;
       const ONE_TIME_LEVEL_RESET_TOKEN = "2026-12-25_sync_recovery";
+      const NDQ_ONE_TIME_RESET_TOKEN = "2026-12-27_ndq_level_reset_v1";
       const LEVEL_SYNC_FIX_CUTOFF_MS = Date.parse("2026-12-25T17:15:00+08:00");
       const ALL_HSK_LEVEL_OPTIONS = ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+
+      function isNguyenDangQuangAccount(userObj) {
+        if (!userObj || isCurrentUserAdmin()) return false;
+        const normName = String(userObj.fullName || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .trim()
+          .toLowerCase();
+        return normName === "nguyen dang quang";
+      }
+
+      function applyPendingSpecialLevelResetIfNeeded() {
+        if (!currentAuthUser || !currentAuthUser.email || !isNguyenDangQuangAccount(currentAuthUser)) return;
+        const emailKey = String(currentAuthUser.email || "").trim().toLowerCase();
+        const usedKey = "yaoguang_lvl_reset_used_" + NDQ_ONE_TIME_RESET_TOKEN + "_" + emailKey;
+        const clearedKey = "yaoguang_lvl_reset_cleared_" + NDQ_ONE_TIME_RESET_TOKEN + "_" + emailKey;
+        try {
+          if (localStorage.getItem(usedKey) === "1") return;
+          if (localStorage.getItem(clearedKey) !== "1") {
+            currentAuthUser.currentLevel = "HSK 1";
+            currentAuthUser.levelUpdatedAt = "";
+            if (typeof userProgress !== "undefined" && userProgress) {
+              userProgress.currentLevel = "HSK 1";
+              userProgress.levelUpdatedAt = "";
+              userProgress.unlockedHskLevels = ["HSK 1", "HSK 2", "HSK 3"];
+            }
+            if (typeof writeUserLevelMeta === "function") {
+              writeUserLevelMeta(emailKey, { currentLevel: "HSK 1", levelUpdatedAt: "" });
+            }
+            localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
+            localStorage.setItem(clearedKey, "1");
+            if (typeof saveProgress === "function") saveProgress();
+            const memLvlEl = document.getElementById("member-profile-level");
+            if (memLvlEl) memLvlEl.textContent = "HSK 1";
+            if (typeof syncUserProgressToCloud === "function") syncUserProgressToCloud(false);
+          }
+        } catch (e) {}
+      }
+      setTimeout(() => { applyPendingSpecialLevelResetIfNeeded(); }, 900);
 
       function hasOneTimeLevelResetGrant(lastMs) {
         if (!currentAuthUser || isCurrentUserAdmin()) return false;
         const emailKey = String(currentAuthUser.email || "").trim().toLowerCase();
         if (!emailKey) return false;
+        // Mở lại đúng 1 lượt tự cập nhật trình độ cho tài khoản Nguyễn Đăng Quang (do trước đó trùng level với Admin)
+        if (isNguyenDangQuangAccount(currentAuthUser)) {
+          try {
+            if (localStorage.getItem("yaoguang_lvl_reset_used_" + NDQ_ONE_TIME_RESET_TOKEN + "_" + emailKey) !== "1") {
+              return true;
+            }
+          } catch (e) {}
+        }
         // Mở lại đúng 1 lượt chọn trình độ cho mọi học viên đã lưu trước thời điểm vá lỗi đồng bộ Server
         if (!isNaN(lastMs) && lastMs >= LEVEL_SYNC_FIX_CUTOFF_MS) return false;
         try {
@@ -32302,8 +32287,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       }
 
       function getLevelUpdateCooldown() {
+        applyPendingSpecialLevelResetIfNeeded();
         if (isCurrentUserAdmin()) return { canUpdate: true, daysLeft: 0, nextDateStr: "" };
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
+        if (isNguyenDangQuangAccount(currentAuthUser)) {
+          try {
+            if (localStorage.getItem("yaoguang_lvl_reset_used_" + NDQ_ONE_TIME_RESET_TOKEN + "_" + me) !== "1") {
+              return { canUpdate: true, daysLeft: 0, nextDateStr: "", oneTimeGranted: true };
+            }
+          } catch (e) {}
+        }
         const savedMeta = typeof readUserLevelMeta === "function" ? readUserLevelMeta(me) : { currentLevel: "", levelUpdatedAt: "" };
         // Nếu trình độ chưa từng lưu (hoặc bị mất do lỗi cũ trước đây), luôn cho phép chọn lại ngay
         const hasRealLevel = Boolean((currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level)) || savedMeta.currentLevel);
@@ -32392,7 +32385,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const oldLvl = currentAuthUser.currentLevel || currentAuthUser.level || "";
         let isZh = false;
         try { isZh = localStorage.getItem("yaoguang_site_lang_v1") === "zh"; } catch (e) {}
-        if (oldLvl && newLvl === oldLvl) {
+        if (oldLvl && newLvl === oldLvl && !cd.oneTimeGranted) {
           showToast(isZh ? `你当前的水平已是 ${newLvl}。` : `Trình độ hiện tại của bạn đang là ${newLvl}.`, "dark");
           return;
         }
@@ -32403,6 +32396,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         currentAuthUser.levelUpdatedAt = nowIso;
         userProgress.currentLevel = newLvl;
         userProgress.levelUpdatedAt = nowIso;
+        if (isNguyenDangQuangAccount(currentAuthUser)) {
+          const allOrder = ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+          const targetIdx = Math.max(2, allOrder.indexOf(newLvl));
+          userProgress.unlockedHskLevels = allOrder.slice(0, targetIdx + 1);
+          try {
+            localStorage.setItem("yaoguang_lvl_reset_used_" + NDQ_ONE_TIME_RESET_TOKEN + "_" + emailKey, "1");
+          } catch (e) {}
+        }
         if (typeof writeUserLevelMeta === "function") {
           writeUserLevelMeta(emailKey, { currentLevel: newLvl, levelUpdatedAt: nowIso });
         }
@@ -38986,10 +38987,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       function resolveActiveHoliday() {
         if (hState.hiddenByUser) return { holiday: null, isPreview: false };
-        if (hState.adminPreviewId && hState.adminPreviewId !== "auto") {
-          if (hState.adminPreviewId === "none") return { holiday: null, isPreview: false };
+        if (isAdminUser() && hState.adminPreviewId && hState.adminPreviewId !== "auto") {
+          if (hState.adminPreviewId === "none") return { holiday: null, isPreview: true };
           if (HOLIDAY_BY_ID[hState.adminPreviewId]) {
-            return { holiday: HOLIDAY_BY_ID[hState.adminPreviewId], isPreview: false };
+            return { holiday: HOLIDAY_BY_ID[hState.adminPreviewId], isPreview: true };
           }
         }
         return { holiday: detectTodayVietnamHoliday(), isPreview: false };
@@ -39792,12 +39793,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const adminPreviewHtml = isAdm ? `
           <div class="pt-2 border-t border-amber-200/80 space-y-1.5">
             <label class="block text-[10px] font-extrabold text-amber-950" data-keep-vi="true">
-              👑 ${zh ? "管理员设置全站节日主题（全体学员同步）：" : "Admin chọn ngày lễ toàn hệ thống (áp dụng tất cả học viên):"}
+              👑 ${zh ? "管理员预览各节日装扮（仅自己可见）：" : "Admin xem thử giao diện các ngày lễ VN (chỉ mình Admin thấy):"}
             </label>
             <select onchange="window.VnHolidayCtrl && window.VnHolidayCtrl.setAdminPreview(this.value)"
               class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-bold text-inkCharcoal focus:outline-none">
               <option value="auto" ${hState.adminPreviewId === "auto" ? "selected" : ""}>🌐 ${zh ? "自动跟随越南日期（默认）" : "Tự động theo lịch Việt Nam (Mặc định)"}</option>
-              <option value="none" ${hState.adminPreviewId === "none" ? "selected" : ""}>🚫 ${zh ? "全站关闭节日装饰（平常界面）" : "Tắt lễ toàn web (Giao diện ngày thường)"}</option>
+              <option value="none" ${hState.adminPreviewId === "none" ? "selected" : ""}>🚫 ${zh ? "暂时关闭预览（看平常界面）" : "Tạm ẩn (Xem giao diện ngày thường)"}</option>
               ${VN_HOLIDAYS.map(h => `
                 <option value="${h.id}" ${hState.adminPreviewId === h.id ? "selected" : ""}>${h.icon} ${escapeHtml(zh ? h.nameZh : h.nameVi)}</option>
               `).join("")}
@@ -39860,18 +39861,18 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           hState.pillDismissedKey = "";
           try {
             localStorage.setItem(HOLIDAY_HIDE_KEY, "0");
+            const prev = JSON.parse(localStorage.getItem("yaoguang_global_atmos_cache_v1") || "{}");
+            prev.holidayPref = hState.adminPreviewId;
+            localStorage.setItem("yaoguang_global_atmos_cache_v1", JSON.stringify(prev));
           } catch (e) {}
           applyHolidayAtmosphere();
-          if (window.YaoYueAtmosphereSync && typeof window.YaoYueAtmosphereSync.pushPatch === "function") {
-            window.YaoYueAtmosphereSync.pushPatch({ holidayPref: hState.adminPreviewId });
-          }
           if (typeof window.refreshSkyLanguageUI === "function") window.refreshSkyLanguageUI();
           const zh = isZhLang();
           if (typeof showToast === "function") {
             const hol = HOLIDAY_BY_ID[hState.adminPreviewId];
-            if (hol) showToast(`👑 ${hol.icon} ${zh ? "全站已切换节日：" + hol.nameZh : "Đã bật lễ toàn hệ thống: " + hol.nameVi}`, "lantern");
-            else if (hState.adminPreviewId === "none") showToast(zh ? "👑 🚫 全站已关闭节日装饰" : "👑 🚫 Đã tắt trang trí lễ toàn hệ thống", "dark");
-            else showToast(zh ? "👑 🌐 全站已恢复按越南日期自动切换节日" : "👑 🌐 Đã chuyển toàn hệ thống về tự động theo lịch Việt Nam", "dark");
+            if (hol) showToast(`${hol.icon} ${zh ? "正在预览（仅管理员可见）：" + hol.nameZh : "Đang xem thử (chỉ Admin thấy): " + hol.nameVi}`, "lantern");
+            else if (hState.adminPreviewId === "none") showToast(zh ? "🚫 已临时隐藏节日装饰（仅管理员可见）" : "🚫 Đã tạm ẩn lễ hội trên máy Admin", "dark");
+            else showToast(zh ? "🌐 已恢复按越南日期自动切换节日" : "🌐 Đã chuyển về tự động theo lịch Việt Nam", "dark");
           }
         },
         dismissPill: () => {
@@ -41967,8 +41968,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             icon: "🌤️",
             title: zh ? "天气画卷、专注模式与快捷工具" : "Bầu Trời, Chế Độ Tập Trung & Tiện Ích",
             desc: zh
-              ? "这一排快捷工具可随时按喜好调整：自定义早中晚四时与天气、备考时一键关闭飘落特效，还可以切换中越界面（🇨🇳）、开关古琴背景乐（🎵）、调整发音语音（🎙️），或随时点击指南针图标（🧭）重看这份引导。"
-              : "Cụm tiện ích này giúp bạn tùy chỉnh không gian học theo ý thích: đổi 4 buổi – thời tiết và tắt hiệu ứng bay rơi khi cần tập trung thi, chuyển giao diện Việt ⇄ Trung (🇨🇳), bật tắt nhạc cổ cầm (🎵), chỉnh giọng đọc (🎙️), và có thể bấm vào biểu tượng la bàn (🧭) bất cứ lúc nào để xem lại hướng dẫn.",
+              ? "这一排快捷工具可随时按需开关：天气与四时会按所在地区自动更新，点击可一键开关飘落特效与节日装饰以便专注备考；还可以切换中越界面（🇨🇳）、开关古琴背景乐（🎵）、调整发音语音（🎙️），或随时点击指南针图标（🧭）重看这份引导。"
+              : "Cụm tiện ích này giúp bạn điều chỉnh nhanh không gian học: thời tiết và bốn mùa tự động cập nhật theo vị trí, bấm để bật/tắt nhanh hiệu ứng bay rơi hay trang trí lễ hội khi cần tập trung thi, chuyển giao diện Việt ⇄ Trung (🇨🇳), bật tắt nhạc cổ cầm (🎵), chỉnh giọng đọc (🎙️), và bấm biểu tượng la bàn (🧭) bất cứ lúc nào để xem lại hướng dẫn.",
             highlights: zh
               ? ["🎉 导览完成！点击左上角「YaoYue Chinese」可随时返回首页"]
               : ["🎉 Hoàn tất! Bấm logo «YaoYue Chinese» góc trên trái để quay về trang chủ bất cứ lúc nào"]
@@ -44228,9 +44229,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 if (examRes.weeklyRankings && typeof examRes.weeklyRankings === "object") state.examWeeklyRankings = examRes.weeklyRankings;
                 if (examRes.banner && typeof examRes.banner === "object") state.banner = examRes.banner;
                 if (Array.isArray(examRes.liveWinners)) state.liveWinners = examRes.liveWinners;
-                if (examRes.atmosphere && window.YaoYueAtmosphereSync && typeof window.YaoYueAtmosphereSync.applyGlobalAtmosphere === "function") {
-                  window.YaoYueAtmosphereSync.applyGlobalAtmosphere(examRes.atmosphere);
-                }
                 saveCache();
               }
             }
