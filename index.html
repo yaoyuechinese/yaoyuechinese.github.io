@@ -17625,10 +17625,18 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           breakNextText: "下一考试部分：第二阶段 • 四、翻译（口译）与 五、口语（随口试录音全程计时）"
         },
         {
-          id: "P2_KOUSHI", phase: 2, title: "四、口译与五、口语", skill: "Nói", minutes: 28,
-          filter: q => (q.Skill === "Dịch" && q.Question_Type === "SPEAK") || q.Skill === "Nói",
+          id: "P2_DICH_NOI", phase: 2, title: "四、翻译（口译）", skill: "Dịch (nói)", minutes: 28,
+          filter: q => (q.Skill === "Dịch" && q.Question_Type === "SPEAK") || ["85", "86"].includes(String(q.Question_No || "").trim()),
           breakAfterSeconds: 0,
-          isUnifiedOralStage: true
+          isUnifiedOralStage: true,
+          sharedOralGroup: "HSK79_ORAL"
+        },
+        {
+          id: "P2_NOI", phase: 2, title: "五、口语", skill: "Nói", minutes: 28,
+          filter: q => q.Skill === "Nói" && !["85", "86"].includes(String(q.Question_No || "").trim()),
+          breakAfterSeconds: 0,
+          isUnifiedOralStage: true,
+          sharedOralGroup: "HSK79_ORAL"
         }
       ];
 
@@ -18622,9 +18630,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               const doneCnt = realClQs.filter(q => String(s.answers[String(q.Question_No)] ?? s.answers[q.Question_No] ?? "").trim().length > 0).length;
               const allDone = totalCnt > 0 && doneCnt === totalCnt;
               const partialDone = doneCnt > 0 && doneCnt < totalCnt;
+              const clHasLockedSpeak = cl.questions.some(q => isSpeakingLockedQuestion(q.Question_No));
+              const curHasLockedSpeak = cluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No));
               const clLockedDone = !isAdminCheck && cl.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && hasCompletedSpeakingQuestion(q.Question_No));
-              const curLockedActive = !isAdminCheck && cluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && !hasCompletedSpeakingQuestion(q.Question_No));
-              const disabledCl = !isAdminCheck && (clLockedDone || (curLockedActive && cIdx < s.clusterIdx));
+              const disabledCl = !isAdminCheck && (clLockedDone || ((clHasLockedSpeak || curHasLockedSpeak) && cIdx < s.clusterIdx));
               const iconStr = activeCl ? (allDone ? "✓" : "▶") : allDone ? "✓" : partialDone ? "◐" : "○";
               const pillCls = activeCl
                 ? "bg-lanternRed text-white shadow-2xs"
@@ -19975,12 +19984,17 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       if (stIdx !== activeExamSession.stageIdx) {
         if (!isCurrentUserAdmin()) return;
         stopSpeakQuestionTimerAndRecorder();
+        const prevStage = activeExamSession.stages[activeExamSession.stageIdx];
         const targetStage = activeExamSession.stages[stIdx];
         if (!targetStage) return;
+        const keepSharedOralTimer = Boolean(prevStage && prevStage.sharedOralGroup && prevStage.sharedOralGroup === targetStage.sharedOralGroup);
+        clearCurrentClusterSpeakDrafts();
         activeExamSession.stageIdx = stIdx;
         activeExamSession.clusterIdx = Math.max(0, Math.min(cIdx, targetStage.clusters.length - 1));
-        activeExamSession.stageSecondsLeft = targetStage.minutes * 60;
-        activeExamSession.stageTotalSeconds = targetStage.minutes * 60;
+        if (!keepSharedOralTimer) {
+          activeExamSession.stageSecondsLeft = targetStage.minutes * 60;
+          activeExamSession.stageTotalSeconds = targetStage.minutes * 60;
+        }
         startStageTimer();
         renderExamRoom();
         return;
@@ -19999,9 +20013,21 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (targetCluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && hasCompletedSpeakingQuestion(q.Question_No))) {
           return;
         }
-        if (curCluster && curCluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && !hasCompletedSpeakingQuestion(q.Question_No)) && cIdx < activeExamSession.clusterIdx) {
+        const isOralMoveBack = cIdx < activeExamSession.clusterIdx && (
+          (curCluster && curCluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No))) ||
+          targetCluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No))
+        );
+        if (isOralMoveBack) {
           return;
         }
+        if (cIdx > activeExamSession.clusterIdx && curCluster) {
+          curCluster.questions.forEach(q => {
+            if (isSpeakingLockedQuestion(q.Question_No)) markSpeakingQuestionDone(q.Question_No);
+          });
+        }
+      }
+      if (cIdx !== activeExamSession.clusterIdx) {
+        clearCurrentClusterSpeakDrafts();
       }
       activeExamSession.clusterIdx = cIdx;
       renderExamRoom();
@@ -20039,15 +20065,19 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       }
 
       stopSpeakQuestionTimerAndRecorder();
+      clearCurrentClusterSpeakDrafts();
       const nextIdx = activeExamSession.clusterIdx + delta;
       if (nextIdx < 0) {
         if (isAdminCheck && activeExamSession.stageIdx > 0) {
           const prevStageIdx = activeExamSession.stageIdx - 1;
           const prevStage = activeExamSession.stages[prevStageIdx];
+          const keepSharedOralTimer = Boolean(stage && stage.sharedOralGroup && stage.sharedOralGroup === prevStage.sharedOralGroup);
           activeExamSession.stageIdx = prevStageIdx;
           activeExamSession.clusterIdx = Math.max(0, prevStage.clusters.length - 1);
-          activeExamSession.stageSecondsLeft = prevStage.minutes * 60;
-          activeExamSession.stageTotalSeconds = prevStage.minutes * 60;
+          if (!keepSharedOralTimer) {
+            activeExamSession.stageSecondsLeft = prevStage.minutes * 60;
+            activeExamSession.stageTotalSeconds = prevStage.minutes * 60;
+          }
           startStageTimer();
           renderExamRoom();
         }
@@ -20092,6 +20122,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return;
       }
 
+      const nextStage = activeExamSession.stages[nextStageIdx];
+      const spEl = document.getElementById("exam-speak-prompt-player");
+      if (autoByTimeout && finishedStage && nextStage && finishedStage.sharedOralGroup && finishedStage.sharedOralGroup === nextStage.sharedOralGroup && spEl && (spEl.ended || spEl.dataset.examEnded === "1")) {
+        finalizeAndGradeExam();
+        return;
+      }
+
       if (finishedStage.breakAfterSeconds > 0) {
         triggerMandatoryBreak(finishedStage, nextStageIdx);
       } else {
@@ -20101,11 +20138,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
     function activateExamStage(stageIdx) {
       if (!activeExamSession) return;
+      const prevSt = activeExamSession.stages[activeExamSession.stageIdx];
+      const st = activeExamSession.stages[stageIdx];
+      const keepSharedOralTimer = Boolean(prevSt && st && prevSt.sharedOralGroup && prevSt.sharedOralGroup === st.sharedOralGroup);
+      clearCurrentClusterSpeakDrafts();
       activeExamSession.stageIdx = stageIdx;
       activeExamSession.clusterIdx = 0;
-      const st = activeExamSession.stages[stageIdx];
-      activeExamSession.stageSecondsLeft = st.minutes * 60;
-      activeExamSession.stageTotalSeconds = st.minutes * 60;
+      if (!keepSharedOralTimer) {
+        activeExamSession.stageSecondsLeft = st.minutes * 60;
+        activeExamSession.stageTotalSeconds = st.minutes * 60;
+      }
       startStageTimer();
       renderExamRoom();
     }
