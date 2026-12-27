@@ -21,6 +21,8 @@
     }
 
   </script>
+  <script src="./exams/hsk6_01.js"></script>
+  <script src="./exams/hsk6_02.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2317,10 +2319,12 @@
         <!-- Bộ lọc cấp độ đề thi -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 p-3 rounded-2xl border border-bambooLine">
           <div class="flex items-center gap-1.5 overflow-x-auto" id="exam-level-pills"></div>
-          <label class="flex items-center gap-2 text-xs font-bold text-inkCharcoal cursor-pointer select-none px-2">
-            <input type="checkbox" id="exam-practice-bypass-lock" class="accent-lanternRed w-4 h-4 rounded" />
-            <span>Chế độ luyện tập (cho phép bỏ qua thời gian nghỉ khóa màn hình)</span>
-          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="exam-lobby-history-jump-btn" onclick="openExamHistoryModal()"
+              class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
+              📜 Lịch sử thi (<span id="exam-lobby-history-count">0</span>)
+            </button>
+          </div>
         </div>
 
         <!-- Danh sách bộ đề -->
@@ -16901,7 +16905,19 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return copy;
     }
 
-    let allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK79_SAMPLE];
+    function getEmbeddedHsk6Sample01() {
+      return Array.isArray(window.EMBEDDED_HSK6_SAMPLE_01)
+        ? window.EMBEDDED_HSK6_SAMPLE_01.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk6Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK6_MOCK_02)
+        ? window.EMBEDDED_HSK6_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    let allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17052,6 +17068,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const hsk3SheetHasNoi = hsk3SheetRows.some(q => String(q.Skill || "").trim() === "Nói");
           const fallbackOthers = EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID));
           const fallbackHsk2 = !hasHsk2InSheet ? EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets) : [];
+          const fallbackHsk6 = [
+            ...(!seenExamIds.has("HSK6_SAMPLE_01") ? getEmbeddedHsk6Sample01() : []),
+            ...(!seenExamIds.has("HSK6_MOCK_02") ? getEmbeddedHsk6Mock02() : [])
+          ];
           let fallbackHsk3 = !hasHsk3InSheet ? EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets) : [];
           if (hasHsk3InSheet && !hsk3SheetHasNoi) {
             const targetHsk3ExamId = hsk3SheetRows[0].Exam_ID;
@@ -17066,7 +17086,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               }));
             fallbackHsk3 = [...fallbackHsk3, ...noiSupplement];
           }
-          allExamQuestions = [...collectedFromGids, ...fallbackHsk2, ...fallbackHsk3, ...fallbackOthers];
+          allExamQuestions = [...collectedFromGids, ...fallbackHsk2, ...fallbackHsk3, ...fallbackHsk6, ...fallbackOthers];
           if (badge && isCurrentUserAdmin()) badge.textContent = `• Sẵn sàng ${allExamQuestions.length} câu hỏi đề thi`;
           if (notify && isCurrentUserAdmin()) showToast(`✅ Đã tải ${collectedFromGids.length} câu hỏi đề thi từ Google Sheet!`, "lantern");
           renderExamLobby();
@@ -17075,7 +17095,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17109,11 +17129,20 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
     }
 
     const EXAM_OPEN_FIRST_LEVELS = new Set(["1", "2", "3", "7-9"]);
-    const EXAM_ALL_LOCKED_LEVELS = new Set(["4", "5", "6"]);
+    const EXAM_ALL_LOCKED_LEVELS = new Set(["4", "5"]);
+    const EXAM_EXTRA_UNLOCKED_SLOTS = {
+      "6": new Set([1, 2])
+    };
+
+    function extractExamSlotNum(examId) {
+      const m = String(examId || "").trim().match(/_(?:SAMPLE|MOCK|TEST|DE|HALL)_0*(\d+)$/i);
+      return m ? parseInt(m[1], 10) : 1;
+    }
 
     function isExamSlotUnlocked(level, slotNum) {
       const lvl = String(level || "").trim();
       const num = Number(slotNum) || 0;
+      if (EXAM_EXTRA_UNLOCKED_SLOTS[lvl] && EXAM_EXTRA_UNLOCKED_SLOTS[lvl].has(num)) return true;
       if (EXAM_ALL_LOCKED_LEVELS.has(lvl)) return false;
       if (EXAM_OPEN_FIRST_LEVELS.has(lvl)) return num === 1;
       return false;
@@ -17247,18 +17276,30 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         ? ["1", "2", "3", "4", "5", "6", "7-9"]
         : [selectedExamLevelFilter];
 
+      const myHistoryList = getMyExamHistoryList();
+      const latestByExamId = new Map();
+      myHistoryList.forEach(item => {
+        if (item && item.examId && !latestByExamId.has(item.examId)) {
+          latestByExamId.set(item.examId, item);
+        }
+      });
+
       const cards = [];
       targetLevels.forEach(lvl => {
         const levelRealEntries = Array.from(examMap.entries()).filter(([, qs]) => String(qs[0]?.Level || "7-9").trim() === lvl);
         const halls = getExamHallCatalog(lvl);
 
         halls.forEach(hall => {
-          const matchedEntry = hall.slotNum === 1 && levelRealEntries.length > 0 ? levelRealEntries[0] : null;
+          const matchedEntry =
+            levelRealEntries.find(([eid]) => extractExamSlotNum(eid) === hall.slotNum) ||
+            (hall.slotNum === 1 ? levelRealEntries.find(([eid]) => extractExamSlotNum(eid) === 1) : null) ||
+            null;
           const realExamId = matchedEntry ? matchedEntry[0] : hall.examId;
           const qs = matchedEntry ? matchedEntry[1] : [];
           const realCount = qs.filter(q => !isExamExampleRow(q)).length;
           const skills = qs.length > 0 ? Array.from(new Set(qs.map(q => q.Skill))) : ["Nghe", "Đọc", "Viết"];
           const title = hall.title;
+          const lastAttempt = latestByExamId.get(realExamId) || null;
 
           if (hall.unlocked) {
             cards.push(`
@@ -17272,12 +17313,22 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   <p class="text-xs text-stone-600 leading-relaxed">
                     Kỹ năng: <b>${skills.join(" • ")}</b>.
                   </p>
+                  ${lastAttempt ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-800">
+                      <span>🏆 Gần nhất: ${escapeHtml(String(lastAttempt.objCorrect))}/${escapeHtml(String(lastAttempt.objTotal))} (${escapeHtml(String(lastAttempt.pct))}%)</span>
+                    </div>
+                  ` : ""}
                 </div>
-                <div class="pt-3 border-t border-bambooLine flex items-center justify-between gap-2">
-                  ${isCurrentUserAdmin() ? '<span class="text-[11px] font-bold text-emerald-700">🔓 Đang mở</span>' : '<span class="text-[11px] font-bold text-stone-500">⏱️ Chuẩn thời gian thi</span>'}
+                <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
+                  ${lastAttempt
+                    ? `<button type="button" onclick="openSavedExamReview('${escapeHtml(lastAttempt.attemptId)}')"
+                        class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
+                        📖 Xem lại bài
+                      </button>`
+                    : (isCurrentUserAdmin() ? '<span class="text-[11px] font-bold text-emerald-700">🔓 Đang mở</span>' : '<span class="text-[11px] font-bold text-stone-500">⏱️ Chuẩn thời gian thi</span>')}
                   <button onclick="startExamSession('${escapeHtml(realExamId)}')"
-                    class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs sm:text-sm font-extrabold shadow transition">
-                    🏮 Vào phòng thi
+                    class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+                    ${lastAttempt ? "🔄 Thi lại" : "🏮 Vào phòng thi"}
                   </button>
                 </div>
               </div>
@@ -17313,6 +17364,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           <p class="text-xs text-stone-500">Đề thi cho cấp độ này đang được cập nhật trên hệ thống.</p>
         </div>
       `;
+
+      renderExamLobbyHistorySection(myHistoryList);
+      if (typeof syncMyExamHistoryFromCloud === "function") syncMyExamHistoryFromCloud(false);
     }
 
     function buildExamStages(questions) {
@@ -17323,17 +17377,25 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk1 = lvlStr === "1" || /^HSK1/i.test(examIdStr);
         const isHsk2 = lvlStr === "2" || /^HSK2/i.test(examIdStr);
         const isHsk3 = lvlStr === "3" || /^HSK3/i.test(examIdStr);
-        const ngheMin = isHsk1 ? 15 : isHsk2 ? 20 : isHsk3 ? 23 : 30;
+        const isHsk6 = lvlStr === "6" || /^HSK6/i.test(examIdStr);
+        const ngheMin = isHsk1 ? 15 : isHsk2 ? 20 : isHsk3 ? 23 : isHsk6 ? 35 : 30;
         const docMin  = isHsk1 ? 17 : isHsk2 ? 25 : isHsk3 ? 30 : 40;
-        const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : 30;
-        const noiMin  = isHsk3 ? 15 : 15;
+        const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : isHsk6 ? 45 : 30;
+        const noiMin  = isHsk6 ? 23 : isHsk3 ? 15 : 15;
 
         const stages = [];
         const skillConfigs = [
-          { id: "S_NGHE", phase: 1, title: "一、听力", skill: "Nghe", minutes: ngheMin, filter: q => q.Skill === "Nghe" },
-          { id: "S_DOC",  phase: 1, title: "二、阅读", skill: "Đọc",  minutes: docMin,  filter: q => q.Skill === "Đọc" },
-          { id: "S_VIET", phase: 1, title: "三、书写", skill: "Viết", minutes: vietMin, filter: q => q.Skill === "Viết" },
-          { id: "S_NOI",  phase: 2, title: "四、口语", skill: "Nói",  minutes: noiMin,  filter: q => q.Skill === "Nói" }
+          { id: "S_NGHE", phase: 1, title: "一、听力", skill: "Nghe", minutes: ngheMin, filter: q => q.Skill === "Nghe", breakAfterSeconds: 0 },
+          { id: "S_DOC",  phase: 1, title: "二、阅读", skill: "Đọc",  minutes: docMin,  filter: q => q.Skill === "Đọc", breakAfterSeconds: 0 },
+          {
+            id: "S_VIET", phase: 1, title: isHsk6 ? "三、写作" : "三、书写", skill: "Viết", minutes: vietMin,
+            filter: q => q.Skill === "Viết",
+            breakAfterSeconds: isHsk6 ? 30 * 60 : 0,
+            breakTitle: isHsk6 ? "第一阶段与第二阶段之间休息（30分钟）" : "",
+            breakNextText: isHsk6 ? "下一考试部分：第二阶段 • 四、口语（23分钟）" : "",
+            allowStudentSkipBreak: isHsk6
+          },
+          { id: "S_NOI",  phase: 2, title: "四、口语", skill: "Nói",  minutes: noiMin,  filter: q => q.Skill === "Nói", breakAfterSeconds: 0, isUnifiedOralStage: true }
         ];
         skillConfigs.forEach(sc => {
           const qs = questions.filter(sc.filter);
@@ -17365,17 +17427,13 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           filter: q => q.Skill === "Dịch" && q.Question_Type === "ESSAY",
           breakAfterSeconds: 30 * 60,
           breakTitle: "第一阶段与第二阶段之间休息（30分钟）",
-          breakNextText: "第二阶段：四、翻译（口译）→ 五、口语（20分钟）"
+          breakNextText: "下一考试部分：第二阶段 • 四、翻译（口译）与 五、口语（随口试录音全程计时）"
         },
         {
-          id: "P2_DICH_NOI", phase: 2, title: "四、翻译（口译）", skill: "Dịch (nói)", minutes: 7,
-          filter: q => q.Skill === "Dịch" && q.Question_Type === "SPEAK",
-          breakAfterSeconds: 0
-        },
-        {
-          id: "P2_NOI", phase: 2, title: "五、口语", skill: "Nói", minutes: 20,
-          filter: q => q.Skill === "Nói",
-          breakAfterSeconds: 0
+          id: "P2_KOUSHI", phase: 2, title: "四、口译与五、口语", skill: "Nói", minutes: 28,
+          filter: q => (q.Skill === "Dịch" && q.Question_Type === "SPEAK") || q.Skill === "Nói",
+          breakAfterSeconds: 0,
+          isUnifiedOralStage: true
         }
       ];
 
@@ -17839,6 +17897,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk1Level = qLvl === "1" || /^HSK1/i.test(qEid);
         const isHsk2Level = qLvl === "2" || /^HSK2/i.test(qEid);
         const isHsk3Level = qLvl === "3" || /^HSK3/i.test(qEid);
+        const isHsk6Level = qLvl === "6" || /^HSK6/i.test(qEid);
         const qNo = parseInt(q.Question_No, 10) || (idx + 1);
 
         let partName = String(q.Part || "").trim();
@@ -17897,6 +17956,16 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             if (partName.includes("第一部分")) {
               startNew = false; // 1-5 in one part, 6-10 in one part
             } else if ([16, 26].includes(qNo) || realCount >= 5) {
+              startNew = true;
+            }
+          } else if (isHsk6Level) {
+            if (partName.includes("第一部分")) {
+              if (qNo === 5) startNew = true;
+            } else if (partName.includes("第二部分")) {
+              if ([12, 15, 18, 22, 26].includes(qNo)) startNew = true;
+            } else if (partName.includes("第三部分")) {
+              if ([33, 37].includes(qNo)) startNew = true;
+            } else if (realCount >= 4) {
               startNew = true;
             }
           } else {
@@ -17962,13 +18031,42 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return Boolean(activeExamSession && (String(activeExamSession.level || "").trim() === "3" || /^HSK3/i.test(String(activeExamSession.examId || ""))));
     }
 
+    function isCurrentExamHsk6() {
+      return Boolean(activeExamSession && (String(activeExamSession.level || "").trim() === "6" || /^HSK6/i.test(String(activeExamSession.examId || ""))));
+    }
+
+    function isSpeakingRetellQuestion(q) {
+      if (!q || q.Question_Type !== "SPEAK") return false;
+      const part = String(q.Part || "");
+      const text = String(q.Question_Text || "");
+      return part.includes("复述") || text.includes("复述");
+    }
+
     function getSpeakingDurationSeconds(qNo) {
       const n = String(qNo || "").trim();
+      const qObj = activeExamSession && Array.isArray(activeExamSession.allQuestions)
+        ? activeExamSession.allQuestions.find(x => String(x.Question_No || "").trim() === n)
+        : null;
+      if (isSpeakingRetellQuestion(qObj)) {
+        const txt = `${String(qObj.Part || "")} ${String(qObj.Question_Text || "")}`;
+        const mMin = txt.match(/(\d+(?:\.\d+)?)\s*分钟/);
+        if (mMin) return Math.round(parseFloat(mMin[1]) * 60);
+        const mSec = txt.match(/(\d+)\s*秒/);
+        if (mSec) return parseInt(mSec[1], 10);
+        return 90; // 复述默认 1.5 分钟，无准备时间
+      }
       if (isCurrentExamHsk3()) {
         const num = parseInt(n, 10);
         if (num >= 71 && num <= 78) return 10;  // 8 câu nghe lặp lại (mỗi câu 10s)
         if (num >= 79 && num <= 83) return 15;  // Nhìn hình nói (15s / câu)
         if (num === 84 || num === 85) return 270; // Trả lời câu hỏi (3 phút chuẩn bị + 1.5 phút trả lời = 270s)
+      }
+      if (isCurrentExamHsk6()) {
+        const num = parseInt(n, 10);
+        if (num === 83 || num === 84) return 90;  // 听后复述：1.5 phút (90s)
+        if (num === 85) return 300;               // 看图说话：3 phút chuẩn bị (180s) + 2 phút nói (120s)
+        if (num === 86 || num === 87) return 360; // 回答问题：3.5 phút chuẩn bị (210s) + 2.5 phút nói (150s)
+        return 150;
       }
       if (n === "85" || n === "86") return 180; // 1 phút đọc đề (60s) + 2 phút dịch ghi âm (120s)
       if (n === "87") return 360; // 3 phút chuẩn bị (180s) + 3 phút nói/ghi âm (180s)
@@ -17982,7 +18080,11 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const n = String(qNo || "").trim();
       if (isCurrentExamHsk3()) {
         const num = parseInt(n, 10);
-        return num >= 71 && num <= 78;
+        return num >= 71 && num <= 85;
+      }
+      if (isCurrentExamHsk6()) {
+        const num = parseInt(n, 10);
+        return num >= 83 && num <= 87;
       }
       return ["85", "86", "87", "88", "89", "90", "91"].includes(n);
     }
@@ -17992,6 +18094,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       if (isCurrentExamHsk3()) {
         const num = parseInt(n, 10);
         return num >= 71 && num <= 85;
+      }
+      if (isCurrentExamHsk6()) {
+        const num = parseInt(n, 10);
+        return num >= 83 && num <= 87;
       }
       return ["85", "86", "87", "88", "89", "90", "91"].includes(n);
     }
@@ -18058,7 +18164,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const stages = buildExamStages(qs);
       if (stages.length === 0) return;
 
-      const firstAudio = qs.find(q => q.Skill === "Nghe" && q.Media_URL)?.Media_URL || "";
+      const firstAudio = qs.find(q => q.Skill === "Nghe" && q.Media_URL && !isLikelyImageUrl(q.Media_URL))?.Media_URL || "";
+      const firstSpeakAudio = qs.find(q => (q.Skill === "Nói" || (q.Skill === "Dịch" && q.Question_Type === "SPEAK")) && q.Media_URL && !isLikelyImageUrl(q.Media_URL))?.Media_URL || "";
+      const apReset = document.getElementById("exam-audio-player");
+      if (apReset) { apReset.pause(); apReset.dataset.loadedSrc = ""; apReset.dataset.examEnded = ""; apReset.dataset.maxReachedTime = "0"; }
+      const spReset = document.getElementById("exam-speak-prompt-player");
+      if (spReset) { spReset.pause(); spReset.dataset.loadedSrc = ""; spReset.dataset.examEnded = ""; spReset.dataset.maxReachedTime = "0"; }
 
       activeExamSession = {
         examId,
@@ -18077,6 +18188,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         stageSecondsLeft: stages[0].minutes * 60,
         stageTotalSeconds: stages[0].minutes * 60,
         globalAudioUrl: firstAudio,
+        globalSpeakAudioUrl: firstSpeakAudio,
         finished: false
       };
 
@@ -18118,6 +18230,52 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
     }
 
+    function syncStageTimerToAudioDuration(audioEl, mode) {
+      if (!activeExamSession || activeExamSession.finished || !audioEl) return;
+      const dur = audioEl.duration;
+      if (!isFinite(dur) || dur <= 0) return;
+      const curSt = activeExamSession.stages[activeExamSession.stageIdx];
+      if (!curSt) return;
+      const curT = isFinite(audioEl.currentTime) ? Math.max(0, audioEl.currentTime) : 0;
+
+      if (mode === "listen" && curSt.skill === "Nghe") {
+        // Phần Nghe = độ dài thực tế của MP3 + 1 phút (60s) kiểm tra lại đáp án
+        const totalSec = Math.ceil(dur) + 60;
+        const leftSec = Math.max(0, Math.ceil(dur - curT) + 60);
+        activeExamSession.stageTotalSeconds = totalSec;
+        activeExamSession.stageSecondsLeft = leftSec;
+      } else if (mode === "speak" && (curSt.id === "S_NOI" || curSt.id === "P2_KOUSHI" || curSt.isUnifiedOralStage || curSt.skill === "Nói")) {
+        // Phần Khẩu ngữ / Khẩu thí (chạy liền 1 file MP3 cho toàn bộ phần Nói / Khẩu dịch + Khẩu ngữ) = chạy trọn thời lượng thực tế của MP3
+        const totalSec = Math.ceil(dur);
+        const leftSec = Math.max(0, Math.ceil(dur - curT));
+        activeExamSession.stageTotalSeconds = totalSec;
+        activeExamSession.stageSecondsLeft = leftSec;
+      } else {
+        return;
+      }
+
+      const timerEl = document.getElementById("exam-section-timer");
+      const barEl = document.getElementById("exam-timer-bar");
+      if (timerEl) timerEl.textContent = formatMMSS(activeExamSession.stageSecondsLeft);
+      if (barEl && activeExamSession.stageTotalSeconds > 0) {
+        const pct = Math.max(0, Math.min(100, (activeExamSession.stageSecondsLeft / activeExamSession.stageTotalSeconds) * 100));
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    function buildDynamicAudioSlugCandidates(examId, suffix = "") {
+      const clean = String(examId || "").trim().toLowerCase();
+      if (!clean) return [];
+      const compact = clean.replace(/_(mock|sample|test|de|hall)_0*(\d+)$/i, (_, kind, n) => `_${kind}${String(n).padStart(2, "0")}`);
+      const shortNum = clean.replace(/_(mock|sample|test|de|hall)_0*(\d+)$/i, (_, _k, n) => `_${String(n).padStart(2, "0")}`);
+      const bases = Array.from(new Set([compact, clean, shortNum].filter(Boolean)));
+      const out = [];
+      bases.forEach(b => {
+        out.push(`audio/${b}${suffix}.mp3`, `${b}${suffix}.mp3`, `audio/${b}${suffix}.m4a`, `${b}${suffix}.m4a`);
+      });
+      return out;
+    }
+
     function startStageTimer() {
       clearExamTimers();
       const t = setInterval(() => {
@@ -18131,6 +18289,24 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isInTimedSpeakQ = curCl && curCl.questions && curCl.questions.some(qq => isSpeakingLockedQuestion(qq.Question_No));
         if (!isInTimedSpeakQ || isSpeakStage) {
           activeExamSession.stageSecondsLeft--;
+        }
+        // Không bao giờ cắt ngang khi file MP3 Nghe hoặc Nói đang chạy dở
+        if (curSt && curSt.skill === "Nghe") {
+          const ap = document.getElementById("exam-audio-player");
+          if (ap && !ap.ended && !ap.paused && ap.dataset.examEnded !== "1" && isFinite(ap.duration) && ap.duration > 0) {
+            const audioRemWithCheck = Math.max(60, Math.ceil(ap.duration - ap.currentTime) + 60);
+            if (Math.abs(activeExamSession.stageSecondsLeft - audioRemWithCheck) > 2) {
+              activeExamSession.stageSecondsLeft = audioRemWithCheck;
+            }
+          }
+        } else if (curSt && (curSt.id === "S_NOI" || curSt.id === "P2_KOUSHI" || curSt.isUnifiedOralStage || curSt.skill === "Nói")) {
+          const sp = document.getElementById("exam-speak-prompt-player");
+          if (sp && !sp.ended && !sp.paused && sp.dataset.examEnded !== "1" && isFinite(sp.duration) && sp.duration > 0) {
+            const speakRem = Math.max(1, Math.ceil(sp.duration - sp.currentTime));
+            if (Math.abs(activeExamSession.stageSecondsLeft - speakRem) > 2) {
+              activeExamSession.stageSecondsLeft = speakRem;
+            }
+          }
         }
         const timerEl = document.getElementById("exam-section-timer");
         const barEl = document.getElementById("exam-timer-bar");
@@ -18147,20 +18323,15 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       examTimers.push(t);
     }
 
-    function renderExamRoom() {
+    function renderExamSidebarTree() {
       const s = activeExamSession;
       if (!s) return;
-      stopSpeakQuestionTimerAndRecorder();
-
       const stage = s.stages[s.stageIdx];
-      const cluster = stage.clusters[s.clusterIdx];
-      const phaseZh = stage.phase === 1 ? "第一阶段" : "第二阶段";
-
-      document.getElementById("exam-stage-banner").textContent = `${phaseZh} • ${stage.title}`;
-      document.getElementById("exam-phase-pill").textContent = phaseZh;
-
+      const cluster = stage && stage.clusters[s.clusterIdx];
       const isAdminCheck = isCurrentUserAdmin();
       const treeEl = document.getElementById("exam-sidebar-tree");
+      if (!treeEl || !stage || !cluster) return;
+
       treeEl.innerHTML = (isAdminCheck ? `
         <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-[11px] font-extrabold text-lanternDark flex items-center justify-between">
           <span>👑 管理员查卷特权</span>
@@ -18179,21 +18350,26 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             ${st.clusters.map((cl, cIdx) => {
               const activeCl = isCurrentStage && cIdx === s.clusterIdx;
               const realClQs = cl.questions.filter(x => !isExamExampleRow(x));
-              const allDone = realClQs.length > 0 && realClQs.every(q => (s.answers[q.Question_No] || "").trim().length > 0);
+              const totalCnt = realClQs.length;
+              const doneCnt = realClQs.filter(q => String(s.answers[String(q.Question_No)] ?? s.answers[q.Question_No] ?? "").trim().length > 0).length;
+              const allDone = totalCnt > 0 && doneCnt === totalCnt;
+              const partialDone = doneCnt > 0 && doneCnt < totalCnt;
               const clLockedDone = !isAdminCheck && cl.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && hasCompletedSpeakingQuestion(q.Question_No));
               const curLockedActive = !isAdminCheck && cluster.questions.some(q => isSpeakingLockedQuestion(q.Question_No) && !hasCompletedSpeakingQuestion(q.Question_No));
               const disabledCl = !isAdminCheck && (clLockedDone || (curLockedActive && cIdx < s.clusterIdx));
+              const iconStr = activeCl ? (allDone ? "✓" : "▶") : allDone ? "✓" : partialDone ? "◐" : "○";
+              const pillCls = activeCl
+                ? "bg-lanternRed text-white shadow-2xs"
+                : allDone
+                  ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
+                  : partialDone
+                    ? "bg-amber-50 text-amber-900 border border-amber-300"
+                    : "bg-white hover:bg-paperWarm text-inkCharcoal border border-bambooLine/60";
               return `
                 <button ${disabledCl ? "disabled" : ""} onclick="adminOrStudentJumpTo(${stIdx}, ${cIdx})"
-                  class="w-full px-2.5 py-1.5 rounded-lg text-left font-bold flex items-center justify-between transition ${
-                    activeCl
-                      ? "bg-lanternRed text-white shadow-2xs"
-                      : allDone
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        : "bg-white hover:bg-paperWarm text-inkCharcoal border border-bambooLine/60"
-                  }">
-                  <span>${activeCl ? "▶" : allDone ? "✓" : "○"} ${escapeHtml(cl.label)}</span>
-                  <span class="text-[10px] opacity-80">${realClQs.length}题</span>
+                  class="w-full px-2.5 py-1.5 rounded-lg text-left font-bold flex items-center justify-between transition ${pillCls}">
+                  <span>${iconStr} ${escapeHtml(cl.label)}</span>
+                  <span class="text-[10px] ${activeCl ? 'opacity-90' : partialDone ? 'text-amber-700 font-extrabold' : 'opacity-80'}">${doneCnt}/${totalCnt}题</span>
                 </button>
               `;
             }).join("")}
@@ -18218,6 +18394,21 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           </div>
         `;
       }).join("");
+    }
+
+    function renderExamRoom() {
+      const s = activeExamSession;
+      if (!s) return;
+      stopSpeakQuestionTimerAndRecorder();
+
+      const stage = s.stages[s.stageIdx];
+      const cluster = stage.clusters[s.clusterIdx];
+      const phaseZh = stage.phase === 1 ? "第一阶段" : "第二阶段";
+
+      document.getElementById("exam-stage-banner").textContent = `${phaseZh} • ${stage.title}`;
+      document.getElementById("exam-phase-pill").textContent = phaseZh;
+
+      renderExamSidebarTree();
 
       const realFirstQ = cluster.questions.find(x => !isExamExampleRow(x)) || cluster.questions[0];
       const isHsk2Cur = String(s.level || "").trim() === "2" || /^HSK2/i.test(String(s.examId || ""));
@@ -18233,6 +18424,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       };
       let customPartHint = partInstructionMap[realFirstQ.Question_Type] || "请完成以下试题。";
       const isHsk3Cur = String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""));
+      const isHsk6Cur = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
       if (isHsk2Cur && cluster.part.includes("书写") && cluster.part.includes("第一部分")) {
         customPartHint = "请选择正确的笔画或部件（A–F），补全词语中的缺笔汉字。";
       } else if (isHsk3Cur && stage.skill === "Nói") {
@@ -18241,6 +18433,25 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         else if (firstQNum >= 79 && firstQNum <= 83) customPartHint = "请根据图片内容说一两句话（每题15秒）。";
         else if (firstQNum === 84 || firstQNum === 85) customPartHint = "请按题目要求准备并口头作答（准备3分钟，回答1.5分钟）。";
         else customPartHint = "请按题目要求进行口头作答。";
+      } else if (isHsk6Cur) {
+        if (stage.skill === "Nghe") {
+          customPartHint = cluster.part.includes("第一部分")
+            ? "请选出与所听内容一致的一项。"
+            : "请根据所听内容选出正确答案。";
+        } else if (stage.skill === "Đọc") {
+          if (cluster.part.includes("第一部分")) customPartHint = "选词填空。请选出最恰当的词语填入空白处。";
+          else if (cluster.part.includes("第二部分")) customPartHint = "选句填空。请从选项（A–F）中选出最恰当的句子填入空白处。";
+          else customPartHint = "阅读理解。请根据短文内容选出正确答案。";
+        } else if (stage.skill === "Viết") {
+          customPartHint = cluster.part.includes("第一部分")
+            ? "应用文写作。请按题目要求完成写作，字数不少于150字。"
+            : "话题作文。请就题目提出的话题阐述观点，字数不少于300字。";
+        } else if (stage.skill === "Nói") {
+          const firstQNum = parseInt(String(realFirstQ.Question_No || ""), 10);
+          if (firstQNum === 83 || firstQNum === 84) customPartHint = "听后复述。请听完录音短文后用自己的话复述主要内容（每题作答1.5分钟）。";
+          else if (firstQNum === 85) customPartHint = "看图说话。请根据四幅图片内容讲述完整故事（准备3分钟，作答2分钟）。";
+          else customPartHint = "回答问题。请就题目提出的话题发表观点并说明理由（准备3.5分钟，作答2.5分钟）。";
+        }
       }
       document.getElementById("exam-cluster-instruction").textContent =
         `${cluster.part}：${customPartHint}`;
@@ -18253,19 +18464,23 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
 
       if (stage.skill === "Nghe") {
         audioBar.classList.remove("hidden");
-        const rawMedia = (cluster.mediaUrl || s.globalAudioUrl || "").trim();
+        const rawMedia = ((cluster.mediaUrl && !isLikelyImageUrl(cluster.mediaUrl)) ? cluster.mediaUrl : (s.globalAudioUrl || "")).trim();
         const curExamLvl = String(s.level || "").trim();
         const curExamId = String(s.examId || "").trim();
         const isHsk1Exam = curExamLvl === "1" || /^HSK1/i.test(curExamId);
         const isHsk2Exam = curExamLvl === "2" || /^HSK2/i.test(curExamId);
         const isHsk3Exam = curExamLvl === "3" || /^HSK3/i.test(curExamId);
+        const isHsk6Exam = curExamLvl === "6" || /^HSK6/i.test(curExamId);
+        const dynamicListenList = buildDynamicAudioSlugCandidates(curExamId, "");
         const defaultAudioList = isHsk1Exam
           ? [
+              ...dynamicListenList,
               "audio/hsk1_sample01.mp3",
               "hsk1_sample01.mp3"
             ]
           : isHsk2Exam
             ? [
+                ...dynamicListenList,
                 "audio/hsk2_sample01.mp3",
                 "hsk2_sample01.mp3",
                 "audio/hsk2sample01/hsk2_sample01.mp3",
@@ -18277,6 +18492,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               ]
             : isHsk3Exam
               ? [
+                  ...dynamicListenList,
                   "audio/hsk3_sample01.mp3",
                   "hsk3_sample01.mp3",
                   "audio/hsk3sample01/hsk3_sample01.mp3",
@@ -18284,18 +18500,39 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   "audio/hsk3_sample01.m4a",
                   "hsk3_sample01.m4a"
                 ]
-              : [
-                  "audio/hsk79_sample01.m4a",
-                  "hsk79_sample01.m4a",
-                  "audio/hsk79_sample01.mp3",
-                  "hsk79_sample01.mp3"
-                ];
-        const candidateSources = rawMedia
-          ? [
-              convertDriveShareToDirectAudio(rawMedia),
-              ...defaultAudioList
-            ]
-          : defaultAudioList;
+              : isHsk6Exam
+                ? [
+                    ...dynamicListenList,
+                    ...(extractExamSlotNum(curExamId) === 2
+                      ? [
+                          "audio/hsk6_mock02.mp3",
+                          "hsk6_mock02.mp3",
+                          "audio/hsk6_02.mp3",
+                          "hsk6_02.mp3",
+                          "audio/hsk6_mock02.m4a",
+                          "hsk6_mock02.m4a"
+                        ]
+                      : extractExamSlotNum(curExamId) === 1
+                        ? [
+                            "audio/hsk6_sample01.m4a",
+                            "hsk6_sample01.m4a",
+                            "audio/hsk6_sample01.mp3",
+                            "hsk6_sample01.mp3",
+                            "audio/hsk6_01.m4a",
+                            "audio/hsk6_01.mp3"
+                          ]
+                        : [])
+                  ]
+                : [
+                    ...dynamicListenList,
+                    "audio/hsk79_sample01.m4a",
+                    "hsk79_sample01.m4a",
+                    "audio/hsk79_sample01.mp3",
+                    "hsk79_sample01.mp3"
+                  ];
+        const candidateSources = Array.from(new Set(
+          (rawMedia ? [convertDriveShareToDirectAudio(rawMedia), ...defaultAudioList] : defaultAudioList).filter(Boolean)
+        ));
 
         const joinedKey = candidateSources.join("|");
         if (audioPlayer.dataset.loadedSrc !== joinedKey) {
@@ -18373,27 +18610,55 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
 
       const speakPromptBar = document.getElementById("exam-speak-prompt-audio-bar");
       const speakPromptPlayer = document.getElementById("exam-speak-prompt-player");
-      const isHsk3SpeakPart1 = (String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""))) && stage.skill === "Nói" && cluster.part.includes("第一部分");
-      const hasPromptAudioQ = isHsk3SpeakPart1 || cluster.questions.some(qq => isSpeakingPromptAudioQuestion(qq.Question_No));
+      const isHsk3SpeakStage = (String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""))) && stage.skill === "Nói";
+      const isHsk6SpeakStage = (String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""))) && stage.skill === "Nói";
+      const isUnifiedOral = Boolean(stage.isUnifiedOralStage || stage.id === "P2_KOUSHI" || stage.skill === "Nói");
+      const hasPromptAudioQ = isHsk3SpeakStage || isHsk6SpeakStage || isUnifiedOral || cluster.questions.some(qq => isSpeakingPromptAudioQuestion(qq.Question_No));
       if (hasPromptAudioQ && speakPromptBar && speakPromptPlayer) {
         speakPromptBar.classList.remove("hidden");
-        const rawSpeakMedia = (cluster.mediaUrl || "").trim();
-        const defaultSpeakFallback = isHsk3SpeakPart1
+        const rawSpeakMedia = ((cluster.mediaUrl && !isLikelyImageUrl(cluster.mediaUrl)) ? cluster.mediaUrl : (s.globalSpeakAudioUrl || "")).trim();
+        const dynamicSpeakList = buildDynamicAudioSlugCandidates(s.examId, "_speak");
+        const defaultSpeakFallback = isHsk3SpeakStage
           ? [
+              ...dynamicSpeakList,
               "audio/hsk3_sample01_speak.mp3",
               "hsk3_sample01_speak.mp3",
               "audio/hsk3_sample01_speak.m4a",
               "hsk3_sample01_speak.m4a"
             ]
-          : [
-              "audio/hsk79_sample01_speak.m4a",
-              "hsk79_sample01_speak.m4a",
-              "audio/hsk79_sample01_speak.mp3",
-              "hsk79_sample01_speak.mp3"
-            ];
-        const speakCandidates = rawSpeakMedia
-          ? [convertDriveShareToDirectAudio(rawSpeakMedia), ...defaultSpeakFallback]
-          : defaultSpeakFallback;
+          : isHsk6SpeakStage
+            ? [
+                ...dynamicSpeakList,
+                ...(extractExamSlotNum(s.examId) === 2
+                  ? [
+                      "audio/hsk6_mock02_speak.mp3",
+                      "hsk6_mock02_speak.mp3",
+                      "audio/hsk6_02_speak.mp3",
+                      "hsk6_02_speak.mp3",
+                      "audio/hsk6_mock02_speak.m4a",
+                      "hsk6_mock02_speak.m4a"
+                    ]
+                  : extractExamSlotNum(s.examId) === 1
+                    ? [
+                        "audio/hsk6_sample01_speak.m4a",
+                        "hsk6_sample01_speak.m4a",
+                        "audio/hsk6_sample01_speak.mp3",
+                        "hsk6_sample01_speak.mp3",
+                        "audio/hsk6_01_speak.m4a",
+                        "audio/hsk6_01_speak.mp3"
+                      ]
+                    : [])
+              ]
+            : [
+                ...dynamicSpeakList,
+                "audio/hsk79_sample01_speak.m4a",
+                "hsk79_sample01_speak.m4a",
+                "audio/hsk79_sample01_speak.mp3",
+                "hsk79_sample01_speak.mp3"
+              ];
+        const speakCandidates = Array.from(new Set(
+          (rawSpeakMedia ? [convertDriveShareToDirectAudio(rawSpeakMedia), ...defaultSpeakFallback] : defaultSpeakFallback).filter(Boolean)
+        ));
 
         bindLockedPromptAudio(speakPromptPlayer, speakCandidates, {
           statusBadgeId: "exam-speak-audio-status-badge",
@@ -18414,7 +18679,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const qContainer = document.getElementById("exam-questions-container");
       let topContextHtml = "";
       if (cluster.passage) {
-        const isTranslationVi = stage.skill.startsWith("Dịch");
+        const isTranslationVi = stage.skill.startsWith("Dịch") || cluster.questions.some(qq => qq.Skill === "Dịch");
         const isOrderCluster = cluster.questions.some(qq => qq.Question_Type === "ORDER");
         if (isOrderCluster) {
           topContextHtml += `
@@ -18530,7 +18795,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const questionsHtml = cluster.questions.map(q => {
         const _qSkill = String(q.Skill || "").trim();
         const _stSkill = String(stage.skill || "").trim();
-        const _isSameSkill = !_qSkill || !_stSkill || _qSkill === _stSkill || (_qSkill === "Dịch" && _stSkill.startsWith("Dịch"));
+        const _isSameSkill = !_qSkill || !_stSkill || _qSkill === _stSkill || (_qSkill === "Dịch" && _stSkill.startsWith("Dịch")) || (stage.isUnifiedOralStage && q.Question_Type === "SPEAK");
         if (!_isSameSkill) {
           return "";
         }
@@ -18772,25 +19037,52 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const totalSec = getSpeakingDurationSeconds(qNo);
           const nStr = String(qNo).trim();
           const isHsk3Q = String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""));
+          const isHsk6Q = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
           const qNumInt = parseInt(nStr, 10);
-          const isTransSpeak = (q.Skill === "Dịch") || String(q.Part || "").includes("口译") || (q.Question_Type === "SPEAK" && (nStr === "85" || nStr === "86"));
+          const isTransSpeak = !isHsk6Q && ((q.Skill === "Dịch") || String(q.Part || "").includes("口译") || (q.Question_Type === "SPEAK" && (nStr === "85" || nStr === "86")));
           const savedScratch = (activeExamSession && activeExamSession.speakDrafts && activeExamSession.speakDrafts[nStr]) || "";
           {
           const isHsk3SpeakCompact = isHsk3Q && qNumInt >= 71 && qNumInt <= 85;
           const isHsk3RepeatQ = isHsk3Q && qNumInt >= 71 && qNumInt <= 83;
-          const ruleDesc = isHsk3Q
+          const isRetellQ = isSpeakingRetellQuestion(q);
+          const ruleDesc = isRetellQ
+            ? `${q.Part || "口语（复述）"} • 第${nStr}题：听完录音后直接复述（无准备时间），限时 ${formatMMSS(totalSec)}${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+            : isHsk3Q
             ? (q.Question_Text || "口语作答")
-            : isTransSpeak
-              ? `翻译第二部分（口译）• 第${nStr}题：共 03:00（1分钟读题 + 2分钟口译录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : "（管理员可自由跳转）"}`
-              : nStr === "87"
-                ? `口语第一部分 • 第87题：共 04:00（1分钟读题准备 + 3分钟录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                : (nStr === "88" || nStr === "89")
-                  ? `口语第二部分 • 第${nStr}题：限时 30 秒作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                  : nStr === "90"
-                    ? `口语第二部分 • 第90题：限时 2 分钟（02:00）作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                    : nStr === "91"
-                      ? `口语第三部分 • 第91题：限时 3 分钟（03:00）作答，时间到自动结束考试${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                      : `录音作答（限时 ${formatMMSS(totalSec)}，时间到自动跳转下一题）`;
+            : isHsk6Q
+              ? (qNumInt === 83 || qNumInt === 84)
+                ? `口语第一部分（听后复述）• 第${qNumInt - 82}题：听完短文后直接复述（无准备时间），限时 1.5 分钟（01:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                : qNumInt === 85
+                  ? `口语第二部分（看图说话）• 第3题：准备 3 分钟（03:00）+ 录音作答 2 分钟（02:00）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                  : `口语第三部分（回答问题）• 第${qNumInt - 82}题：准备 3.5 分钟（03:30）+ 录音作答 2.5 分钟（02:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+              : isTransSpeak
+                ? `翻译第二部分（口译）• 第${nStr}题：共 03:00（1分钟读题 + 2分钟口译录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : "（管理员可自由跳转）"}`
+                : nStr === "87"
+                  ? `口语第一部分 • 第87题：共 06:00（3分钟读题准备 + 3分钟录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                  : (nStr === "88" || nStr === "89")
+                    ? `口语第二部分 • 第${nStr}题：限时 30 秒作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                    : nStr === "90"
+                      ? `口语第二部分 • 第90题：限时 2 分钟（02:00）作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                      : nStr === "91"
+                        ? `口语第三部分 • 第91题：共 06:00（3分钟准备 + 3分钟录音），时间到自动结束考试${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                        : `录音作答（限时 ${formatMMSS(totalSec)}，时间到自动跳转下一题）`;
+          const speakStartBtnLabel = isRetellQ
+            ? `🎤 开始复述录音（无准备 • ${formatMMSS(totalSec)}）`
+            : isHsk6Q
+              ? (qNumInt === 85
+                  ? "⏳ 开始准备（3分钟后自动录音）"
+                  : (qNumInt === 86 || qNumInt === 87)
+                    ? "⏳ 开始准备（3.5分钟后自动录音）"
+                    : "🎤 开始复述录音（无准备 • 01:30）")
+              : !isCurrentExamHsk3()
+                ? (nStr === "85" || nStr === "86"
+                    ? "⏳ 开始准备（1分钟读题后自动录音）"
+                    : (nStr === "87" || nStr === "91")
+                      ? "⏳ 开始准备（3分钟后自动录音）"
+                      : `🎤 开始录音（${formatMMSS(totalSec)}）`)
+                : (qNumInt === 84 || qNumInt === 85)
+                  ? "⏳ 开始准备（3分钟后自动录音）"
+                  : `🎤 开始录音（${formatMMSS(totalSec)}）`;
           inputControlHtml = `
             <div class="pt-1 space-y-2.5" id="speak-recorder-panel-${qNo}">
               ${isHsk3SpeakCompact ? `
@@ -18810,7 +19102,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               <div class="flex flex-wrap items-center gap-2">
                 <button id="speak-start-btn-${qNo}" onclick="startExamSpeakQuestionTimer('${qNo}')"
                   class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow">
-                  ${(!isCurrentExamHsk3() && String(qNo).trim() === "91") ? "⏳ 开始准备（3分钟后自动录音）" : "🎤 开始录音（点击后开始计时）"}
+                  ${speakStartBtnLabel}
                 </button>
                 <button id="speak-stop-btn-${qNo}" onclick="finishSpeakQuestionEarly('${qNo}')"
                   class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white text-xs font-bold">
@@ -18823,7 +19115,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               <div id="speak-preview-wrap-${qNo}" class="${recMeta && recMeta.dataUrl ? '' : 'hidden'} pt-1">
                 <audio id="speak-preview-audio-${qNo}" controls src="${recMeta && recMeta.dataUrl ? recMeta.dataUrl : ''}" class="w-full h-9"></audio>
               </div>
-              ${isHsk3RepeatQ ? "" : `
+              ${(isHsk3RepeatQ || isRetellQ) ? "" : `
               <div class="pt-1 space-y-1">
                 <div class="flex items-center justify-between text-[11px] font-bold text-stone-600">
                   <span>✍️ ${isTransSpeak ? "口译草稿/打草稿框（辅助记录译点，切题后自动清空刷新）" : "口语草稿/打草稿框（仅辅助构思，切题后自动清空刷新）"}</span>
@@ -18868,16 +19160,29 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       `;
       qContainer.scrollTop = 0;
 
-      const manualOnlySpeakNos = ["88", "89", "90", "91"];
+      // Thống nhất toàn bộ phần Khẩu ngữ / Khẩu dịch các cấp độ HSK: thí sinh chủ động nghe hướng dẫn từ audio tổng và bấm nút bắt đầu từng câu (không tự nhảy delay cứng)
       cluster.questions.forEach(qq => {
         if (qq.Question_Type !== "SPEAK") return;
         const qKey = String(qq.Question_No).trim();
-        if (!isCurrentExamHsk3() && manualOnlySpeakNos.includes(qKey)) {
-          const phaseEl = document.getElementById(`speak-phase-label-${qKey}`);
-          const statusEl = document.getElementById(`speak-rec-status-${qKey}`);
-          if (phaseEl) phaseEl.textContent = qKey === "91" ? "⏳ 请先听完短文，听到提示后点击“开始准备（3分钟后自动录音）”" : "⏳ 请先听完音频，听到要求作答后再点击“开始录音”并计时";
-          if (statusEl && !statusEl.textContent.includes("✓")) statusEl.textContent = "未开始录音";
+        const phaseEl = document.getElementById(`speak-phase-label-${qKey}`);
+        const statusEl = document.getElementById(`speak-rec-status-${qKey}`);
+        if (phaseEl) {
+          if (isSpeakingRetellQuestion(qq)) {
+            phaseEl.textContent = "⏳ 本题无准备时间：听完录音短文提示后，请直接点击下方“开始复述录音”立即作答";
+          } else if (isCurrentExamHsk6()) {
+            if (qKey === "85") phaseEl.textContent = "⏳ 请观察上方四幅图片，听到提示后点击“开始准备（3分钟后自动录音）”";
+            else phaseEl.textContent = "⏳ 请阅读题目，听到提示后点击“开始准备（3.5分钟后自动录音）”";
+          } else if (!isCurrentExamHsk3()) {
+            if (qKey === "85" || qKey === "86") phaseEl.textContent = "⏳ 请先听导语，听到提示后点击“开始准备（1分钟读题后自动录音）”";
+            else if (qKey === "87" || qKey === "91") phaseEl.textContent = "⏳ 请先读题/听提示，点击“开始准备（3分钟后自动录音）”进入计时";
+            else phaseEl.textContent = "⏳ 请先听完音频，听到提示音后点击下方“开始录音”立即作答";
+          } else {
+            const qn3 = parseInt(qKey, 10);
+            if (qn3 === 84 || qn3 === 85) phaseEl.textContent = "⏳ 请先读题，听到提示后点击“开始准备（3分钟后自动录音）”";
+            else phaseEl.textContent = "⏳ 请先听音频/看图，听到提示后点击下方“开始录音”立即作答";
+          }
         }
+        if (statusEl && !statusEl.textContent.includes("✓")) statusEl.textContent = "未开始录音";
       });
       if (window.__speakAutoDelayInterval) {
         clearInterval(window.__speakAutoDelayInterval);
@@ -18886,53 +19191,6 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       if (window.__speakAutoDelayTimeout) {
         clearTimeout(window.__speakAutoDelayTimeout);
         window.__speakAutoDelayTimeout = null;
-      }
-      const autoPrepSpeakQ = cluster.questions.find(qq => {
-        if (qq.Question_Type !== "SPEAK") return false;
-        const qKey = String(qq.Question_No).trim();
-        if (!isCurrentExamHsk3() && manualOnlySpeakNos.includes(qKey)) return false;
-        return isSpeakingLockedQuestion(qq.Question_No) && !hasCompletedSpeakingQuestion(qq.Question_No);
-      });
-      if (autoPrepSpeakQ) {
-        const qKey = String(autoPrepSpeakQ.Question_No).trim();
-        const qNum = parseInt(qKey, 10);
-        const isAfter85 = !isCurrentExamHsk3() && !Number.isNaN(qNum) && qNum >= 85;
-        const delaySec = !isAfter85 ? 0 : (qNum === 85 ? 77.5 : ((qNum === 86 || qNum === 87) ? 10.5 : 3.5));
-        if (delaySec <= 0) {
-          window.__speakAutoDelayTimeout = setTimeout(() => {
-            if (activeExamSession && !activeExamSession.finished && !hasCompletedSpeakingQuestion(qKey)) {
-              startExamSpeakQuestionTimer(qKey);
-            }
-          }, 300);
-        } else {
-          let waitLeft = Math.ceil(delaySec);
-          const phaseEl = document.getElementById(`speak-phase-label-${qKey}`);
-          const renderWaitLabel = () => {
-            if (phaseEl) {
-              phaseEl.textContent = qNum === 85
-                ? `🎧 正在听导语/短文（约 ${waitLeft}s 后自动开始第85题读题倒计时）`
-                : `⏳ 题间停顿（约 ${waitLeft}s 后自动开始第${qNum}题读题准备倒计时）`;
-            }
-          };
-          renderWaitLabel();
-          window.__speakAutoDelayInterval = setInterval(() => {
-            waitLeft = Math.max(0, waitLeft - 1);
-            renderWaitLabel();
-            if (waitLeft <= 0 && window.__speakAutoDelayInterval) {
-              clearInterval(window.__speakAutoDelayInterval);
-              window.__speakAutoDelayInterval = null;
-            }
-          }, 1000);
-          window.__speakAutoDelayTimeout = setTimeout(() => {
-            if (window.__speakAutoDelayInterval) {
-              clearInterval(window.__speakAutoDelayInterval);
-              window.__speakAutoDelayInterval = null;
-            }
-            if (activeExamSession && !activeExamSession.finished && !hasCompletedSpeakingQuestion(qKey)) {
-              startExamSpeakQuestionTimer(qKey);
-            }
-          }, Math.round(delaySec * 1000));
-        }
       }
 
 const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().length > 0).length;
@@ -18976,7 +19234,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const clockEl = document.getElementById(`speak-countdown-${qNo}`);
       const statusEl = document.getElementById(`speak-rec-status-${qNo}`);
 
-      const isHsk79Q91PrepSpeak = !isCurrentExamHsk3() && String(qNo).trim() === "91";
+      const isHsk79Q91PrepSpeak = !isCurrentExamHsk3() && !isCurrentExamHsk6() && String(qNo).trim() === "91";
       const totalAllocated = isHsk79Q91PrepSpeak ? 360 : getSpeakingDurationSeconds(qNo);
       const isDirectSpeakTimed = isSpeakingLockedQuestion(qNo);
       let remainingSec = totalAllocated;
@@ -19033,11 +19291,43 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
       }
 
-      const isHsk3EssaySpeak = isCurrentExamHsk3() && (String(qNo).trim() === "84" || String(qNo).trim() === "85");
-      const isHsk79TransSpeak = !isCurrentExamHsk3() && (String(qNo).trim() === "85" || String(qNo).trim() === "86");
-      const isHsk79Q87PrepSpeak = !isCurrentExamHsk3() && String(qNo).trim() === "87";
+      const curSpeakQObj = activeExamSession && Array.isArray(activeExamSession.allQuestions)
+        ? activeExamSession.allQuestions.find(x => String(x.Question_No || "").trim() === String(qNo).trim())
+        : null;
+      const isRetellSpeak = isSpeakingRetellQuestion(curSpeakQObj);
+      const isHsk3EssaySpeak = !isRetellSpeak && isCurrentExamHsk3() && (String(qNo).trim() === "84" || String(qNo).trim() === "85");
+      const isHsk6PicSpeak = !isRetellSpeak && isCurrentExamHsk6() && String(qNo).trim() === "85";
+      const isHsk6EssaySpeak = !isRetellSpeak && isCurrentExamHsk6() && (String(qNo).trim() === "86" || String(qNo).trim() === "87");
+      const isHsk79TransSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk6() && (String(qNo).trim() === "85" || String(qNo).trim() === "86");
+      const isHsk79Q87PrepSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk6() && String(qNo).trim() === "87";
       function updateSpeakHud() {
-        if (isHsk79TransSpeak) {
+        if (isRetellSpeak) {
+          if (clockEl) clockEl.textContent = formatMMSS(remainingSec);
+          if (!recordingStarted) beginMicrophoneCapture();
+          if (phaseEl) phaseEl.textContent = `🎙️ 正在复述录音（无准备时间 • 剩余 ${formatMMSS(remainingSec)}，时间到自动跳转）`;
+        } else if (isHsk6PicSpeak) {
+          if (remainingSec > 120) {
+            const prepLeft = remainingSec - 120;
+            if (clockEl) clockEl.textContent = formatMMSS(prepLeft);
+            if (phaseEl) phaseEl.textContent = `准备阶段：${formatMMSS(prepLeft)} 后自动开始 02:00 录音`;
+            if (statusEl) statusEl.textContent = "📝 看图构思中（3分钟），暂未开始录音";
+          } else {
+            if (clockEl) clockEl.textContent = formatMMSS(remainingSec);
+            if (!recordingStarted) beginMicrophoneCapture();
+            if (phaseEl) phaseEl.textContent = `作答阶段：正在录音（剩余 ${formatMMSS(remainingSec)}，时间到自动跳转）`;
+          }
+        } else if (isHsk6EssaySpeak) {
+          if (remainingSec > 150) {
+            const prepLeft = remainingSec - 150;
+            if (clockEl) clockEl.textContent = formatMMSS(prepLeft);
+            if (phaseEl) phaseEl.textContent = `准备阶段：${formatMMSS(prepLeft)} 后自动开始 02:30 录音`;
+            if (statusEl) statusEl.textContent = "📝 构思准备中（3.5分钟），暂未开始录音";
+          } else {
+            if (clockEl) clockEl.textContent = formatMMSS(remainingSec);
+            if (!recordingStarted) beginMicrophoneCapture();
+            if (phaseEl) phaseEl.textContent = `作答阶段：正在录音（剩余 ${formatMMSS(remainingSec)}，时间到自动跳转）`;
+          }
+        } else if (isHsk79TransSpeak) {
           if (remainingSec > 120) {
             const readLeft = remainingSec - 120;
             if (clockEl) clockEl.textContent = formatMMSS(readLeft);
@@ -19184,6 +19474,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const totalAnswered = Object.values(activeExamSession.answers).filter(v => (v || "").trim().length > 0).length;
       const globalCounter = document.getElementById("exam-answered-counter");
       if (globalCounter) globalCounter.textContent = `已作答：${totalAnswered} / ${activeExamSession.allQuestions.filter(q => !isExamExampleRow(q)).length} 题`;
+      renderExamSidebarTree();
 
       if (!silent) {
         const qButtons = document.querySelectorAll(`#exam-questions-container button[data-qno="${qNo}"]`);
@@ -19334,8 +19625,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return;
       }
 
-      const bypassBreak = isCurrentUserAdmin() || document.getElementById("exam-practice-bypass-lock")?.checked;
-      if (finishedStage.breakAfterSeconds > 0 && !bypassBreak) {
+      if (finishedStage.breakAfterSeconds > 0) {
         triggerMandatoryBreak(finishedStage, nextStageIdx);
       } else {
         activateExamStage(nextStageIdx);
@@ -19361,15 +19651,27 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       if (breakTimerHandle) clearInterval(breakTimerHandle);
       pendingNextStageIdx = nextStageIdx;
 
+      const nextSt = activeExamSession && activeExamSession.stages ? activeExamSession.stages[nextStageIdx] : null;
+      const isNextOral = Boolean(nextSt && (nextSt.isUnifiedOralStage || nextSt.skill === "Nói" || nextSt.id === "P2_KOUSHI"));
       let secLeft = finishedStage.breakAfterSeconds;
+      const minsLabel = Math.max(1, Math.round(secLeft / 60));
       const overlay = document.getElementById("exam-break-overlay");
-      document.getElementById("break-title").textContent = finishedStage.breakTitle || "中场休息时间";
+      document.getElementById("break-title").textContent = finishedStage.breakTitle || `中场休息时间（${minsLabel}分钟）`;
       document.getElementById("break-next-info").textContent = finishedStage.breakNextText || "请耐心等待进入下一部分考试";
       document.getElementById("break-big-clock").textContent = formatMMSS(secLeft);
+      const breakDescEl = document.getElementById("break-desc");
+      if (breakDescEl) {
+        breakDescEl.textContent = `当前为 ${minsLabel} 分钟中场休息时段。倒计时结束后系统将自动进入下一部分考试；如需提前继续，可随时点击下方按钮跳过休息。`;
+      }
 
       const skipWrap = document.getElementById("break-practice-skip-wrap");
-      if (document.getElementById("exam-practice-bypass-lock")?.checked) skipWrap.classList.remove("hidden");
-      else skipWrap.classList.add("hidden");
+      const skipBtn = skipWrap ? skipWrap.querySelector("button") : null;
+      if (skipBtn) {
+        skipBtn.textContent = isNextOral
+          ? "⏭️ 跳过休息，直接进入口试"
+          : "⏭️ 跳过休息，直接进入下一部分";
+      }
+      if (skipWrap) skipWrap.classList.remove("hidden");
 
       overlay.classList.remove("hidden");
 
@@ -19408,7 +19710,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         clearExamTimers();
         stopSpeakQuestionTimerAndRecorder();
         const ap = document.getElementById("exam-audio-player");
-        if (ap) { ap.dataset.examEnded = "1"; ap.pause(); }
+        if (ap) { ap.dataset.examEnded = "1"; ap.dataset.loadedSrc = ""; ap.pause(); }
+        const sp = document.getElementById("exam-speak-prompt-player");
+        if (sp) { sp.dataset.examEnded = "1"; sp.dataset.loadedSrc = ""; sp.pause(); }
         activeExamSession = null;
         renderExamLobby();
       }
@@ -19416,29 +19720,53 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
     function openExamNoticeModal() {
       document.getElementById("exam-util-title").textContent = "考场须知";
-      document.getElementById("exam-util-body").innerHTML = `
-        <div class="space-y-2.5 text-inkCharcoal leading-relaxed font-hanzi">
-          <p><b>一、HSK（七—九级）考试流程：</b></p>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><b>第一阶段：</b>听力（约33分钟）→ 阅读（50分钟）→ <b>强制休息7分钟</b> → 写作（55分钟）→ 翻译笔译（35分钟）。</li>
-            <li><b>阶段间休息：</b><b>30分钟</b>强制锁屏休息。</li>
-            <li><b>第二阶段：</b>翻译口译（每题3分钟：1分钟读题+2分钟录音）→ 口语（约20分钟）。</li>
-          </ul>
-          <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
-        </div>
-      `;
+      if (isCurrentExamHsk6()) {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2.5 text-inkCharcoal leading-relaxed font-hanzi">
+            <p><b>一、HSK 3.0（六级）考试流程：</b></p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><b>第一阶段：</b>一、听力（40题，随录音时长自动计时 + 1分钟检查）→ 二、阅读（40题，40分钟）→ 三、写作（2题，45分钟）。</li>
+              <li><b>阶段间休息：</b><b>30分钟</b>中场休息（可等待倒计时结束，或按需点击跳过直接进入口语）。</li>
+              <li><b>第二阶段：</b>四、口语（5题，随口语录音全程自动计时：听后复述2题无准备时间各1.5分钟、看图说话1题准备3分钟+作答2分钟、回答问题2题各准备3.5分钟+作答2.5分钟）。</li>
+            </ul>
+            <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
+          </div>
+        `;
+      } else {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2.5 text-inkCharcoal leading-relaxed font-hanzi">
+            <p><b>一、HSK（七—九级）考试流程：</b></p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><b>第一阶段：</b>听力（随录音时长自动计时 + 1分钟检查）→ 阅读（50分钟）→ <b>中场休息7分钟（可跳过）</b> → 写作（55分钟）→ 翻译笔译（35分钟）。</li>
+              <li><b>阶段间休息：</b><b>30分钟</b>中场休息（可等待倒计时或点击跳过直接进入口试）。</li>
+              <li><b>第二阶段（口试）：</b>翻译口译（85–86题）与口语（87–91题），随口试总录音全程自动计时。</li>
+            </ul>
+            <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
+          </div>
+        `;
+      }
       document.getElementById("exam-utility-modal").classList.remove("hidden");
     }
 
     function openExamTipsModal() {
       document.getElementById("exam-util-title").textContent = "考试提示";
-      document.getElementById("exam-util-body").innerHTML = `
-        <div class="space-y-2 text-inkCharcoal leading-relaxed font-hanzi">
-          <p>• <b>听力第一部分（第1–10题）：</b>请准确区分“×”（不符合原文）与“○”（原文未提及）。</p>
-          <p>• <b>阅读第三部分（第67–80题）：</b>简答题答案请严格控制在<b>十个字以内</b>。</p>
-          <p>• <b>答题卡功能：</b>点击右侧“答题卡”可随时查看本部分各题作答状态并快速跳转。</p>
-        </div>
-      `;
+      if (isCurrentExamHsk6()) {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2 text-inkCharcoal leading-relaxed font-hanzi">
+            <p>• <b>阅读第二部分（第51–60题）：</b>每篇短文有5处空白，从 A–F 六个选项中选出最恰当的句子填入（其中1项为干扰项）。</p>
+            <p>• <b>写作（第81–82题）：</b>应用文不少于 <b>150字</b>，话题作文不少于 <b>300字</b>，下方实时显示字数统计。</p>
+            <p>• <b>口语（第83–87题）：</b>准备阶段可利用下方草稿框速记关键词，提交试卷后可查看完整听力原文、写作与口语参考范文。</p>
+          </div>
+        `;
+      } else {
+        document.getElementById("exam-util-body").innerHTML = `
+          <div class="space-y-2 text-inkCharcoal leading-relaxed font-hanzi">
+            <p>• <b>听力第一部分（第1–10题）：</b>请准确区分“×”（不符合原文）与“○”（原文未提及）。</p>
+            <p>• <b>阅读第三部分（第67–80题）：</b>简答题答案请严格控制在<b>十个字以内</b>。</p>
+            <p>• <b>答题卡功能：</b>点击右侧“答题卡”可随时查看本部分各题作答状态并快速跳转。</p>
+          </div>
+        `;
+      }
       document.getElementById("exam-utility-modal").classList.remove("hidden");
     }
 
@@ -19569,60 +19897,314 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       });
     }
 
-    function finalizeAndGradeExam() {
-      clearExamTimers();
-      stopSpeakQuestionTimerAndRecorder();
-      const s = activeExamSession;
-      if (!s) return;
-      s.finished = true;
+    const EXAM_HISTORY_STORAGE_KEY = "yaoguang_exam_history_v1";
+    let __ygCloudMyExamHistory = [];
+    let __ygCloudMyExamHistoryLoadedFor = "";
+    let __ygAdminMockExamCache = [];
+    let __ygAdminMockExamFilterLevel = "ALL";
+    let __ygAdminMockExamSearch = "";
+    let __ygAdminMockExamCloudOk = false;
+
+    function readLocalExamHistoryAll() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(EXAM_HISTORY_STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function mergeExamHistoryUnique(primaryList = [], secondaryList = []) {
+      const map = new Map();
+      [...primaryList, ...secondaryList].forEach((it, idx) => {
+        if (!it || typeof it !== "object") return;
+        const id = String(it.attemptId || `${it.examId || "ex"}_${it.submittedAt || idx}`).trim();
+        if (!map.has(id)) {
+          map.set(id, { ...it, attemptId: id });
+        } else {
+          const prev = map.get(id);
+          const prevHasAns = prev.answers && Object.keys(prev.answers).length > 0;
+          const curHasAns = it.answers && Object.keys(it.answers).length > 0;
+          if (!prevHasAns && curHasAns) {
+            map.set(id, { ...prev, ...it, attemptId: id });
+          }
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = Date.parse(a.submittedAt || "") || 0;
+        const tb = Date.parse(b.submittedAt || "") || 0;
+        return tb - ta;
+      });
+    }
+
+    function getMyExamHistoryList() {
+      const curEmail = String((currentAuthUser && currentAuthUser.email) || examConfig.candidateEmail || "").trim().toLowerCase();
+      const localAll = readLocalExamHistoryAll();
+      const localMine = curEmail
+        ? localAll.filter(r => !r.email || String(r.email).trim().toLowerCase() === curEmail)
+        : localAll;
+      return mergeExamHistoryUnique(localMine, __ygCloudMyExamHistory);
+    }
+
+    function formatExamDateTimeVi(isoStr) {
+      if (!isoStr) return "—";
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr);
+        const pad = n => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } catch (e) {
+        return String(isoStr);
+      }
+    }
+
+    function formatSkillStatsInline(skillStats) {
+      if (!skillStats || typeof skillStats !== "object") return "—";
+      const entries = Object.entries(skillStats);
+      if (entries.length === 0) return "—";
+      return entries.map(([sk, st]) => {
+        if (!st) return "";
+        if (st.isSubjective) return `${sk}: ${st.total} bài`;
+        return `${sk}: ${st.correct}/${st.total}`;
+      }).filter(Boolean).join(" • ");
+    }
+
+    function openExamHistoryModal() {
+      const list = getMyExamHistoryList();
+      const titleEl = document.getElementById("exam-util-title");
+      const bodyEl = document.getElementById("exam-util-body");
+      const modalEl = document.getElementById("exam-utility-modal");
+      if (!titleEl || !bodyEl || !modalEl) return;
+
+      titleEl.textContent = `📜 Lịch Sử Các Lần Thi Thử (${list.length} lượt)`;
+      bodyEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
+            <span>Lưu toàn bộ các lần làm bài để bạn so sánh tiến bộ giữa nhiều lần thi.</span>
+            <button type="button" onclick="syncMyExamHistoryFromCloud(true).then(() => openExamHistoryModal())"
+              class="px-3 py-1 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-extrabold text-lanternDark cursor-pointer">
+              🔄 Đồng bộ
+            </button>
+          </div>
+          ${list.length === 0 ? `
+            <div class="p-6 rounded-2xl bg-paperWarm/70 border border-bambooLine text-center text-stone-500 font-bold">
+              Bạn chưa có lượt thi thử nào.
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${list.slice(0, 30).map((item, idx) => {
+                const pctNum = Number(item.pct) || 0;
+                const pctCls = pctNum >= 80
+                  ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                  : pctNum >= 60
+                    ? "bg-amber-100 text-amber-900 border-amber-300"
+                    : "bg-rose-100 text-rose-800 border-rose-300";
+                return `
+                  <div class="p-3.5 rounded-2xl bg-white border border-bambooLine flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                    <div class="space-y-1 min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-lg bg-lanternRed text-white text-[10px] font-extrabold">HSK ${escapeHtml(item.level || "—")}</span>
+                        <span class="text-[11px] font-bold text-stone-500">Lần #${list.length - idx} • ${escapeHtml(formatExamDateTimeVi(item.submittedAt))}</span>
+                      </div>
+                      <div class="font-extrabold text-xs sm:text-sm text-inkCharcoal truncate">${escapeHtml(item.examTitle || item.examId || "Đề thi thử HSK")}</div>
+                      <div class="text-[11px] text-stone-600">${escapeHtml(formatSkillStatsInline(item.skillStats))}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2.5 py-1 rounded-xl border text-xs font-black ${pctCls}">
+                        ${escapeHtml(String(item.objCorrect))}/${escapeHtml(String(item.objTotal))} (${pctNum}%)
+                      </span>
+                      <button type="button" onclick="closeExamUtilityModal(); openSavedExamReview('${escapeHtml(item.attemptId)}')"
+                        class="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                        📖 Xem lại
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+      modalEl.classList.remove("hidden");
+    }
+
+    function renderExamLobbyHistorySection(historyList) {
+      const jumpBtn = document.getElementById("exam-lobby-history-jump-btn");
+      const jumpCnt = document.getElementById("exam-lobby-history-count");
+      const list = Array.isArray(historyList) ? historyList : getMyExamHistoryList();
+      if (jumpCnt) jumpCnt.textContent = String(list.length);
+      if (jumpBtn) {
+        if (list.length > 0) jumpBtn.classList.remove("hidden");
+        else jumpBtn.classList.add("hidden");
+      }
+    }
+
+    async function syncMyExamHistoryFromCloud(force = false) {
+      if (!currentAuthUser || !currentAuthUser.email || !serverWebAppUrl || typeof callServerApi !== "function") return;
+      const email = String(currentAuthUser.email).trim().toLowerCase();
+      if (!force && __ygCloudMyExamHistoryLoadedFor === email) return;
+      __ygCloudMyExamHistoryLoadedFor = email;
+      try {
+        const res = await callServerApi({
+          action: "community_exam_my_history",
+          email: email,
+          passwordHash: currentAuthUser.passwordHash || ""
+        });
+        if (res && res.ok && Array.isArray(res.items)) {
+          __ygCloudMyExamHistory = res.items;
+          const lobby = document.getElementById("exam-lobby");
+          if (lobby && !lobby.classList.contains("hidden")) {
+            renderExamLobbyHistorySection(getMyExamHistoryList());
+          }
+          if (force) showToast(`☁️ Đã đồng bộ ${res.items.length} lượt thi thử từ máy chủ!`, "lantern");
+        }
+      } catch (e) {}
+    }
+
+    async function submitExamResultToServer(session, objCorrect, objTotal, pct, skillStats) {
+      const attemptId = (session && session.attemptId) || `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        const cleanAnswers = {};
+        if (session && session.answers && typeof session.answers === "object") {
+          Object.entries(session.answers).forEach(([k, v]) => {
+            if (v !== undefined && v !== null && String(v).trim() !== "") {
+              cleanAnswers[String(k)] = String(v);
+            }
+          });
+        }
+        const recMetaSummary = {};
+        if (session && session.audioRecordings && typeof session.audioRecordings === "object") {
+          Object.entries(session.audioRecordings).forEach(([k, meta]) => {
+            if (meta && meta.fileName) {
+              recMetaSummary[String(k)] = { fileName: meta.fileName, recordedAt: meta.recordedAt || "" };
+            }
+          });
+        }
+        const record = {
+          attemptId,
+          examId: (session && session.examId) || "",
+          level: (session && session.level) || "",
+          examTitle: formatExamDisplayTitle((session && session.examId) || "", (session && session.level) || ""),
+          email: String((currentAuthUser && currentAuthUser.email) || examConfig.candidateEmail || "").trim().toLowerCase(),
+          fullName: (currentAuthUser && currentAuthUser.fullName) || examConfig.candidateName || "Thí sinh",
+          userLevel: (currentAuthUser && currentAuthUser.currentLevel) || (userProgress && userProgress.currentLevel) || "",
+          objCorrect: Number(objCorrect) || 0,
+          objTotal: Number(objTotal) || 0,
+          pct: Number(pct) || 0,
+          score: `${objCorrect}/${objTotal} (${pct}%)`,
+          skillStats: skillStats || {},
+          answers: cleanAnswers,
+          recordedAudioMeta: recMetaSummary,
+          submittedAt: new Date().toISOString()
+        };
+        try {
+          const prev = readLocalExamHistoryAll().filter(x => x && x.attemptId !== attemptId);
+          const next = [record, ...prev].slice(0, 60);
+          localStorage.setItem(EXAM_HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch (e) {}
+        if (typeof callServerApi === "function" && currentAuthUser && currentAuthUser.email && serverWebAppUrl) {
+          callServerApi({
+            action: "community_exam_submit",
+            attemptId: record.attemptId,
+            email: record.email,
+            fullName: record.fullName,
+            userLevel: record.userLevel,
+            passwordHash: currentAuthUser.passwordHash || "",
+            examId: record.examId,
+            level: record.level,
+            examTitle: record.examTitle,
+            objCorrect: record.objCorrect,
+            objTotal: record.objTotal,
+            pct: record.pct,
+            skillStats: record.skillStats,
+            answers: record.answers,
+            submittedAt: record.submittedAt
+          }).then(res => {
+            if (res && res.ok) {
+              __ygCloudMyExamHistory = mergeExamHistoryUnique([{ ...record, source: "cloud" }], __ygCloudMyExamHistory);
+            }
+          }).catch(() => {});
+        }
+        return record;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderExamResultScreen(attempt, options = {}) {
+      if (!attempt) return;
+      const examId = String(attempt.examId || "").trim();
+      let qs = Array.isArray(options.questions) && options.questions.length > 0
+        ? options.questions
+        : allExamQuestions.filter(q => q.Exam_ID === examId).sort((a, b) => {
+            if (typeof a._rowOrder === "number" && typeof b._rowOrder === "number") return a._rowOrder - b._rowOrder;
+            return (parseInt(a.Question_No, 10) || 0) - (parseInt(b.Question_No, 10) || 0);
+          });
+      const realQs = qs.filter(q => !isExamExampleRow(q));
+      const answersMap = attempt.answers || {};
+      const recMap = options.audioRecordings || attempt.recordedAudioMeta || {};
 
       let objTotal = 0;
       let objCorrect = 0;
-      const skillStats = {};
-
-      s.allQuestions.filter(q => !isExamExampleRow(q)).forEach(q => {
-        const sk = q.Skill || "Khác";
-        if (!skillStats[sk]) skillStats[sk] = { total: 0, correct: 0, isSubjective: false };
-        const userAns = (s.answers[q.Question_No] || "").trim();
-        const goldAns = (q.Answer || "").trim();
-
-        if (["TFN", "MCQ", "ORDER", "FILL"].includes(q.Question_Type)) {
-          objTotal++;
-          skillStats[sk].total++;
-          const normUser = normalizeChineseComparison(userAns);
-          const goldVariants = goldAns.split("/").map(g => normalizeChineseComparison(g)).filter(Boolean);
-          const isOk = normUser.length > 0 && (goldVariants.includes(normUser) || goldVariants.some(g => g.length >= 2 && normUser.includes(g)));
-          if (isOk) {
-            objCorrect++;
-            skillStats[sk].correct++;
+      const computedStats = {};
+      if (realQs.length > 0) {
+        realQs.forEach(q => {
+          const sk = q.Skill || "Khác";
+          if (!computedStats[sk]) computedStats[sk] = { total: 0, correct: 0, isSubjective: false };
+          const uAns = String(answersMap[String(q.Question_No)] ?? answersMap[q.Question_No] ?? "").trim();
+          const gAns = String(q.Answer || "").trim();
+          if (["TFN", "MCQ", "ORDER", "FILL"].includes(q.Question_Type)) {
+            objTotal++;
+            computedStats[sk].total++;
+            const nu = normalizeChineseComparison(uAns).toUpperCase();
+            const gv = gAns.split("/").map(g => normalizeChineseComparison(g).toUpperCase()).filter(Boolean);
+            const isOk = nu.length > 0 && (gv.includes(nu) || gv.some(g => g.length >= 2 && nu.includes(g)));
+            if (isOk) {
+              objCorrect++;
+              computedStats[sk].correct++;
+            }
+          } else {
+            computedStats[sk].isSubjective = true;
+            computedStats[sk].total++;
           }
-        } else {
-          skillStats[sk].isSubjective = true;
-          skillStats[sk].total++;
-        }
-      });
+        });
+      } else {
+        objCorrect = Number(attempt.objCorrect) || 0;
+        objTotal = Number(attempt.objTotal) || 0;
+      }
+      const skillStats = Object.keys(computedStats).length > 0 ? computedStats : (attempt.skillStats || {});
+      const pct = objTotal > 0 ? Math.round((objCorrect / objTotal) * 100) : (Number(attempt.pct) || 0);
+      const isAdminViewingStudent = Boolean(options.fromAdmin);
 
-      const pct = objTotal > 0 ? Math.round((objCorrect / objTotal) * 100) : 0;
-      addXP(Math.max(30, objCorrect * 3), "Hoàn thành bài thi thử HSK");
-      submitExamResultToServer(s, objCorrect, objTotal, pct, skillStats);
-
+      document.getElementById("exam-lobby").classList.add("hidden");
       document.getElementById("exam-room-wrapper").classList.add("hidden");
       const resWrap = document.getElementById("exam-result-wrapper");
       resWrap.classList.remove("hidden");
 
-      const isAdmin = isCurrentUserAdmin();
-      const recMap = s.audioRecordings || {};
-
       resWrap.innerHTML = `
         <div class="bg-[#059669] text-paper p-6 rounded-3xl border-2 border-amber-200 shadow-lg flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-300/25 text-amber-200 text-xs font-extrabold">KẾT QUẢ KHẢO THÍ HSK ${escapeHtml(s.level)}</span>
-            <h2 class="text-2xl font-black text-white">Tổng Điểm Trắc Nghiệm & Điền Từ: ${objCorrect} / ${objTotal} câu (${pct}%)</h2>
-            <p class="text-xs text-amber-100">Các file ghi âm phần dịch nói đã được lưu để quản trị viên (Admin) nghe & đánh giá.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-300/25 text-amber-200 text-xs font-extrabold">KẾT QUẢ KHẢO THÍ HSK ${escapeHtml(attempt.level || "")}</span>
+              ${attempt.submittedAt ? `<span class="text-[11px] font-bold text-amber-100/90">🕒 ${escapeHtml(formatExamDateTimeVi(attempt.submittedAt))}</span>` : ""}
+              ${isAdminViewingStudent ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">👑 Xem bài của: ${escapeHtml(attempt.fullName || attempt.email || "")}</span>` : ""}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Tổng Điểm Trắc Nghiệm &amp; Điền Từ: ${objCorrect} / ${objTotal} câu (${pct}%)</h2>
+            <p class="text-xs text-amber-100">
+              ${escapeHtml(attempt.examTitle || formatExamDisplayTitle(examId, attempt.level || ""))} • Đáp án chuẩn, lời thoại &amp; bài mẫu chi tiết ở bên dưới.
+            </p>
           </div>
-          <button onclick="activeExamSession=null; renderExamLobby()" class="px-5 py-2.5 rounded-xl bg-[#FACC15] hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow">
-            ← Quay về sảnh chọn đề
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            ${isAdminViewingStudent ? `
+              <button type="button" onclick="activeExamSession=null; renderExamLobby(); openAdminModal(); if(typeof switchAdminPanelTab==='function') switchAdminPanelTab('community');"
+                class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-extrabold text-xs sm:text-sm cursor-pointer">
+                👑 Về Bảng Quản Trị
+              </button>
+            ` : ""}
+            <button type="button" onclick="activeExamSession=null; renderExamLobby()" class="px-5 py-2.5 rounded-xl bg-[#FACC15] hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+              ← Quay về sảnh chọn đề
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -19637,19 +20219,20 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         </div>
 
         <div class="scroll-card rounded-3xl p-5 space-y-4">
-          <h3 class="font-extrabold text-base text-inkCharcoal">📖 Chi Tiết Đáp Án & File Ghi Âm (1 – ${s.allQuestions.length})</h3>
+          <h3 class="font-extrabold text-base text-inkCharcoal">📖 Chi Tiết Đáp Án &amp; Bài Làm (${realQs.length > 0 ? `1 – ${realQs.length}` : `${Object.keys(answersMap).length} câu đã lưu`})</h3>
           <div class="space-y-3">
-            ${s.allQuestions.filter(q => !isExamExampleRow(q)).map(q => {
-              const uAns = (s.answers[q.Question_No] || "").trim();
-              const gAns = (q.Answer || "").trim();
-              const recItem = recMap[q.Question_No];
+            ${realQs.length > 0 ? realQs.map(q => {
+              const uAns = String(answersMap[String(q.Question_No)] ?? answersMap[q.Question_No] ?? "").trim();
+              const gAns = String(q.Answer || "").trim();
+              const recItem = recMap[String(q.Question_No)] || recMap[q.Question_No];
               const isObj = ["TFN", "MCQ", "ORDER", "FILL"].includes(q.Question_Type);
               let isOk = false;
               if (isObj) {
-                const nu = normalizeChineseComparison(uAns);
-                const gv = gAns.split("/").map(g => normalizeChineseComparison(g)).filter(Boolean);
+                const nu = normalizeChineseComparison(uAns).toUpperCase();
+                const gv = gAns.split("/").map(g => normalizeChineseComparison(g).toUpperCase()).filter(Boolean);
                 isOk = nu.length > 0 && (gv.includes(nu) || gv.some(g => g.length >= 2 && nu.includes(g)));
               }
+              const showSpeakRef = q.Question_Type === "SPEAK" && gAns && !(q.Explanation && q.Explanation.includes(gAns.slice(0, Math.min(20, gAns.length))));
               return `
                 <div class="p-4 rounded-2xl border ${isObj ? (isOk ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-amber-300 bg-paperWarm/60'} space-y-2 text-xs sm:text-sm">
                   <div class="flex items-center justify-between gap-2">
@@ -19658,16 +20241,17 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                       isObj ? (isOk ? 'bg-emerald-600 text-white' : 'bg-lanternRed text-white') : 'bg-amber-600 text-white'
                     }">${isObj ? (isOk ? "✓ Đúng" : "✗ Chưa đúng") : (q.Question_Type === "SPEAK" ? "File ghi âm" : "Tự luận")}</span>
                   </div>
-                  ${(q.Question_Text || "").replace(/^[（(]\s*听录音选择正确答案\s*[）)]$/g, "").trim() ? `<div class="font-hanzi font-bold text-inkCharcoal">${escapeHtml(q.Question_Text)}</div>` : ""}
+                  ${(q.Question_Text || "").replace(/^[（(]\s*听录音选择正确答案\s*[）)]$/g, "").trim() ? `<div class="font-hanzi font-bold text-inkCharcoal whitespace-pre-line">${escapeHtml(q.Question_Text)}</div>` : ""}
                   ${q.Question_Type === "SPEAK" ? `
                     <div class="p-2.5 rounded-xl bg-white border border-bambooLine text-xs space-y-1.5">
-                      <div class="font-bold text-inkCharcoal">🎙️ Trạng thái ghi âm: ${recItem ? `Đã lưu file ${escapeHtml(recItem.fileName)}` : "Chưa có bản ghi âm"}</div>
-                      ${isAdmin && recItem && recItem.dataUrl ? `<audio controls src="${recItem.dataUrl}" class="w-full h-9"></audio>` : ""}
+                      <div class="font-bold text-inkCharcoal">🎙️ Trạng thái ghi âm: ${recItem && recItem.fileName ? `Đã lưu file ${escapeHtml(recItem.fileName)}` : (uAns ? escapeHtml(uAns) : "Chưa có bản ghi âm")}</div>
+                      ${recItem && recItem.dataUrl ? `<audio controls src="${recItem.dataUrl}" class="w-full h-9"></audio>` : ""}
                     </div>
+                    ${showSpeakRef ? `<div class="p-2.5 rounded-xl bg-white border border-amber-200 text-xs"><span class="text-goldDark font-bold">Đáp án / Bài mẫu chuẩn:</span><div class="font-hanzi font-bold text-lanternDark mt-0.5 whitespace-pre-line">${escapeHtml(gAns)}</div></div>` : ""}
                   ` : `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
                       <div class="p-2.5 rounded-xl bg-white border border-bambooLine">
-                        <span class="text-stone-500 font-bold">Bài làm của bạn:</span>
+                        <span class="text-stone-500 font-bold">Bài làm:</span>
                         <div class="font-hanzi font-bold text-inkCharcoal mt-0.5 whitespace-pre-line">${escapeHtml(uAns || "(Bỏ trống)")}</div>
                       </div>
                       <div class="p-2.5 rounded-xl bg-white border border-amber-200">
@@ -19676,13 +20260,97 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                       </div>
                     </div>
                   `}
-                  ${q.Explanation ? `<div class="text-xs text-stone-700 bg-white/80 p-2.5 rounded-xl border border-bambooLine/60">💡 <b>Giải thích:</b> ${escapeHtml(q.Explanation)}</div>` : ""}
+                  ${q.Explanation ? `<div class="text-xs text-stone-700 bg-white/80 p-2.5 rounded-xl border border-bambooLine/60 whitespace-pre-line">💡 <b>Giải thích:</b> ${escapeHtml(q.Explanation)}</div>` : ""}
                 </div>
               `;
-            }).join("")}
+            }).join("") : `
+              <div class="p-4 rounded-2xl bg-paperWarm border border-bambooLine text-xs text-stone-600">
+                Chưa tải được bộ câu hỏi gốc của mã đề <code>${escapeHtml(examId)}</code>. Dưới đây là các câu trả lời đã lưu:
+                <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  ${Object.entries(answersMap).map(([k, v]) => `<div class="p-2 rounded-xl bg-white border border-bambooLine font-hanzi"><b>Câu ${escapeHtml(k)}:</b> ${escapeHtml(String(v))}</div>`).join("")}
+                </div>
+              </div>
+            `}
           </div>
         </div>
       `;
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function openSavedExamReview(attemptId, fromAdmin = false) {
+      const pool = fromAdmin
+        ? mergeExamHistoryUnique(__ygAdminMockExamCache, readLocalExamHistoryAll())
+        : getMyExamHistoryList();
+      const found = pool.find(it => String(it.attemptId) === String(attemptId));
+      if (!found) {
+        showToast("Không tìm thấy dữ liệu bài thi này.", "gold");
+        return;
+      }
+      if (fromAdmin) {
+        if (typeof closeAdminModal === "function") closeAdminModal();
+        if (typeof switchMainTab === "function") switchMainTab("exam");
+      }
+      activeExamSession = null;
+      renderExamResultScreen(found, { fromAdmin });
+    }
+
+    function finalizeAndGradeExam() {
+      clearExamTimers();
+      stopSpeakQuestionTimerAndRecorder();
+      const apEnd = document.getElementById("exam-audio-player");
+      if (apEnd) { apEnd.dataset.examEnded = "1"; apEnd.pause(); }
+      const spEnd = document.getElementById("exam-speak-prompt-player");
+      if (spEnd) { spEnd.dataset.examEnded = "1"; spEnd.pause(); }
+      const s = activeExamSession;
+      if (!s) return;
+      s.finished = true;
+      s.attemptId = s.attemptId || `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+      let objTotal = 0;
+      let objCorrect = 0;
+      const skillStats = {};
+
+      s.allQuestions.filter(q => !isExamExampleRow(q)).forEach(q => {
+        const sk = q.Skill || "Khác";
+        if (!skillStats[sk]) skillStats[sk] = { total: 0, correct: 0, isSubjective: false };
+        const userAns = (s.answers[q.Question_No] || "").trim();
+        const goldAns = (q.Answer || "").trim();
+
+        if (["TFN", "MCQ", "ORDER", "FILL"].includes(q.Question_Type)) {
+          objTotal++;
+          skillStats[sk].total++;
+          const normUser = normalizeChineseComparison(userAns).toUpperCase();
+          const goldVariants = goldAns.split("/").map(g => normalizeChineseComparison(g).toUpperCase()).filter(Boolean);
+          const isOk = normUser.length > 0 && (goldVariants.includes(normUser) || goldVariants.some(g => g.length >= 2 && normUser.includes(g)));
+          if (isOk) {
+            objCorrect++;
+            skillStats[sk].correct++;
+          }
+        } else {
+          skillStats[sk].isSubjective = true;
+          skillStats[sk].total++;
+        }
+      });
+
+      const pct = objTotal > 0 ? Math.round((objCorrect / objTotal) * 100) : 0;
+      try { addXP(Math.max(30, objCorrect * 3), "Hoàn thành bài thi thử HSK"); } catch (e) {}
+      try { submitExamResultToServer(s, objCorrect, objTotal, pct, skillStats); } catch (e) {}
+
+      renderExamResultScreen({
+        attemptId: s.attemptId,
+        examId: s.examId,
+        level: s.level,
+        examTitle: formatExamDisplayTitle(s.examId, s.level),
+        objCorrect,
+        objTotal,
+        pct,
+        skillStats,
+        answers: s.answers,
+        submittedAt: new Date().toISOString()
+      }, {
+        questions: s.allQuestions,
+        audioRecordings: s.audioRecordings || {}
+      });
     }
 
     function bindLockedPromptAudio(audioEl, candidateSources, uiIds) {
@@ -19692,6 +20360,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       if (audioEl.dataset.boundGuards !== "1") {
         audioEl.dataset.boundGuards = "1";
+        audioEl.addEventListener("loadedmetadata", () => {
+          const durEl = document.getElementById(uiIds.durTimeId);
+          if (durEl && isFinite(audioEl.duration)) durEl.textContent = formatMMSS(audioEl.duration);
+          syncStageTimerToAudioDuration(audioEl, "speak");
+        });
+        audioEl.addEventListener("durationchange", () => {
+          syncStageTimerToAudioDuration(audioEl, "speak");
+        });
         audioEl.addEventListener("timeupdate", () => {
           const maxT = parseFloat(audioEl.dataset.maxReachedTime || "0");
           if (!audioEl.seeking && Math.abs(audioEl.currentTime - maxT) <= 1.5) {
@@ -19794,6 +20470,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       if (audioEl.dataset.guardsAttached === "1") return;
       audioEl.dataset.guardsAttached = "1";
 
+      audioEl.addEventListener("loadedmetadata", () => {
+        const durEl = document.getElementById("exam-audio-dur-time");
+        if (durEl && isFinite(audioEl.duration)) durEl.textContent = formatMMSS(audioEl.duration);
+        syncStageTimerToAudioDuration(audioEl, "listen");
+      });
+
+      audioEl.addEventListener("durationchange", () => {
+        syncStageTimerToAudioDuration(audioEl, "listen");
+      });
+
       audioEl.addEventListener("timeupdate", () => {
         const maxT = parseFloat(audioEl.dataset.maxReachedTime || "0");
         if (!audioEl.seeking && Math.abs(audioEl.currentTime - maxT) <= 1.5) {
@@ -19845,7 +20531,15 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           statusBadge.className = "px-2 py-0.5 rounded bg-stone-600 text-white text-[10px] font-extrabold shrink-0";
         }
         if (dot) dot.classList.remove("animate-ping");
-        document.getElementById("exam-audio-note").textContent = "听力录音已播放完毕（不可重播）";
+        if (activeExamSession && !activeExamSession.finished) {
+          const curSt = activeExamSession.stages[activeExamSession.stageIdx];
+          if (curSt && curSt.skill === "Nghe") {
+            if (activeExamSession.stageSecondsLeft > 60 || activeExamSession.stageSecondsLeft <= 0) {
+              activeExamSession.stageSecondsLeft = 60;
+            }
+          }
+        }
+        document.getElementById("exam-audio-note").textContent = "听力录音已播放完毕（剩余 1 分钟检查答案，不可重播）";
       });
     }
 
@@ -21238,13 +21932,225 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       } catch (e) {}
     }
 
+    function renderAdminMockExamScoresTable() {
+      const examsWrap = document.getElementById("admin-exams-table-wrap");
+      if (!examsWrap) return;
+
+      const allItems = mergeExamHistoryUnique(__ygAdminMockExamCache, readLocalExamHistoryAll());
+      const qSearch = String(__ygAdminMockExamSearch || "").trim().toLowerCase();
+      const lvlFilter = String(__ygAdminMockExamFilterLevel || "ALL").trim();
+
+      const filtered = allItems.filter(ex => {
+        if (lvlFilter !== "ALL" && String(ex.level || "").trim() !== lvlFilter) return false;
+        if (!qSearch) return true;
+        const hay = `${ex.fullName || ""} ${ex.email || ""} ${ex.examTitle || ""} ${ex.examId || ""}`.toLowerCase();
+        return hay.includes(qSearch);
+      });
+
+      const uniqueStudents = new Set(allItems.map(x => String(x.email || x.fullName || "").trim().toLowerCase()).filter(Boolean)).size;
+      const avgPct = allItems.length > 0 ? Math.round(allItems.reduce((acc, x) => acc + (Number(x.pct) || 0), 0) / allItems.length) : 0;
+      const withEssayCnt = allItems.filter(x => x.skillStats && (x.skillStats["Viết"] || x.skillStats["Nói"])).length;
+
+      examsWrap.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-inkCharcoal">📊 Bảng Điểm Thi Thử HSK Học Viên (${allItems.length} lượt)</div>
+              <div class="text-[11px] ${__ygAdminMockExamCloudOk ? 'text-emerald-700' : 'text-amber-700'} font-bold">
+                ${__ygAdminMockExamCloudOk
+                  ? "☁️ Đã kết nối Google Sheet (tab MOCK_EXAM_RESULTS) — tự động nhận điểm từ mọi học viên"
+                  : "💻 Đang hiển thị lịch sử cục bộ máy này • Cập nhật file apps_script_community_addon.gs lên Apps Script để nhận điểm từ mọi học viên"}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="exportAdminMockExamScoresCSV()"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">
+                📥 Xuất CSV điểm thi
+              </button>
+              <button type="button" onclick="loadAdminMockExamScores(true)"
+                class="px-3 py-1.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-extrabold text-lanternDark cursor-pointer">
+                🔄 Tải lại điểm thi
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-2.5 rounded-xl bg-paperWarm border border-bambooLine text-center">
+              <div class="text-[10px] font-bold text-stone-500">Tổng lượt thi</div>
+              <div class="text-base font-black text-inkCharcoal">${allItems.length}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-paperWarm border border-bambooLine text-center">
+              <div class="text-[10px] font-bold text-stone-500">Học viên đã thi</div>
+              <div class="text-base font-black text-emerald-700">${uniqueStudents}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-paperWarm border border-bambooLine text-center">
+              <div class="text-[10px] font-bold text-stone-500">Điểm TB trắc nghiệm</div>
+              <div class="text-base font-black text-lanternRed">${avgPct}%</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-paperWarm border border-bambooLine text-center">
+              <div class="text-[10px] font-bold text-stone-500">Bài có Tự luận (Viết/Nói)</div>
+              <div class="text-base font-black text-amber-700">${withEssayCnt}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" value="${escapeHtml(__ygAdminMockExamSearch)}"
+              oninput="__ygAdminMockExamSearch = this.value; renderAdminMockExamScoresTable();"
+              placeholder="Tìm theo tên học viên, email hoặc tên đề thi..."
+              class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white border border-bambooLine text-xs focus:outline-none focus:border-lanternRed" />
+            <select onchange="__ygAdminMockExamFilterLevel = this.value; renderAdminMockExamScoresTable();"
+              class="px-3 py-1.5 rounded-xl bg-white border border-bambooLine text-xs font-bold text-inkCharcoal">
+              ${["ALL", "1", "2", "3", "4", "5", "6", "7-9"].map(lv => `<option value="${lv}" ${lvlFilter === lv ? "selected" : ""}>${lv === "ALL" ? "Tất cả cấp độ" : "HSK " + lv}</option>`).join("")}
+            </select>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="p-5 rounded-2xl bg-paperWarm/70 border border-dashed border-bambooLine text-center text-stone-500 font-bold">
+              Chưa có lượt nộp bài thi thử nào khớp bộ lọc. Khi học viên bấm nộp bài trong Phòng Thi Thử HSK, điểm số và bài làm sẽ tự động báo về đây!
+            </div>
+          ` : `
+            <div class="overflow-x-auto rounded-xl border border-bambooLine">
+              <table class="w-full border-collapse text-[11px] bg-white">
+                <thead>
+                  <tr class="bg-paperWarm text-lanternDark">
+                    <th class="border-b border-bambooLine p-2 text-left">Học viên</th>
+                    <th class="border-b border-bambooLine p-2 text-left">Đề thi</th>
+                    <th class="border-b border-bambooLine p-2 text-center">Trắc nghiệm</th>
+                    <th class="border-b border-bambooLine p-2 text-left">Chi tiết kỹ năng</th>
+                    <th class="border-b border-bambooLine p-2 text-left">Thời gian nộp</th>
+                    <th class="border-b border-bambooLine p-2 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-bambooLine/50">
+                  ${filtered.map(ex => {
+                    const pctVal = Number(ex.pct) || 0;
+                    const badgeCls = pctVal >= 80
+                      ? "bg-emerald-100 text-emerald-800"
+                      : pctVal >= 60
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-rose-100 text-rose-800";
+                    return `
+                      <tr class="hover:bg-paperWarm/50">
+                        <td class="p-2">
+                          <div class="font-extrabold text-inkCharcoal">${escapeHtml(ex.fullName || "Thí sinh")}</div>
+                          <div class="text-[10px] text-stone-500">${escapeHtml(ex.email || "—")}</div>
+                        </td>
+                        <td class="p-2">
+                          <span class="px-1.5 py-0.5 rounded bg-lanternRed text-white text-[10px] font-extrabold mr-1">HSK ${escapeHtml(ex.level || "—")}</span>
+                          <span class="font-bold text-inkCharcoal">${escapeHtml(ex.examTitle || ex.examId || "")}</span>
+                        </td>
+                        <td class="p-2 text-center whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-lg font-black ${badgeCls}">${escapeHtml(String(ex.objCorrect ?? "—"))}/${escapeHtml(String(ex.objTotal ?? "—"))} (${pctVal}%)</span>
+                        </td>
+                        <td class="p-2 text-stone-700">${escapeHtml(formatSkillStatsInline(ex.skillStats))}</td>
+                        <td class="p-2 text-stone-600 whitespace-nowrap">${escapeHtml(formatExamDateTimeVi(ex.submittedAt))}</td>
+                        <td class="p-2 text-center whitespace-nowrap">
+                          <button type="button" onclick="openSavedExamReview('${escapeHtml(ex.attemptId)}', true)"
+                            class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-[10px] cursor-pointer mr-1">
+                            📖 Xem bài
+                          </button>
+                          <button type="button" onclick="adminDeleteMockExamResult('${escapeHtml(ex.attemptId)}')"
+                            class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer" title="Xóa bản ghi này">
+                            🗑️
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function loadAdminMockExamScores(notify = false) {
+      const examsWrap = document.getElementById("admin-exams-table-wrap");
+      if (examsWrap) {
+        examsWrap.innerHTML = `<div class="text-stone-500 text-xs font-bold">⏳ Đang tải bảng điểm thi thử học viên...</div>`;
+      }
+      __ygAdminMockExamCloudOk = false;
+      try {
+        if (typeof callServerApi === "function" && currentAuthUser && currentAuthUser.email && serverWebAppUrl) {
+          const res = await callServerApi({
+            action: "community_exam_admin_list",
+            email: currentAuthUser.email,
+            adminEmail: currentAuthUser.email,
+            passwordHash: currentAuthUser.passwordHash || ""
+          });
+          if (res && res.ok && Array.isArray(res.items)) {
+            __ygAdminMockExamCache = res.items;
+            __ygAdminMockExamCloudOk = true;
+            if (notify) showToast(`☁️ Đã tải ${res.items.length} lượt thi thử từ Google Sheet!`, "lantern");
+          }
+        }
+      } catch (e) {}
+      renderAdminMockExamScoresTable();
+    }
+
+    async function adminDeleteMockExamResult(attemptId) {
+      if (!attemptId || !confirm("Bạn chắc chắn muốn xóa bản ghi điểm thi thử này?")) return;
+      try {
+        const nextLocal = readLocalExamHistoryAll().filter(x => String(x.attemptId) !== String(attemptId));
+        localStorage.setItem(EXAM_HISTORY_STORAGE_KEY, JSON.stringify(nextLocal));
+      } catch (e) {}
+      __ygAdminMockExamCache = __ygAdminMockExamCache.filter(x => String(x.attemptId) !== String(attemptId));
+      __ygCloudMyExamHistory = __ygCloudMyExamHistory.filter(x => String(x.attemptId) !== String(attemptId));
+      try {
+        if (typeof callServerApi === "function" && currentAuthUser && currentAuthUser.email && serverWebAppUrl) {
+          await callServerApi({
+            action: "community_exam_admin_delete",
+            email: currentAuthUser.email,
+            adminEmail: currentAuthUser.email,
+            passwordHash: currentAuthUser.passwordHash || "",
+            attemptId
+          });
+        }
+      } catch (e) {}
+      renderAdminMockExamScoresTable();
+      showToast("🗑️ Đã xóa bản ghi điểm thi thử.", "dark");
+    }
+
+    function exportAdminMockExamScoresCSV() {
+      const items = mergeExamHistoryUnique(__ygAdminMockExamCache, readLocalExamHistoryAll());
+      if (items.length === 0) {
+        showToast("Chưa có dữ liệu điểm thi để xuất.", "gold");
+        return;
+      }
+      const header = ["Ma_Luot_Thi", "Ho_Ten", "Email", "Cap_Do_HSK", "Ten_De_Thi", "So_Cau_Dung", "Tong_Trac_Nghiem", "Ty_Le_Pct", "Chi_Tiet_Ky_Nang", "Thoi_Gian_Nop"];
+      const rows = [
+        header,
+        ...items.map(ex => [
+          ex.attemptId || "",
+          ex.fullName || "",
+          ex.email || "",
+          ex.level || "",
+          ex.examTitle || ex.examId || "",
+          ex.objCorrect ?? "",
+          ex.objTotal ?? "",
+          `${ex.pct ?? 0}%`,
+          formatSkillStatsInline(ex.skillStats),
+          formatExamDateTimeVi(ex.submittedAt)
+        ])
+      ];
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `YaoYue_DiemThiThu_HSK_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     async function loadAdminServerDashboard() {
       const usersWrap = document.getElementById("admin-users-table-wrap");
       const examsWrap = document.getElementById("admin-exams-table-wrap");
       if (typeof refreshCommunityFeed === "function") refreshCommunityFeed(false);
+      loadAdminMockExamScores(false);
       if (!usersWrap || !currentAuthUser || !serverWebAppUrl) return;
       usersWrap.innerHTML = `<div class="text-stone-500">Đang tải dữ liệu từ Server...</div>`;
-      if (examsWrap) examsWrap.innerHTML = "";
 
       const candidateActions = [
         "admin_list",
@@ -21341,31 +22247,24 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           </table>
         `;
 
-        const exams = res.exams || res.examResults || res.scores || [];
-        if (examsWrap && Array.isArray(exams) && exams.length > 0) {
-          examsWrap.innerHTML = `
-            <div class="font-extrabold text-inkCharcoal mb-1.5">📝 Bảng điểm thi (${exams.length})</div>
-            <table class="w-full border-collapse border border-bambooLine text-[11px]">
-              <thead>
-                <tr class="bg-paperWarm text-lanternDark">
-                  <th class="border border-bambooLine p-1.5 text-left">Email</th>
-                  <th class="border border-bambooLine p-1.5 text-left">Đề thi</th>
-                  <th class="border border-bambooLine p-1.5 text-center">Điểm</th>
-                  <th class="border border-bambooLine p-1.5 text-left">Thời gian</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${exams.map(ex => `
-                  <tr>
-                    <td class="border border-bambooLine p-1.5">${escapeHtml(ex.email || "")}</td>
-                    <td class="border border-bambooLine p-1.5 font-bold">${escapeHtml(ex.examTitle || ex.title || ex.level || "")}</td>
-                    <td class="border border-bambooLine p-1.5 text-center font-extrabold text-lanternRed">${escapeHtml(String(ex.score ?? ex.totalScore ?? ""))}</td>
-                    <td class="border border-bambooLine p-1.5 text-stone-600">${escapeHtml(ex.submittedAt || ex.timestamp || ex.date || "")}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          `;
+        const legacyExams = res.exams || res.examResults || res.scores || [];
+        if (Array.isArray(legacyExams) && legacyExams.length > 0) {
+          const mappedLegacy = legacyExams.map((ex, i) => ({
+            attemptId: ex.attemptId || `legacy_${i}_${ex.submittedAt || ex.timestamp || ""}`,
+            email: ex.email || "",
+            fullName: ex.fullName || ex.name || ex.email || "Thí sinh",
+            level: ex.level || "",
+            examId: ex.examId || "",
+            examTitle: ex.examTitle || ex.title || ex.level || "Đề thi HSK",
+            objCorrect: ex.objCorrect ?? "",
+            objTotal: ex.objTotal ?? "",
+            pct: Number(ex.pct) || 0,
+            skillStats: ex.skillStats || {},
+            answers: ex.answers || {},
+            submittedAt: ex.submittedAt || ex.timestamp || ex.date || ""
+          }));
+          __ygAdminMockExamCache = mergeExamHistoryUnique(__ygAdminMockExamCache, mappedLegacy);
+          renderAdminMockExamScoresTable();
         }
       } catch (err) {
         usersWrap.innerHTML = `<div class="text-lanternRed">${escapeHtml(err?.message || "Lỗi kết nối máy chủ.")}</div>`;
@@ -31465,6 +32364,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               badgeBg: "bg-amber-100 text-amber-900 border-amber-400",
               text: zh ? `${actorHtml} 提交了新的星级评价与网站建议` : `${actorHtml} vừa gửi đánh giá sao & góp ý mới cho website`
             };
+          case "mock_exam_submit":
+            return {
+              icon: "📝",
+              badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-400",
+              text: zh ? `${actorHtml} 完成了 HSK 模拟考试` : `${actorHtml} vừa hoàn thành bài thi thử HSK`
+            };
           default:
             return {
               icon: "🔔",
@@ -31653,6 +32558,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           if (typeof openAdminModal === "function") openAdminModal();
           setTimeout(() => {
             if (typeof switchAdminPanelTab === "function") switchAdminPanelTab("feedback");
+          }, 140);
+          return;
+        }
+        if (n.type === "mock_exam_submit" && isCurrentUserAdmin()) {
+          if (typeof openAdminModal === "function") openAdminModal();
+          setTimeout(() => {
+            if (typeof switchAdminPanelTab === "function") switchAdminPanelTab("community");
+            if (typeof loadAdminMockExamScores === "function") loadAdminMockExamScores(false);
           }, 140);
           return;
         }
