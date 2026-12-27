@@ -21,6 +21,8 @@
     }
 
   </script>
+  <script src="./exams/hsk1_02.js"></script>
+  <script src="./exams/hsk1_03.js"></script>
   <script src="./exams/hsk4_01.js"></script>
   <script src="./exams/hsk5_01.js"></script>
   <script src="./exams/hsk6_01.js"></script>
@@ -16907,6 +16909,18 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return copy;
     }
 
+    function getEmbeddedHsk1Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK1_MOCK_02)
+        ? window.EMBEDDED_HSK1_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk1Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK1_MOCK_03)
+        ? window.EMBEDDED_HSK1_MOCK_03.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk4Sample01() {
       return Array.isArray(window.EMBEDDED_HSK4_SAMPLE_01)
         ? window.EMBEDDED_HSK4_SAMPLE_01.map(normalizeExamRowAssets)
@@ -16931,7 +16945,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17103,6 +17117,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const hasHsk3InSheet = hsk3SheetRows.length > 0;
           const hsk3SheetHasNoi = hsk3SheetRows.some(q => String(q.Skill || "").trim() === "Nói");
           const fallbackOthers = EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID));
+          const fallbackHsk1 = [
+            ...(!seenExamIds.has("HSK1_MOCK_02") ? getEmbeddedHsk1Mock02() : []),
+            ...(!seenExamIds.has("HSK1_MOCK_03") ? getEmbeddedHsk1Mock03() : [])
+          ];
           const fallbackHsk2 = !hasHsk2InSheet ? EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets) : [];
           const fallbackHsk4 = !seenExamIds.has("HSK4_SAMPLE_01") ? getEmbeddedHsk4Sample01() : [];
           const fallbackHsk5 = !seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : [];
@@ -17124,7 +17142,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               }));
             fallbackHsk3 = [...fallbackHsk3, ...noiSupplement];
           }
-          allExamQuestions = [...collectedFromGids, ...fallbackHsk2, ...fallbackHsk3, ...fallbackHsk4, ...fallbackHsk5, ...fallbackHsk6, ...fallbackOthers];
+          allExamQuestions = [...collectedFromGids, ...fallbackHsk1, ...fallbackHsk2, ...fallbackHsk3, ...fallbackHsk4, ...fallbackHsk5, ...fallbackHsk6, ...fallbackOthers];
           if (badge && isCurrentUserAdmin()) badge.textContent = `• Sẵn sàng ${allExamQuestions.length} câu hỏi đề thi`;
           if (notify && isCurrentUserAdmin()) showToast(`✅ Đã tải ${collectedFromGids.length} câu hỏi đề thi từ Google Sheet!`, "lantern");
           renderExamLobby();
@@ -17133,7 +17151,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17169,6 +17187,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
     const EXAM_OPEN_FIRST_LEVELS = new Set(["1", "2", "3", "4", "5", "7-9"]);
     const EXAM_ALL_LOCKED_LEVELS = new Set([]);
     const EXAM_EXTRA_UNLOCKED_SLOTS = {
+      "1": new Set([1, 2, 3]),
       "6": new Set([1, 2])
     };
 
@@ -17419,7 +17438,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isHsk5 = lvlStr === "5" || /^HSK5/i.test(examIdStr);
         const isHsk6 = lvlStr === "6" || /^HSK6/i.test(examIdStr);
         const ngheMin = isHsk1 ? 15 : isHsk2 ? 20 : isHsk3 ? 23 : isHsk4 ? 25 : isHsk5 ? 30 : isHsk6 ? 35 : 30;
-        const docMin  = isHsk1 ? 17 : isHsk2 ? 25 : isHsk3 ? 30 : isHsk4 ? 30 : isHsk5 ? 35 : 40;
+        const docMin  = isHsk1 ? 20 : isHsk2 ? 25 : isHsk3 ? 30 : isHsk4 ? 30 : isHsk5 ? 35 : 40;
         const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : isHsk4 ? 25 : isHsk5 ? 40 : isHsk6 ? 45 : 30;
         const noiMin  = (isHsk5 || isHsk6) ? 23 : isHsk4 ? 20 : isHsk3 ? 15 : 15;
         const hasOralBreak = isHsk4 || isHsk5 || isHsk6;
@@ -18521,11 +18540,24 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         "SPEAK": "请按题目要求进行口头作答（每题共3分钟：1分钟读题，2分钟录音作答）。"
       };
       let customPartHint = partInstructionMap[realFirstQ.Question_Type] || "请完成以下试题。";
+      const isHsk1Cur = String(s.level || "").trim() === "1" || /^HSK1/i.test(String(s.examId || ""));
       const isHsk3Cur = String(s.level || "").trim() === "3" || /^HSK3/i.test(String(s.examId || ""));
       const isHsk4Cur = String(s.level || "").trim() === "4" || /^HSK4/i.test(String(s.examId || ""));
       const isHsk5Cur = String(s.level || "").trim() === "5" || /^HSK5/i.test(String(s.examId || ""));
       const isHsk6Cur = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
-      if (isHsk2Cur && cluster.part.includes("书写") && cluster.part.includes("第一部分")) {
+      if (isHsk1Cur) {
+        if (stage.skill === "Nghe") {
+          if (cluster.part.includes("第一部分")) customPartHint = "听短语，选择正确图片。每题听两次。";
+          else if (cluster.part.includes("第二部分")) customPartHint = "听问题，选择正确回答。每题听两次。";
+          else if (cluster.part.includes("第三部分")) customPartHint = "听对话，选择最匹配的图片（A–F）。每题听两次。";
+          else customPartHint = "听句子和问题，选择正确答案。每题听两次。";
+        } else if (stage.skill === "Đọc") {
+          if (cluster.part.includes("第一部分")) customPartHint = "看图，选择与句子内容相符的图片（A–F）。";
+          else if (cluster.part.includes("第二部分")) customPartHint = "问答匹配。请为每个问句选择最恰当的答句（A–F）。";
+          else if (cluster.part.includes("第三部分")) customPartHint = "选词填空。请从方框中选择最恰当的词语填入空白处（A–F）。";
+          else customPartHint = "阅读理解。请根据句子或对话内容选出正确答案。";
+        }
+      } else if (isHsk2Cur && cluster.part.includes("书写") && cluster.part.includes("第一部分")) {
         customPartHint = "请选择正确的笔画或部件（A–F），补全词语中的缺笔汉字。";
       } else if (isHsk3Cur && stage.skill === "Nói") {
         const firstQNum = parseInt(String(realFirstQ.Question_No || ""), 10);
@@ -18611,8 +18643,24 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const defaultAudioList = isHsk1Exam
           ? [
               ...dynamicListenList,
-              "audio/hsk1_sample01.mp3",
-              "hsk1_sample01.mp3"
+              ...(extractExamSlotNum(curExamId) === 2
+                ? [
+                    "audio/hsk1_mock02.mp3",
+                    "hsk1_mock02.mp3",
+                    "audio/hsk1_02.mp3",
+                    "hsk1_02.mp3"
+                  ]
+                : extractExamSlotNum(curExamId) === 3
+                  ? [
+                      "audio/hsk1_mock03.mp3",
+                      "hsk1_mock03.mp3",
+                      "audio/hsk1_03.mp3",
+                      "hsk1_03.mp3"
+                    ]
+                  : [
+                      "audio/hsk1_sample01.mp3",
+                      "hsk1_sample01.mp3"
+                    ])
             ]
           : isHsk2Exam
             ? [
