@@ -1332,6 +1332,178 @@
       from { opacity: 0; transform: translateX(10px); }
       to { opacity: 1; transform: translateX(0); }
     }
+    /* ===== 横幅 TẤM VẢI LỤA ĐỎ TREO VINH DANH QUÁN QUÂN (GẮN KHUNG GỖ • ĐUNG ĐƯA THEO GIÓ • THEO MÙA/THỜI TIẾT/LỄ) ===== */
+    .yy-champ-stage {
+      position: relative;
+      padding-top: 0;
+      padding-bottom: 16px;
+      perspective: 900px;
+      filter: drop-shadow(0 12px 18px rgba(38, 7, 5, 0.36));
+    }
+    .yy-champ-stage.yy-phase-night {
+      filter: drop-shadow(0 10px 24px rgba(251, 191, 36, 0.24)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+    }
+    @keyframes yyBannerWindSway {
+      0%, 100% { transform: rotate(calc(var(--yy-wind-deg, 0.55deg) * -1)) translateX(calc(var(--yy-wind-shift, 1px) * -1)); }
+      35%      { transform: rotate(calc(var(--yy-wind-deg, 0.55deg) * 0.92)) translateX(var(--yy-wind-shift, 1px)); }
+      68%      { transform: rotate(calc(var(--yy-wind-deg, 0.55deg) * -0.45)) translateX(calc(var(--yy-wind-shift, 1px) * -0.5)); }
+    }
+    @keyframes yySilkFoldWave {
+      0%, 100% { background-position: 0% 0%, 0% 0%; }
+      50%      { background-position: 18px 0%, 0% 0%; }
+    }
+    .yy-champ-swing {
+      position: relative;
+      padding-top: 12px;
+      transform-origin: top center;
+      animation: yyBannerWindSway var(--yy-wind-dur, 7.2s) ease-in-out infinite;
+      will-change: transform;
+    }
+    .yy-champ-still .yy-champ-swing,
+    .yy-champ-still .yy-champ-cloth,
+    .yy-champ-still .yy-champ-tassel {
+      animation: none !important;
+    }
+    .yy-champ-cord {
+      position: absolute;
+      top: -1px;
+      width: 2px;
+      height: 16px;
+      background: linear-gradient(180deg, #92400e 0%, #f59e0b 45%, #fde68a 100%);
+      z-index: 1;
+    }
+    .yy-champ-cord::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #fef3c7, #d97706 60%, #78350f);
+      border: 1px solid rgba(254, 243, 199, 0.8);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .yy-champ-rod {
+      position: relative;
+      height: 7px;
+      margin: 0 -10px;
+      border-radius: 9999px;
+      background: var(--yy-rod-bg, linear-gradient(180deg, #92400e 0%, #451a03 45%, #78350f 100%));
+      border: 1px solid var(--yy-border-tint, rgba(253, 224, 71, 0.58));
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(254, 243, 199, 0.5);
+      z-index: 3;
+    }
+    .yy-champ-rod::before,
+    .yy-champ-rod::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 11px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, #d97706 60%, #78350f 100%);
+      border: 1px solid rgba(254, 243, 199, 0.72);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    .yy-champ-rod::before { left: -6px; }
+    .yy-champ-rod::after { right: -6px; }
+    /* Lớp tuyết mỏng đọng nhẹ trên thanh trục gỗ khi trời tuyết / Giáng Sinh */
+    .yy-champ-snowcap {
+      display: none;
+      position: absolute;
+      top: -4px;
+      left: 10px;
+      right: 10px;
+      height: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(248, 250, 252, 0.92) 0%, rgba(224, 242, 254, 0.96) 28%, rgba(255, 255, 255, 0.85) 55%, rgba(224, 242, 254, 0.95) 82%, rgba(248, 250, 252, 0.88) 100%);
+      box-shadow: 0 1px 4px rgba(148, 163, 184, 0.45), 0 0 8px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .yy-wx-snow .yy-champ-snowcap { display: block; }
+    .yy-champ-cloth {
+      position: relative;
+      margin-top: -2px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 248, 225, 0.045) 0%,
+          rgba(12, 8, 6, 0.11) 7%,
+          rgba(253, 230, 138, 0.055) 14%,
+          rgba(12, 8, 6, 0.07) 21%
+        ),
+        var(--yy-cloth-bg, linear-gradient(180deg, rgba(84, 29, 24, 0.94) 0%, rgba(114, 39, 30, 0.92) 22%, rgba(102, 34, 27, 0.92) 58%, rgba(74, 24, 20, 0.95) 100%));
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border-left: 1px solid var(--yy-border-tint, rgba(253, 224, 71, 0.4));
+      border-right: 1px solid var(--yy-border-tint, rgba(253, 224, 71, 0.4));
+      border-bottom: 2px solid var(--yy-border-strong, rgba(253, 224, 71, 0.68));
+      border-radius: 2px 2px 18px 18px / 2px 2px 10px 10px;
+      box-shadow:
+        inset 0 8px 14px -6px rgba(20, 3, 3, 0.62),
+        inset 0 -8px 14px -8px rgba(253, 224, 71, 0.25);
+      animation: yySilkFoldWave var(--yy-wind-dur, 7.2s) ease-in-out infinite;
+      overflow: visible;
+    }
+    .yy-wx-rain .yy-champ-cloth {
+      box-shadow:
+        inset 0 10px 18px -6px rgba(15, 23, 42, 0.72),
+        inset 0 -8px 14px -8px rgba(186, 230, 253, 0.32),
+        0 4px 12px rgba(15, 23, 42, 0.35);
+    }
+    .yy-wx-sunny .yy-champ-cloth {
+      box-shadow:
+        inset 0 8px 14px -6px rgba(20, 3, 3, 0.5),
+        inset 0 0 22px rgba(254, 240, 138, 0.16);
+    }
+    .yy-champ-cloth::before {
+      content: "";
+      position: absolute;
+      inset: 5px 7px 6px 7px;
+      border: 1px dashed var(--yy-border-tint, rgba(253, 224, 71, 0.36));
+      border-radius: 2px 2px 13px 13px / 2px 2px 7px 7px;
+      pointer-events: none;
+    }
+    .yy-champ-fringe {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -5px;
+      height: 5px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--yy-fringe-color, rgba(253, 224, 71, 0.8)) 0px,
+        var(--yy-fringe-color, rgba(253, 224, 71, 0.8)) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    @keyframes yyTasselSway {
+      0%, 100% { transform: rotate(calc(var(--yy-tassel-deg, 3deg) * -1)); }
+      50% { transform: rotate(var(--yy-tassel-deg, 3deg)); }
+    }
+    .yy-champ-tassel {
+      position: absolute;
+      bottom: -22px;
+      width: 14px;
+      height: 24px;
+      transform-origin: top center;
+      animation: yyTasselSway var(--yy-tassel-dur, 4.4s) ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .yy-champ-tassel.right { animation-delay: -1.6s; }
+    @keyframes yyChampSwap {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .yy-champ-swap { animation: yyChampSwap 0.48s ease-out both; }
     .yy-honor-enter { animation: yyHonorFadeIn 0.24s ease-out both; }
     .yy-footer-glass {
       background: linear-gradient(180deg, rgba(18, 22, 28, 0.58) 0%, rgba(30, 19, 11, 0.88) 52%, rgba(24, 14, 7, 0.96) 100%);
@@ -1758,14 +1930,14 @@
       </div>
     </div>
 
-    <!-- Quick Navigation Strip (Chuỗi học, Phân khu 1, Phân khu 2, Cộng đồng — trải đều cân đối) -->
-    <div id="sync-status-strip" class="hidden bg-black/30 border-t border-amber-200/20 px-3 sm:px-6 py-2 text-xs text-amber-50">
-      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2 sm:gap-4 md:gap-6">
+    <!-- Quick Navigation Strip (Chuỗi học, Phân khu 1, Phân khu 2, Cộng đồng — trải đều cân đối 1 hàng) -->
+    <div id="sync-status-strip" class="hidden bg-black/30 border-t border-amber-200/20 px-3 sm:px-5 py-2 text-xs text-amber-50">
+      <div class="max-w-6xl mx-auto flex flex-wrap md:flex-nowrap items-center justify-center md:justify-between gap-2 md:gap-2.5 lg:gap-4">
           <!-- 1. Cập nhật chuỗi học (Hover + Click Popover) -->
           <div id="top-strip-streak-wrap" class="relative shrink-0"
             onmouseenter="onTopStripMenuEnter('streak')" onmouseleave="onTopStripMenuLeave('streak')">
             <button type="button" id="top-strip-streak-btn" onclick="toggleTopStripMenu('streak', event)" aria-expanded="false"
-              class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/50 text-amber-100 font-extrabold text-[11.5px] sm:text-[13px] transition cursor-pointer whitespace-nowrap shadow-2xs">
+              class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 lg:px-4 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/50 text-amber-100 font-extrabold text-[11.5px] sm:text-[12.5px] transition cursor-pointer whitespace-nowrap shadow-2xs">
               <span>🔥</span>
               <span id="top-strip-streak-label">Chuỗi học</span>
               <span id="top-strip-streak-badge" class="px-1.5 py-0.5 rounded-full bg-amber-300/25 text-amber-200 text-[10px] font-black leading-none" data-keep-vi="true">0</span>
@@ -1795,7 +1967,7 @@
           <div id="top-strip-hsk-wrap" class="relative shrink-0"
             onmouseenter="onTopStripMenuEnter('hsk')" onmouseleave="onTopStripMenuLeave('hsk')">
             <button type="button" id="top-strip-hsk-btn" onclick="toggleTopStripMenu('hsk', event)" aria-expanded="false"
-              class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[13px] transition cursor-pointer whitespace-nowrap">
+              class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 lg:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[12.5px] transition cursor-pointer whitespace-nowrap">
               <span>🎓</span>
               <span>Phân Khu 1: Học HSK</span>
               <span class="top-strip-caret text-[9px] opacity-80 inline-block transition-transform duration-150">▾</span>
@@ -1864,7 +2036,7 @@
           <div id="top-strip-spec-wrap" class="relative shrink-0"
             onmouseenter="onTopStripMenuEnter('spec')" onmouseleave="onTopStripMenuLeave('spec')">
             <button type="button" id="top-strip-spec-btn" onclick="toggleTopStripMenu('spec', event)" aria-expanded="false"
-              class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[13px] transition cursor-pointer whitespace-nowrap">
+              class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 lg:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[12.5px] transition cursor-pointer whitespace-nowrap">
               <span>💼</span>
               <span>Phân Khu 2: Chuyên Ngành</span>
               <span data-lock-badge="specialized" class="hidden yg-feature-lock-pill">🔒</span>
@@ -1922,13 +2094,13 @@
           </div>
 
           <!-- 4. Cộng đồng (Hover + Click Popover) -->
-          <div id="top-strip-comm-wrap" class="relative shrink-0"
+          <div id="top-strip-comm-wrap" class="relative shrink min-w-0"
             onmouseenter="onTopStripMenuEnter('comm')" onmouseleave="onTopStripMenuLeave('comm')">
             <button type="button" id="top-strip-comm-btn" onclick="toggleTopStripMenu('comm', event)" aria-expanded="false"
-              class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[13px] transition cursor-pointer whitespace-nowrap">
+              class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 lg:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-amber-200/35 text-amber-50 font-extrabold text-[11.5px] sm:text-[12.5px] transition cursor-pointer whitespace-nowrap max-w-full">
               <span>🌱</span>
               <span>Cộng Đồng</span>
-              <span id="hub-community-holiday-badge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-2xs" data-keep-vi="true"></span>
+              <span id="hub-community-holiday-badge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-black shadow-2xs max-w-[120px] lg:max-w-[165px] xl:max-w-[215px] truncate align-middle" data-keep-vi="true"></span>
               <span class="top-strip-caret text-[9px] opacity-80 inline-block transition-transform duration-150">▾</span>
             </button>
 
@@ -2096,6 +2268,9 @@
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-14">
+
+    <!-- ==================== 横幅 KIM BẢNG ĐỀ DANH QUÁN QUÂN THI THỬ (GẮN KHUNG GỖ TRÊN • TỰ ĐỘNG THỨ 2 / CHỐT 24H) ==================== -->
+    <div id="exam-champion-banner-wrap" class="hidden -mt-4 sm:-mt-6 mb-2 relative z-30"></div>
 
     <!-- ==================== TRANG CHỦ PHONG CẢNH TOÀN MÀN HÌNH (CUỘN XUỐNG ĐỂ XEM CHÂN TRANG) ==================== -->
     <section id="view-track-hub" class="pointer-events-none min-h-[calc(100vh-148px)] flex justify-end items-start pt-1 sm:pt-2 pb-12" aria-label="Trang chủ">
@@ -2905,66 +3080,57 @@
 
         <!-- Cột phải: Khung đăng bài + Bộ lọc + Dòng bài viết -->
         <div class="lg:col-span-8 space-y-4">
-          <!-- Khung đăng bài lên Tường nhà -->
-          <div id="community-composer-card" class="scroll-card rounded-3xl p-5 border-2 border-amber-300 space-y-3.5">
+          <!-- Khung đăng bài lên Tường nhà (tinh gọn để đẩy thanh lọc & bảng tin lên cao) -->
+          <div id="community-composer-card" class="scroll-card rounded-3xl p-4 border-2 border-amber-300 space-y-2.5">
             <!-- Thông báo khóa quyền đăng bài hoặc tạm cấm đăng bài (chỉ hiện khi không có quyền / bị mute) -->
             <div id="comm-composer-lock-banner" class="hidden"></div>
 
-            <div id="comm-composer-inner" class="space-y-3.5">
+            <div id="comm-composer-inner" class="space-y-2.5">
             <div id="comm-holiday-prompt-strip" class="hidden" data-keep-vi="true"></div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-extrabold text-sm sm:text-base text-inkCharcoal">✍️ Chia sẻ tiến trình học tập của bạn</h3>
               <span id="comm-ai-badge" class="hidden text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">🤖 AI chỉ duyệt nội dung học tiếng Trung</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-extrabold text-stone-600 mb-1">Chủ đề bài viết:</label>
-                <select id="comm-post-topic" class="w-full px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs font-bold text-inkCharcoal focus:outline-none focus:border-lanternRed">
+            <textarea id="comm-post-content" rows="3" maxlength="1000"
+              placeholder="Chia sẻ từ mới, điểm ngữ pháp, kinh nghiệm ôn thi hoặc tiến trình học tiếng Trung hôm nay của bạn..."
+              class="w-full px-3.5 py-2 rounded-2xl bg-white border-2 border-bambooLine focus:border-lanternRed text-xs sm:text-sm text-inkCharcoal focus:outline-none leading-relaxed"></textarea>
+
+            <!-- Thông báo kết quả kiểm duyệt AI -->
+            <div id="comm-moderation-feedback" class="hidden p-2.5 rounded-2xl text-xs font-bold leading-relaxed"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <select id="comm-post-topic" title="Chủ đề bài viết" class="px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs font-bold text-inkCharcoal focus:outline-none focus:border-lanternRed cursor-pointer">
                   <option value="Nhật ký học hằng ngày">🔥 Nhật ký học hằng ngày</option>
                   <option value="Mẹo nhớ chữ & ngữ pháp">📝 Mẹo nhớ chữ &amp; ngữ pháp</option>
                   <option value="Kinh nghiệm luyện thi HSK">🎯 Kinh nghiệm luyện thi HSK</option>
                   <option value="Tiếng Trung chuyên ngành">💼 Tiếng Trung chuyên ngành</option>
                   <option value="Chia sẻ tài liệu học">📚 Chia sẻ tài liệu học</option>
                 </select>
-              </div>
-              <div class="flex items-end">
-                <label class="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-paperWarm/85 border border-bambooLine text-xs font-bold text-inkCharcoal cursor-pointer select-none">
-                  <input id="comm-attach-progress" type="checkbox" checked class="accent-lanternRed w-4 h-4" />
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paperWarm/85 border border-bambooLine text-xs font-bold text-inkCharcoal cursor-pointer select-none whitespace-nowrap">
+                  <input id="comm-attach-progress" type="checkbox" checked class="accent-lanternRed w-3.5 h-3.5" />
                   <span>📊 Đính kèm thẻ tiến độ hôm nay</span>
                 </label>
               </div>
-            </div>
-
-            <textarea id="comm-post-content" rows="3" maxlength="1000"
-              placeholder="Chia sẻ từ mới, điểm ngữ pháp, kinh nghiệm ôn thi hoặc tiến trình học tiếng Trung hôm nay của bạn..."
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-bambooLine focus:border-lanternRed text-xs sm:text-sm text-inkCharcoal focus:outline-none leading-relaxed"></textarea>
-
-            <!-- Xem trước thẻ tiến độ (chỉ hiện với Admin) -->
-            <div id="comm-progress-preview" class="hidden p-2.5 rounded-xl bg-amber-50/90 border border-amber-300/80 text-[11px] font-bold text-amber-950 flex flex-wrap items-center gap-2"></div>
-
-            <!-- Thông báo kết quả kiểm duyệt AI -->
-            <div id="comm-moderation-feedback" class="hidden p-3 rounded-2xl text-xs font-bold leading-relaxed"></div>
-
-            <div class="flex items-center justify-end gap-2 pt-1">
               <button type="button" id="comm-submit-btn" onclick="submitCommunityPost()"
-                class="px-5 py-2.5 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer inline-flex items-center gap-1.5">
+                class="px-5 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer inline-flex items-center gap-1.5 ml-auto shrink-0">
                 <span>🚀 Đăng lên Tường</span>
               </button>
             </div>
             </div>
           </div>
 
-          <!-- Thanh lọc bảng tin -->
-          <div class="bg-white/90 p-3 rounded-2xl border border-bambooLine flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5" id="comm-feed-tabs">
-              <button type="button" data-comm-tab="all" onclick="setCommunityFeedTab('all')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lanternRed text-white transition cursor-pointer">🌍 Cộng đồng</button>
-              <button type="button" data-comm-tab="following" onclick="setCommunityFeedTab('following')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-paperWarm text-inkCharcoal border border-bambooLine hover:bg-amber-100 transition cursor-pointer">⭐ Đang theo dõi</button>
-              <button type="button" data-comm-tab="mine" onclick="setCommunityFeedTab('mine')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-paperWarm text-inkCharcoal border border-bambooLine hover:bg-amber-100 transition cursor-pointer">🏡 Tường của tôi</button>
-              <button type="button" id="comm-tab-pending-btn" data-comm-tab="pending" onclick="setCommunityFeedTab('pending')" class="hidden px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition cursor-pointer">🛡️ Chờ duyệt (<span id="comm-pending-count">0</span>)</button>
+          <!-- Thanh lọc bảng tin (tinh gọn 1 hàng cân đối) -->
+          <div class="bg-[#FFFDF7]/95 px-2.5 py-2 rounded-2xl border border-bambooLine shadow-2xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+            <div class="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-paperWarm/85 border border-bambooLine/70" id="comm-feed-tabs">
+              <button type="button" data-comm-tab="all" onclick="setCommunityFeedTab('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-lanternRed text-white transition cursor-pointer whitespace-nowrap">🌍 Cộng đồng</button>
+              <button type="button" data-comm-tab="following" onclick="setCommunityFeedTab('following')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-inkCharcoal hover:bg-amber-100/80 transition cursor-pointer whitespace-nowrap">⭐ Đang theo dõi</button>
+              <button type="button" data-comm-tab="mine" onclick="setCommunityFeedTab('mine')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-inkCharcoal hover:bg-amber-100/80 transition cursor-pointer whitespace-nowrap">🏡 Tường của tôi</button>
+              <button type="button" id="comm-tab-pending-btn" data-comm-tab="pending" onclick="setCommunityFeedTab('pending')" class="hidden px-2 py-1 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300/80 hover:bg-amber-200 transition cursor-pointer whitespace-nowrap">🛡️ Chờ duyệt (<span id="comm-pending-count">0</span>)</button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <select id="comm-filter-topic" onchange="renderCommunityFeedList()" class="px-2.5 py-1.5 rounded-xl bg-paperWarm border border-bambooLine text-[11px] font-bold text-inkCharcoal">
+            <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+              <select id="comm-filter-topic" onchange="renderCommunityFeedList()" title="Lọc theo chủ đề" class="w-[126px] sm:w-[138px] px-2 py-1 rounded-lg bg-paperWarm/90 border border-bambooLine/85 text-[11px] font-bold text-inkCharcoal truncate cursor-pointer focus:outline-none focus:border-lanternRed">
                 <option value="ALL">Tất cả chủ đề</option>
                 <option value="Nhật ký học hằng ngày">🔥 Nhật ký học hằng ngày</option>
                 <option value="Mẹo nhớ chữ & ngữ pháp">📝 Mẹo nhớ chữ &amp; ngữ pháp</option>
@@ -2972,7 +3138,7 @@
                 <option value="Tiếng Trung chuyên ngành">💼 Tiếng Trung chuyên ngành</option>
                 <option value="Chia sẻ tài liệu học">📚 Chia sẻ tài liệu học</option>
               </select>
-              <select id="comm-filter-level" onchange="renderCommunityFeedList()" class="px-2.5 py-1.5 rounded-xl bg-paperWarm border border-bambooLine text-[11px] font-bold text-inkCharcoal">
+              <select id="comm-filter-level" onchange="renderCommunityFeedList()" title="Lọc theo trình độ" class="w-[96px] sm:w-[104px] px-2 py-1 rounded-lg bg-paperWarm/90 border border-bambooLine/85 text-[11px] font-bold text-inkCharcoal cursor-pointer focus:outline-none focus:border-lanternRed">
                 <option value="ALL">Mọi trình độ</option>
                 <option value="HSK 1">HSK 1</option>
                 <option value="HSK 2">HSK 2</option>
@@ -3580,6 +3746,7 @@
               </button>
             </div>
             <div id="admin-community-pending-wrap" class="overflow-x-auto text-xs"></div>
+            <div id="admin-exam-banner-ctrl" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-paperWarm to-rose-50/70 border-2 border-amber-300 space-y-2.5 text-xs"></div>
             <div id="admin-exams-table-wrap" class="overflow-x-auto text-xs pt-3 border-t border-dashed border-bambooLine"></div>
             <details class="pt-3 border-t border-dashed border-bambooLine">
               <summary class="cursor-pointer font-extrabold text-xs text-stone-600 hover:text-lanternDark select-none">
@@ -10221,6 +10388,8 @@
       if (tabName === "track_hub" && typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
       if (tabName === "track_hub" && window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.onEnterHome === "function") {
         window.YaoYueHonorBoard.onEnterHome();
+      } else if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+        window.YaoYueHonorBoard.renderChampionBanner();
       }
       if (tabName === "community" && typeof initCommunityView === "function") initCommunityView();
       if (tabName === "foundation" && typeof initFoundationView === "function") initFoundationView();
@@ -17402,6 +17571,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       document.getElementById("exam-lobby").classList.remove("hidden");
       document.getElementById("exam-room-wrapper").classList.add("hidden");
       document.getElementById("exam-result-wrapper").classList.add("hidden");
+      if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+        window.YaoYueHonorBoard.renderChampionBanner();
+      }
 
       const levels = ["ALL", "1", "2", "3", "4", "5", "6", "7-9"];
       const pillsBox = document.getElementById("exam-level-pills");
@@ -18450,6 +18622,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       activeExamSession = {
         examId,
         level: qs[0].Level || "7-9",
+        startedAt: Date.now(),
         allQuestions: qs,
         stages,
         stageIdx: 0,
@@ -18471,6 +18644,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       document.getElementById("exam-lobby").classList.add("hidden");
       document.getElementById("exam-result-wrapper").classList.add("hidden");
       document.getElementById("exam-room-wrapper").classList.remove("hidden");
+      if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+        window.YaoYueHonorBoard.renderChampionBanner();
+      }
 
       const subjZhMap = {
         "1": "一级",
@@ -20629,6 +20805,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             }
           });
         }
+        const durationSec = (session && session.startedAt)
+          ? Math.max(1, Math.round((Date.now() - session.startedAt) / 1000))
+          : 0;
         const record = {
           attemptId,
           examId: (session && session.examId) || "",
@@ -20640,6 +20819,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           objCorrect: Number(objCorrect) || 0,
           objTotal: Number(objTotal) || 0,
           pct: Number(pct) || 0,
+          durationSec,
           score: `${objCorrect}/${objTotal} (${pct}%)`,
           skillStats: skillStats || {},
           answers: cleanAnswers,
@@ -20665,12 +20845,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             objCorrect: record.objCorrect,
             objTotal: record.objTotal,
             pct: record.pct,
+            durationSec: record.durationSec,
             skillStats: record.skillStats,
             answers: record.answers,
             submittedAt: record.submittedAt
           }).then(res => {
             if (res && res.ok) {
               __ygCloudMyExamHistory = mergeExamHistoryUnique([{ ...record, source: "cloud" }], __ygCloudMyExamHistory);
+              if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.refresh === "function") {
+                window.YaoYueHonorBoard.refresh(true);
+              }
             }
           }).catch(() => {});
         }
@@ -20729,6 +20913,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       document.getElementById("exam-room-wrapper").classList.add("hidden");
       const resWrap = document.getElementById("exam-result-wrapper");
       resWrap.classList.remove("hidden");
+      if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+        window.YaoYueHonorBoard.renderChampionBanner();
+      }
 
       resWrap.innerHTML = `
         <div class="bg-[#059669] text-paper p-6 rounded-3xl border-2 border-amber-200 shadow-lg flex flex-wrap items-center justify-between gap-4">
@@ -22700,6 +22887,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const examsWrap = document.getElementById("admin-exams-table-wrap");
       if (typeof refreshCommunityFeed === "function") refreshCommunityFeed(false);
       loadAdminMockExamScores(false);
+      if (window.YaoYueHonorBoard) {
+        if (typeof window.YaoYueHonorBoard.renderAdminBannerControl === "function") window.YaoYueHonorBoard.renderAdminBannerControl();
+        if (typeof window.YaoYueHonorBoard.refresh === "function") window.YaoYueHonorBoard.refresh(false);
+      }
       if (!usersWrap || !currentAuthUser || !serverWebAppUrl) return;
       usersWrap.innerHTML = `<div class="text-stone-500">Đang tải dữ liệu từ Server...</div>`;
 
@@ -23547,12 +23738,33 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return "auto";
       }
 
-      let timePref = normalizeSavedPhase(localStorage.getItem(SKY_MODE_KEY) || "auto");
-      let wxPref = localStorage.getItem(WX_OVERRIDE_KEY) || "auto";
-      let seasonPref = (() => {
-        const saved = localStorage.getItem(SEASON_OVERRIDE_KEY) || "auto";
-        return ["auto", "spring", "summer", "autumn", "winter"].includes(saved) ? saved : "auto";
-      })();
+      const GLOBAL_ATMOS_CACHE_KEY = "yaoguang_global_atmos_cache_v1";
+      function isSkyAdmin() {
+        return typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+      }
+      function readGlobalAtmosCache() {
+        try {
+          const raw = localStorage.getItem(GLOBAL_ATMOS_CACHE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === "object") return p;
+          }
+        } catch (e) {}
+        return {};
+      }
+      function writeGlobalAtmosCache(patch) {
+        try {
+          const cur = readGlobalAtmosCache();
+          const next = Object.assign({}, cur, patch || {});
+          localStorage.setItem(GLOBAL_ATMOS_CACHE_KEY, JSON.stringify(next));
+          return next;
+        } catch (e) { return patch || {}; }
+      }
+
+      const initGlobalAtmos = readGlobalAtmosCache();
+      let timePref = normalizeSavedPhase(initGlobalAtmos.timePref || "auto");
+      let wxPref = WEATHER_TYPES.some(w => w.key === initGlobalAtmos.wxPref) ? initGlobalAtmos.wxPref : "auto";
+      let seasonPref = ["auto", "spring", "summer", "autumn", "winter"].includes(initGlobalAtmos.seasonPref) ? initGlobalAtmos.seasonPref : "auto";
       let particlesOff = (() => {
         try { return localStorage.getItem(SKY_PARTICLES_OFF_KEY) === "1"; } catch (e) { return false; }
       })();
@@ -23870,8 +24082,46 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const activeRiverCond = getRiverCondition(activeWeatherKey, activeSeason);
         const isFullAuto = timePref === "auto" && wxPref === "auto" && seasonPref === "auto";
 
+        const isAdm = isSkyAdmin();
+
+        // ===== GIAO DIỆN TỐI GIẢN CHO HỌC VIÊN (CHỈ CÓ 2 NÚT BẬT/TẮT, KHÔNG GIẢI THÍCH) =====
+        if (!isAdm) {
+          if (titleEl) {
+            titleEl.textContent = zh ? "特效与节日开关" : "Hiệu Ứng & Lễ Hội";
+          }
+          const holOff = Boolean(window.VnHolidayCtrl && typeof window.VnHolidayCtrl.isHiddenByUser === "function" && window.VnHolidayCtrl.isHiddenByUser());
+          body.innerHTML = `
+            <div class="space-y-2 text-xs" data-keep-vi="true">
+              <div class="px-3 py-2.5 rounded-2xl bg-sky-50/85 border border-sky-200/90 flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sky-950">✨ ${zh ? "飘落与动态特效" : "Hiệu ứng rơi &amp; bay"}</span>
+                <button type="button" onclick="toggleSkyParticlesMotion()"
+                  class="px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                    particlesOff
+                      ? "bg-stone-200 text-stone-700 border-stone-300"
+                      : "bg-[#059669] text-white border-emerald-700"
+                  }">
+                  ${particlesOff ? (zh ? "已关闭" : "Đã tắt") : (zh ? "已开启" : "Đang bật")}
+                </button>
+              </div>
+              <div class="px-3 py-2.5 rounded-2xl bg-rose-50/75 border border-amber-300/90 flex items-center justify-between gap-2">
+                <span class="font-extrabold text-lanternDark">🎊 ${zh ? "节日装饰" : "Trang trí Lễ Hội"}</span>
+                <button type="button" onclick="window.VnHolidayCtrl && window.VnHolidayCtrl.toggleUserHidden()"
+                  class="px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                    holOff
+                      ? "bg-stone-200 text-stone-700 border-stone-300"
+                      : "bg-[#059669] text-white border-emerald-700"
+                  }">
+                  ${holOff ? (zh ? "已关闭" : "Đã tắt") : (zh ? "已开启" : "Đang bật")}
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // ===== BẢNG ĐIỀU KHIỂN TOÀN QUYỀN ADMIN (ĐỒNG BỘ TOÀN BỘ HỌC VIÊN) =====
         if (titleEl) {
-          titleEl.textContent = zh ? "天气与四时场景（IP 自动）" : "Bầu Trời & 4 Buổi Thời Tiết";
+          titleEl.textContent = zh ? "👑 全站天气与四时控制" : "👑 Quản Trị Bầu Trời & Lễ Hội";
         }
 
         const ipSummary = zh
@@ -23879,10 +24129,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           : `${ipCityName || detectedTimeZone} · ${clk.str} (${autoPhaseMeta.vi}) · ${ipWxMeta.label}${ipTempText ? " " + ipTempText : ""}`;
 
         body.innerHTML = `
-          <div class="p-2.5 rounded-2xl bg-amber-50/90 border border-amber-200/90 space-y-2">
+          <div class="p-2.5 rounded-2xl bg-amber-50/90 border border-amber-300/90 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-stone-700 leading-snug" data-keep-vi="true">📍 ${escapeHtml(ipSummary)}</span>
+              <span class="text-[10.5px] font-black text-amber-950 leading-snug" data-keep-vi="true">👑 ${zh ? "管理员权限 · 更改后全体学员实时同步" : "Toàn quyền Admin · Đổi là toàn bộ học viên đổi theo"}</span>
             </div>
+            <div class="text-[10.5px] font-bold text-stone-600 leading-snug" data-keep-vi="true">📍 ${escapeHtml(ipSummary)}</div>
             <button type="button" onclick="resetSkyAutoByIp()"
               class="w-full py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 isFullAuto
@@ -23890,7 +24141,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   : "bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300"
               }" data-keep-vi="true">
               <span>🌐</span>
-              <span>${zh ? (isFullAuto ? "已开启：按 IP 实时自动同步" : "恢复按 IP 实时自动同步") : (isFullAuto ? "Đang bật: Tự động theo IP & giờ thực tế" : "Bật lại Tự động theo IP & giờ thực tế")}</span>
+              <span>${zh ? (isFullAuto ? "已开启：全站按各自 IP 自动同步" : "恢复全站按 IP 自动同步") : (isFullAuto ? "Đang bật: Toàn web tự động theo IP" : "Khôi phục toàn web tự động theo IP")}</span>
             </button>
           </div>
 
@@ -24036,10 +24287,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
         }
         if (btnEl) {
-          const caption = getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh);
-          btnEl.title = zh
-            ? `时区：${detectedTimeZone} · ${caption} · 点击自定义时段与天气`
-            : `Múi giờ: ${detectedTimeZone} · ${caption} · Bấm để chọn Buổi & Thời tiết`;
+          if (isSkyAdmin()) {
+            const caption = getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh);
+            btnEl.title = zh
+              ? `时区：${detectedTimeZone} · ${caption} · 管理员全局控制`
+              : `Múi giờ: ${detectedTimeZone} · ${caption} · Bấm để điều chỉnh toàn hệ thống`;
+          } else {
+            btnEl.title = zh ? "开关特效与节日装饰" : "Bật / tắt hiệu ứng & lễ hội";
+          }
+        }
+
+        const activeSeasonNow = resolveActiveSeason();
+        document.documentElement.dataset.skyPhase = activeTimePhase;
+        document.documentElement.dataset.skyWx = activeWeatherKey;
+        document.documentElement.dataset.skySeason = activeSeasonNow;
+        if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+          window.YaoYueHonorBoard.renderChampionBanner();
         }
 
         const pop = document.getElementById("sky-picker-popover");
@@ -24048,6 +24311,71 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
       }
 
+      function applyGlobalAtmosphereConfig(cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        const nextTime = normalizeSavedPhase(cfg.timePref || "auto");
+        const nextWx = WEATHER_TYPES.some(w => w.key === cfg.wxPref) ? cfg.wxPref : "auto";
+        const nextSeason = ["auto", "spring", "summer", "autumn", "winter"].includes(cfg.seasonPref) ? cfg.seasonPref : "auto";
+        const nextHol = String(cfg.holidayPref || "auto").trim() || "auto";
+
+        const changed = (nextTime !== timePref) || (nextWx !== wxPref) || (nextSeason !== seasonPref);
+        timePref = nextTime;
+        wxPref = nextWx;
+        seasonPref = nextSeason;
+        writeGlobalAtmosCache({
+          timePref,
+          wxPref,
+          seasonPref,
+          holidayPref: nextHol,
+          updatedAt: cfg.updatedAt || ""
+        });
+        if (changed) {
+          evaluateAtmosphere();
+        }
+        if (window.VnHolidayCtrl && typeof window.VnHolidayCtrl.applyGlobalHolidayPref === "function") {
+          window.VnHolidayCtrl.applyGlobalHolidayPref(nextHol);
+        }
+      }
+
+      async function pullGlobalAtmosphereFromServer() {
+        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
+        if (!postFn) return;
+        try {
+          const res = await postFn({ action: "community_atmosphere_get" });
+          if (res && res.ok && res.atmosphere) {
+            applyGlobalAtmosphereConfig(res.atmosphere);
+          }
+        } catch (e) {}
+      }
+
+      async function pushGlobalAtmospherePatch(patch) {
+        if (!isSkyAdmin() || typeof currentAuthUser === "undefined" || !currentAuthUser || !currentAuthUser.email) return;
+        const nextCache = writeGlobalAtmosCache(patch || {});
+        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
+        if (!postFn) return;
+        try {
+          const res = await postFn(Object.assign({
+            action: "community_atmosphere_set",
+            email: currentAuthUser.email.toLowerCase(),
+            adminEmail: currentAuthUser.email.toLowerCase()
+          }, patch || {}));
+          if (res && res.ok && res.atmosphere) {
+            writeGlobalAtmosCache(res.atmosphere);
+          } else if (res && res.error && typeof showToast === "function") {
+            showToast(`⚠️ ${res.error}`, "gold");
+          }
+        } catch (e) {
+          // Giữ cache cục bộ để không gián đoạn thao tác
+          return nextCache;
+        }
+      }
+
+      window.YaoYueAtmosphereSync = {
+        applyGlobalAtmosphere: applyGlobalAtmosphereConfig,
+        pullFromServer: pullGlobalAtmosphereFromServer,
+        pushPatch: pushGlobalAtmospherePatch
+      };
+
       window.openSkyPickerPopover = function () {
         const pop = document.getElementById("sky-picker-popover");
         if (!pop) return;
@@ -24055,6 +24383,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (typeof closeTopStreakPopover === "function") closeTopStreakPopover();
         renderSkyPickerPopover();
         pop.classList.remove("hidden");
+        pullGlobalAtmosphereFromServer();
       };
 
       window.closeSkyPickerPopover = function () {
@@ -24073,38 +24402,41 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       window.cycleSkyThemeMode = window.toggleSkyPickerPopover;
 
       window.setSkyTimePref = function (nextPhase) {
+        if (!isSkyAdmin()) return;
         timePref = normalizeSavedPhase(nextPhase);
-        try { localStorage.setItem(SKY_MODE_KEY, timePref); } catch (e) {}
         evaluateAtmosphere();
+        pushGlobalAtmospherePatch({ timePref });
         const zh = isSkyZh();
         const pm = TIME_PHASES.find(p => p.key === activeTimePhase);
         const wm = WEATHER_TYPES.find(w => w.key === activeWeatherKey);
         if (typeof showToast === "function" && pm && wm) {
-          showToast(`${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh)}`, "dark");
+          showToast(`👑 ${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${zh ? "已同步全体学员" : "Đã áp dụng toàn bộ học viên"}`, "dark");
         }
       };
 
       window.setSkyWxPref = function (nextWx) {
+        if (!isSkyAdmin()) return;
         wxPref = WEATHER_TYPES.some(w => w.key === nextWx) ? nextWx : "auto";
-        try { localStorage.setItem(WX_OVERRIDE_KEY, wxPref); } catch (e) {}
         evaluateAtmosphere();
+        pushGlobalAtmospherePatch({ wxPref });
         const zh = isSkyZh();
         const pm = TIME_PHASES.find(p => p.key === activeTimePhase);
         const wm = WEATHER_TYPES.find(w => w.key === activeWeatherKey);
         if (typeof showToast === "function" && pm && wm) {
-          showToast(`${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${getScholarSceneCaption(activeTimePhase, activeWeatherKey, zh)}`, "dark");
+          showToast(`👑 ${pm.icon} ${zh ? pm.zh : pm.vi} · ${wm.icon} ${zh ? wm.zh : wm.label} — ${zh ? "已同步全体学员" : "Đã áp dụng toàn bộ học viên"}`, "dark");
         }
       };
 
       window.setSkySeasonPref = function (nextSeason) {
+        if (!isSkyAdmin()) return;
         seasonPref = ["auto", "spring", "summer", "autumn", "winter"].includes(nextSeason) ? nextSeason : "auto";
-        try { localStorage.setItem(SEASON_OVERRIDE_KEY, seasonPref); } catch (e) {}
         evaluateAtmosphere();
+        pushGlobalAtmospherePatch({ seasonPref });
         const zh = isSkyZh();
         const sAct = resolveActiveSeason();
         const rCond = getRiverCondition(activeWeatherKey, sAct);
         if (typeof showToast === "function") {
-          showToast(`🌊 ${getRiverCaption(rCond, sAct, zh)}`, "dark");
+          showToast(`👑 🌊 ${getRiverCaption(rCond, sAct, zh)} (${zh ? "全体同步" : "toàn hệ thống"})`, "dark");
         }
       };
 
@@ -24127,28 +24459,28 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (typeof showToast === "function") {
           showToast(
             particlesOff
-              ? (zh ? "🧘 已关闭飘落特效，专注学习（保留山河与人物）" : "🧘 Đã tắt hiệu ứng lá rơi, đom đóm, mưa tuyết (vẫn giữ bầu trời, núi sông & thi nhân)")
-              : (zh ? "✨ 已开启落叶、萤火虫与雨雪动态特效" : "✨ Đã bật lại hiệu ứng lá rơi, đom đóm, mưa tuyết"),
+              ? (zh ? "🧘 已关闭飘落特效" : "🧘 Đã tắt hiệu ứng rơi & bay")
+              : (zh ? "✨ 已开启飘落特效" : "✨ Đã bật hiệu ứng rơi & bay"),
             "dark"
           );
         }
       };
 
       window.resetSkyAutoByIp = function () {
+        if (!isSkyAdmin()) return;
         timePref = "auto";
         wxPref = "auto";
         seasonPref = "auto";
-        try {
-          localStorage.setItem(SKY_MODE_KEY, "auto");
-          localStorage.setItem(WX_OVERRIDE_KEY, "auto");
-          localStorage.setItem(SEASON_OVERRIDE_KEY, "auto");
-        } catch (e) {}
         evaluateAtmosphere();
+        pushGlobalAtmospherePatch({ timePref: "auto", wxPref: "auto", seasonPref: "auto" });
         const zh = isSkyZh();
         if (typeof showToast === "function") {
-          showToast(zh ? "🌐 已恢复按 IP 与当前时间自动切换场景" : "🌐 Đã bật lại tự động theo IP & giờ thực tế", "dark");
+          showToast(zh ? "👑 🌐 已恢复全体学员按 IP 与当前时间自动同步" : "👑 🌐 Đã chuyển toàn bộ học viên về tự động theo IP & giờ thực tế", "dark");
         }
       };
+
+      setTimeout(() => { pullGlobalAtmosphereFromServer(); }, 800);
+      setInterval(() => { pullGlobalAtmosphereFromServer(); }, 3 * 60 * 1000);
 
       // Đóng popover khi bấm ra ngoài hoặc nhấn Esc
       document.addEventListener("click", (e) => {
@@ -31727,22 +32059,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       // -------------------- 4. ĐĂNG BÀI CỘNG ĐỒNG (CHỈ VĂN BẢN, KHÔNG ẢNH) --------------------
 
       function updateComposerProgressPreview() {
-        const el = document.getElementById("comm-progress-preview");
-        const chk = document.getElementById("comm-attach-progress");
-        if (!el) return;
-        if (!isCurrentUserAdmin() || (chk && !chk.checked)) {
-          el.classList.add("hidden");
-          return;
-        }
-        el.classList.remove("hidden");
-        const snap = getCurrentProgressSnapshot();
-        el.innerHTML = `
-          <span>📊 Thẻ tiến độ sẽ đính kèm:</span>
-          <span class="px-2 py-0.5 rounded-lg bg-white border border-amber-300">🔥 Chuỗi ${snap.streak} ngày</span>
-          <span class="px-2 py-0.5 rounded-lg bg-white border border-amber-300">🎯 ${escapeHtml(snap.level)}</span>
-          <span class="px-2 py-0.5 rounded-lg bg-white border border-amber-300">📜 ${snap.mastered} từ đã thuộc</span>
-          <span class="px-2 py-0.5 rounded-lg bg-white border border-amber-300">🐉 ${snap.xp} XP</span>
-        `;
+        // Đã tinh gọn bỏ khung xem trước thẻ tiến độ để đẩy thanh lọc bảng tin lên cao hơn
       }
 
       window.submitCommunityPost = async function () {
@@ -32257,12 +32574,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           const t = btn.getAttribute("data-comm-tab");
           const active = t === commState.activeTab;
           if (t === "pending") {
-            btn.className = `${isCurrentUserAdmin() ? '' : 'hidden '}px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-              active ? 'bg-amber-600 text-white shadow-2xs' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'
+            btn.className = `${isCurrentUserAdmin() ? '' : 'hidden '}px-2 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+              active ? 'bg-amber-600 text-white shadow-2xs' : 'bg-amber-100/90 text-amber-900 border border-amber-300/80 hover:bg-amber-200'
             }`;
           } else {
-            btn.className = `px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
-              active ? 'font-extrabold bg-lanternRed text-white shadow-2xs' : 'font-bold bg-paperWarm text-inkCharcoal border border-bambooLine hover:bg-amber-100'
+            btn.className = `px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer whitespace-nowrap ${
+              active ? 'font-extrabold bg-lanternRed text-white shadow-2xs' : 'font-bold text-inkCharcoal hover:bg-amber-100/80'
             }`;
           }
         });
@@ -38615,9 +38932,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       try {
         hState.hiddenByUser = localStorage.getItem(HOLIDAY_HIDE_KEY) === "1";
-        const savedPrev = localStorage.getItem(HOLIDAY_PREVIEW_KEY) || "auto";
-        if (savedPrev === "auto" || savedPrev === "none" || HOLIDAY_BY_ID[savedPrev]) {
-          hState.adminPreviewId = savedPrev;
+        const rawGlobalAtmos = localStorage.getItem("yaoguang_global_atmos_cache_v1");
+        if (rawGlobalAtmos) {
+          const parsedAtmos = JSON.parse(rawGlobalAtmos);
+          const savedHol = String((parsedAtmos && parsedAtmos.holidayPref) || "auto").trim();
+          if (savedHol === "auto" || savedHol === "none" || HOLIDAY_BY_ID[savedHol]) {
+            hState.adminPreviewId = savedHol;
+          }
         }
       } catch (e) {}
 
@@ -38629,10 +38950,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       function resolveActiveHoliday() {
         if (hState.hiddenByUser) return { holiday: null, isPreview: false };
-        if (isAdminUser() && hState.adminPreviewId && hState.adminPreviewId !== "auto") {
-          if (hState.adminPreviewId === "none") return { holiday: null, isPreview: true };
+        if (hState.adminPreviewId && hState.adminPreviewId !== "auto") {
+          if (hState.adminPreviewId === "none") return { holiday: null, isPreview: false };
           if (HOLIDAY_BY_ID[hState.adminPreviewId]) {
-            return { holiday: HOLIDAY_BY_ID[hState.adminPreviewId], isPreview: true };
+            return { holiday: HOLIDAY_BY_ID[hState.adminPreviewId], isPreview: false };
           }
         }
         return { holiday: detectTodayVietnamHoliday(), isPreview: false };
@@ -39370,13 +39691,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const hubBadge = document.getElementById("hub-community-holiday-badge");
         if (hubBadge) {
           if (active) {
-            hubBadge.className = `px-2.5 py-0.5 rounded-full bg-gradient-to-r ${hol.pillBg} text-white border ${hol.pillBorder} text-[10px] font-black shadow-2xs`;
-            hubBadge.textContent = zh
+            const fullHolLabel = zh
               ? `${hol.icon} ${hol.nameZh}`
               : `${hol.icon} ${hol.nameVi}`;
+            hubBadge.className = `px-2 py-0.5 rounded-full bg-gradient-to-r ${hol.pillBg} text-white border ${hol.pillBorder} text-[9.5px] font-black shadow-2xs inline-block max-w-[120px] lg:max-w-[165px] xl:max-w-[215px] truncate align-middle`;
+            hubBadge.textContent = fullHolLabel;
+            hubBadge.title = fullHolLabel;
           } else {
             hubBadge.className = "hidden";
             hubBadge.textContent = "";
+            hubBadge.title = "";
           }
         }
       }
@@ -39387,6 +39711,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         hState.isPreviewMode = res.isPreview;
 
         applyCommunityHolidayDecor();
+
+        const activeHolForDom = (hState.activeHoliday && !hState.hiddenByUser) ? hState.activeHoliday.id : "";
+        document.documentElement.dataset.vnHoliday = activeHolForDom;
+        if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.renderChampionBanner === "function") {
+          window.YaoYueHonorBoard.renderChampionBanner();
+        }
 
         const frame = document.getElementById("vn-holiday-frame");
         if (!hState.activeHoliday || hState.hiddenByUser || isInExamRoom()) {
@@ -39426,12 +39756,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const adminPreviewHtml = isAdm ? `
           <div class="pt-2 border-t border-amber-200/80 space-y-1.5">
             <label class="block text-[10px] font-extrabold text-amber-950" data-keep-vi="true">
-              👑 ${zh ? "管理员预览各节日装扮（仅自己可见）：" : "Admin xem thử giao diện các ngày lễ VN:"}
+              👑 ${zh ? "管理员设置全站节日主题（全体学员同步）：" : "Admin chọn ngày lễ toàn hệ thống (áp dụng tất cả học viên):"}
             </label>
             <select onchange="window.VnHolidayCtrl && window.VnHolidayCtrl.setAdminPreview(this.value)"
               class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-bold text-inkCharcoal focus:outline-none">
               <option value="auto" ${hState.adminPreviewId === "auto" ? "selected" : ""}>🌐 ${zh ? "自动跟随越南日期（默认）" : "Tự động theo lịch Việt Nam (Mặc định)"}</option>
-              <option value="none" ${hState.adminPreviewId === "none" ? "selected" : ""}>🚫 ${zh ? "暂时关闭预览（看平常界面）" : "Tạm ẩn (Xem giao diện ngày thường)"}</option>
+              <option value="none" ${hState.adminPreviewId === "none" ? "selected" : ""}>🚫 ${zh ? "全站关闭节日装饰（平常界面）" : "Tắt lễ toàn web (Giao diện ngày thường)"}</option>
               ${VN_HOLIDAYS.map(h => `
                 <option value="${h.id}" ${hState.adminPreviewId === h.id ? "selected" : ""}>${h.icon} ${escapeHtml(zh ? h.nameZh : h.nameVi)}</option>
               `).join("")}
@@ -39467,6 +39797,17 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         getActiveHoliday: () => hState.activeHoliday,
         getTodayHoliday: detectTodayVietnamHoliday,
         getAllHolidays: () => VN_HOLIDAYS.slice(),
+        isHiddenByUser: () => Boolean(hState.hiddenByUser),
+        applyGlobalHolidayPref: (pref) => {
+          const clean = String(pref || "auto").trim();
+          const valid = (clean === "auto" || clean === "none" || Boolean(HOLIDAY_BY_ID[clean])) ? clean : "auto";
+          if (valid !== hState.adminPreviewId) {
+            hState.adminPreviewId = valid;
+            hState.pillDismissedKey = "";
+            applyHolidayAtmosphere();
+            if (typeof window.refreshSkyLanguageUI === "function") window.refreshSkyLanguageUI();
+          }
+        },
         refresh: applyHolidayAtmosphere,
         renderSkyPickerSectionHtml,
         toggleUserHidden: () => {
@@ -39477,21 +39818,24 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         },
         setAdminPreview: (id) => {
           if (!isAdminUser()) return;
-          hState.adminPreviewId = id || "auto";
+          const clean = String(id || "auto").trim();
+          hState.adminPreviewId = (clean === "auto" || clean === "none" || HOLIDAY_BY_ID[clean]) ? clean : "auto";
           hState.hiddenByUser = false;
           hState.pillDismissedKey = "";
           try {
-            localStorage.setItem(HOLIDAY_PREVIEW_KEY, hState.adminPreviewId);
             localStorage.setItem(HOLIDAY_HIDE_KEY, "0");
           } catch (e) {}
           applyHolidayAtmosphere();
+          if (window.YaoYueAtmosphereSync && typeof window.YaoYueAtmosphereSync.pushPatch === "function") {
+            window.YaoYueAtmosphereSync.pushPatch({ holidayPref: hState.adminPreviewId });
+          }
           if (typeof window.refreshSkyLanguageUI === "function") window.refreshSkyLanguageUI();
           const zh = isZhLang();
           if (typeof showToast === "function") {
             const hol = HOLIDAY_BY_ID[hState.adminPreviewId];
-            if (hol) showToast(`${hol.icon} ${zh ? "正在预览：" + hol.nameZh : "Đang xem thử: " + hol.nameVi}`, "lantern");
-            else if (hState.adminPreviewId === "none") showToast(zh ? "🚫 已临时隐藏节日装饰" : "🚫 Đã tạm ẩn trang trí lễ hội", "dark");
-            else showToast(zh ? "🌐 已恢复按越南日期自动切换节日" : "🌐 Đã chuyển về tự động theo lịch Việt Nam", "dark");
+            if (hol) showToast(`👑 ${hol.icon} ${zh ? "全站已切换节日：" + hol.nameZh : "Đã bật lễ toàn hệ thống: " + hol.nameVi}`, "lantern");
+            else if (hState.adminPreviewId === "none") showToast(zh ? "👑 🚫 全站已关闭节日装饰" : "👑 🚫 Đã tắt trang trí lễ toàn hệ thống", "dark");
+            else showToast(zh ? "👑 🌐 全站已恢复按越南日期自动切换节日" : "👑 🌐 Đã chuyển toàn hệ thống về tự động theo lịch Việt Nam", "dark");
           }
         },
         dismissPill: () => {
@@ -41278,17 +41622,17 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             preferLeft: true,
             badge: zh ? "勤学荣耀" : "Vinh danh chăm chỉ",
             icon: "🏆",
-            title: zh ? "金榜题名（经验榜 & 打卡榜）" : "Bảng Vàng Kiện Tướng (XP & Chuỗi Học)",
+            title: zh ? "金榜题名（打卡榜 & 模考榜）" : "Bảng Vàng Kiện Tướng (Chuỗi Học & Điểm Thi)",
             desc: zh
-              ? "首页右侧纵向排列的两张荣耀金榜，实时表彰全站最勤奋的学员：上方为「经验金榜」（记录通过背词、练习与游戏累计的 XP 经验值），下方为「打卡金榜」（记录每天坚持学习的连续天数）。"
-              : "Hai bảng xếp hạng dọc bên phải trang chủ vinh danh những học viên chăm chỉ nhất toàn hệ thống: khung trên là Bảng Vàng Điểm XP (tích lũy kinh nghiệm qua việc học, luyện tập và trò chơi), khung dưới là Bảng Vàng Chuỗi Học (duy trì học đều đặn mỗi ngày).",
+              ? "首页右侧纵向排列的两张荣耀金榜：上方为「打卡金榜」（记录每天坚持学习的连续天数），下方为「模考健将榜」（按 HSK 3、4、5、6、7–9 五个级别实时展示模拟考高分排行，每周一自动悬挂全站状元横幅 24 小时）。"
+              : "Hai bảng xếp hạng dọc bên phải trang chủ: khung trên là Bảng Vàng Chuỗi Học (duy trì học đều đặn mỗi ngày), khung dưới là Bảng Vàng Kiện Tướng Điểm Thi (chia 5 cấp HSK 3, 4, 5, 6, 7–9 trong cùng một khung, tự động treo hoành phi vinh danh Quán quân mỗi Thứ 2 hàng tuần).",
             highlights: zh
               ? [
-                  "🏆 上方按 XP 经验值排行 · 🔥 下方按连续打卡天数排行",
+                  "🔥 上方按连续打卡天数排行 · 🏆 下方按 HSK 3–9 五级模拟考成绩排行",
                   "💡 点击榜单右上角「✕」可随时收起为小按钮，想赏景或重新展开都很方便"
                 ]
               : [
-                  "🏆 Khung trên xếp hạng theo điểm XP · 🔥 Khung dưới xếp hạng theo chuỗi ngày học",
+                  "🔥 Khung trên xếp hạng chuỗi ngày học · 🏆 Khung dưới xếp hạng điểm thi thử 5 cấp HSK 3–9",
                   "💡 Bạn có thể bấm nút «✕» ở góc trên bảng để thu gọn bất cứ lúc nào khi muốn ngắm trọn phong cảnh"
                 ]
           },
@@ -42495,39 +42839,55 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
     })();
   </script>
 
-  <!-- ==================== BẢNG VÀNG KIỆN TƯỚNG (金榜题名 — DỌC BÊN PHẢI TRANG CHỦ) ==================== -->
+  <!-- ==================== BẢNG VÀNG KIỆN TƯỚNG (CHUỖI HỌC + THI THỬ 5 CẤP) & 横幅 QUÁN QUÂN ==================== -->
   <script>
     (function initYaoYueHonorBoard() {
       const HIDDEN_KEY = "yaoguang_home_honor_hidden_v1";
-      const TAB_KEY = "yaoguang_home_honor_tab_v1";
-      const CACHE_KEY = "yaoguang_honor_cache_v2";
-      const CACHE_TTL_MS = 3 * 60 * 1000;
+      const EXAM_LVL_KEY = "yaoguang_home_honor_exam_lvl_v1";
+      const CACHE_KEY = "yaoguang_honor_cache_v3";
+      const BANNER_DISMISS_KEY = "yaoguang_champ_banner_dismiss_v1";
+      const CACHE_TTL_MS = 2 * 60 * 1000;
+      const EXAM_RANK_LEVELS = ["3", "4", "5", "6", "7-9"];
 
       const state = {
-        tab: "xp", // "xp" | "streak"
         hidden: false,
+        examLevel: "3",
+        examLevelTouched: false,
         profiles: [],
+        examRankings: { "3": [], "4": [], "5": [], "6": [], "7-9": [] },
+        examWeeklyRankings: { "3": [], "4": [], "5": [], "6": [], "7-9": [] },
+        banner: { active: false, mode: "none", winners: [] },
+        liveWinners: [],
+        adminPreviewBanner: false,
+        bannerIdx: 0,
+        bannerTimer: null,
         loading: false,
         lastFetchTs: 0,
         fetchPromise: null
       };
 
-      // Khởi tạo trạng thái bật/tắt & tab từ localStorage
+      // Khởi tạo trạng thái từ localStorage
       try {
-        const savedTab = localStorage.getItem(TAB_KEY);
-        if (savedTab === "xp" || savedTab === "streak") state.tab = savedTab;
+        const savedLvl = localStorage.getItem(EXAM_LVL_KEY);
+        if (EXAM_RANK_LEVELS.includes(savedLvl)) {
+          state.examLevel = savedLvl;
+          state.examLevelTouched = true;
+        }
         const savedHidden = localStorage.getItem(HIDDEN_KEY);
         if (savedHidden === "1" || savedHidden === "0") {
           state.hidden = savedHidden === "1";
         } else {
-          // Mặc định mở trên máy tính, thu gọn thành nút nhỏ trên điện thoại nhỏ cho thoáng màn hình
           state.hidden = window.innerWidth < 768;
         }
         const rawCache = localStorage.getItem(CACHE_KEY);
         if (rawCache) {
           const parsed = JSON.parse(rawCache);
-          if (parsed && Array.isArray(parsed.profiles)) {
-            state.profiles = parsed.profiles;
+          if (parsed && typeof parsed === "object") {
+            if (Array.isArray(parsed.profiles)) state.profiles = parsed.profiles;
+            if (parsed.examRankings && typeof parsed.examRankings === "object") state.examRankings = parsed.examRankings;
+            if (parsed.examWeeklyRankings && typeof parsed.examWeeklyRankings === "object") state.examWeeklyRankings = parsed.examWeeklyRankings;
+            if (parsed.banner && typeof parsed.banner === "object") state.banner = parsed.banner;
+            if (Array.isArray(parsed.liveWinners)) state.liveWinners = parsed.liveWinners;
             state.lastFetchTs = Number(parsed.ts || 0);
           }
         }
@@ -42576,6 +42936,53 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return Array.from(pick)[0].toLocaleUpperCase("vi-VN");
       }
 
+      function normalizeExamRankLevel(rawLvl, examId) {
+        const s = String(rawLvl || "").trim().toUpperCase().replace(/^HSK\s*/i, "");
+        if (s === "3" || s === "4" || s === "5" || s === "6") return s;
+        if (s === "7-9" || s === "7–9" || s === "7_9" || s === "79") return "7-9";
+        const eid = String(examId || "").trim().toUpperCase();
+        if (/^HSK_?7[-_]?9|^HSK79/.test(eid)) return "7-9";
+        const m = eid.match(/^HSK_?([3-6])\b|^HSK([3-6])_/);
+        if (m) return m[1] || m[2];
+        return "";
+      }
+
+      function formatDurationShort(sec, zh) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        if (s <= 0) return "";
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        if (m <= 0) return zh ? `${rem}秒` : `${rem}s`;
+        if (rem === 0) return zh ? `${m}分` : `${m}p`;
+        return zh ? `${m}分${rem}秒` : `${m}p${String(rem).padStart(2, "0")}`;
+      }
+
+      function compareExamEntries(a, b) {
+        if ((b.pct || 0) !== (a.pct || 0)) return (b.pct || 0) - (a.pct || 0);
+        if ((b.objCorrect || 0) !== (a.objCorrect || 0)) return (b.objCorrect || 0) - (a.objCorrect || 0);
+        const da = Number(a.durationSec) || 0;
+        const db = Number(b.durationSec) || 0;
+        if (da > 0 && db > 0 && da !== db) return da - db;
+        if (da > 0 && db <= 0) return -1;
+        if (db > 0 && da <= 0) return 1;
+        const ta = Date.parse(a.submittedAt || "") || 0;
+        const tb = Date.parse(b.submittedAt || "") || 0;
+        if (ta !== tb) return ta - tb;
+        return String(a.fullName || "").localeCompare(String(b.fullName || ""));
+      }
+
+      function pickDefaultExamLevel() {
+        if (state.examLevelTouched && EXAM_RANK_LEVELS.includes(state.examLevel)) return;
+        const curLvl = String((currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level)) || "").trim();
+        const norm = normalizeExamRankLevel(curLvl, "");
+        if (norm && EXAM_RANK_LEVELS.includes(norm)) {
+          state.examLevel = norm;
+          return;
+        }
+        const firstNonEmpty = EXAM_RANK_LEVELS.find(lv => Array.isArray(state.examRankings[lv]) && state.examRankings[lv].length > 0);
+        state.examLevel = firstNonEmpty || "3";
+      }
+
       function getLocalMeProfile() {
         if (typeof currentAuthUser === "undefined" || !currentAuthUser || !currentAuthUser.email) return null;
         const email = String(currentAuthUser.email || "").trim().toLowerCase();
@@ -42610,6 +43017,19 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         };
       }
 
+      function saveCache() {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: state.lastFetchTs,
+            profiles: (state.profiles || []).slice(0, 80),
+            examRankings: state.examRankings,
+            examWeeklyRankings: state.examWeeklyRankings,
+            banner: state.banner,
+            liveWinners: state.liveWinners
+          }));
+        } catch (e) {}
+      }
+
       function mergeProfiles(incomingList) {
         const map = new Map();
         const upsert = (p, preferIncoming) => {
@@ -42638,7 +43058,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               email: em,
               fullName: (preferIncoming && nextName) ? nextName : (prev.fullName || nextName || em.split("@")[0]),
               level: (preferIncoming && nextLevel) ? nextLevel : (nextLevel || prev.level || "HSK 1"),
-              streak: preferIncoming ? Math.max(prev.streak, nextStreak) : Math.max(prev.streak, nextStreak),
+              streak: Math.max(prev.streak, nextStreak),
               mastered: Math.max(prev.mastered, nextMastered),
               xp: Math.max(prev.xp, nextXp),
               role: (prev.role === "ADMIN" || nextRole === "ADMIN") ? "ADMIN" : "STUDENT"
@@ -42655,7 +43075,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
         const meProf = getLocalMeProfile();
         if (meProf) {
-          // Luôn ưu tiên số liệu hiện tại của bản thân để cập nhật tức thì
           const prevMe = map.get(meProf.email);
           map.set(meProf.email, {
             email: meProf.email,
@@ -42669,56 +43088,68 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
 
         state.profiles = Array.from(map.values());
-        if (state.lastFetchTs > 0) {
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: state.lastFetchTs, profiles: state.profiles.slice(0, 80) }));
-          } catch (e) {}
-        }
+        if (state.lastFetchTs > 0) saveCache();
       }
 
-      function getSortedRanking(mode) {
+      function getSortedStreakRanking() {
         const list = (state.profiles || []).slice();
         list.sort((a, b) => {
-          if (mode === "streak") {
-            if ((b.streak || 0) !== (a.streak || 0)) return (b.streak || 0) - (a.streak || 0);
-            if ((b.xp || 0) !== (a.xp || 0)) return (b.xp || 0) - (a.xp || 0);
-          } else {
-            if ((b.xp || 0) !== (a.xp || 0)) return (b.xp || 0) - (a.xp || 0);
-            if ((b.streak || 0) !== (a.streak || 0)) return (b.streak || 0) - (a.streak || 0);
-          }
+          if ((b.streak || 0) !== (a.streak || 0)) return (b.streak || 0) - (a.streak || 0);
+          if ((b.xp || 0) !== (a.xp || 0)) return (b.xp || 0) - (a.xp || 0);
           if ((b.mastered || 0) !== (a.mastered || 0)) return (b.mastered || 0) - (a.mastered || 0);
           return String(a.fullName || "").localeCompare(String(b.fullName || ""));
         });
         return list;
       }
 
-      function formatNumber(n) {
-        const v = Number(n) || 0;
-        try { return v.toLocaleString("en-US"); } catch (e) { return String(v); }
+      function getExamRankingForLevel(lv) {
+        const baseList = Array.isArray(state.examRankings && state.examRankings[lv])
+          ? state.examRankings[lv].slice()
+          : [];
+        // Nếu người dùng hiện tại (không phải Admin) vừa thi xong ở máy cục bộ, ghép thêm để hiển thị tức thì
+        const isAdmNow = typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+        if (!isAdmNow && typeof getMyExamHistoryList === "function" && currentAuthUser && currentAuthUser.email) {
+          const meEmail = String(currentAuthUser.email).trim().toLowerCase();
+          const myMine = getMyExamHistoryList().filter(it => {
+            if (!it) return false;
+            const em = String(it.email || meEmail).trim().toLowerCase();
+            return em === meEmail && normalizeExamRankLevel(it.level, it.examId) === lv;
+          });
+          if (myMine.length > 0) {
+            myMine.sort(compareExamEntries);
+            const bestLocal = myMine[0];
+            const entry = {
+              email: meEmail,
+              fullName: String(bestLocal.fullName || currentAuthUser.fullName || meEmail.split("@")[0]).trim(),
+              level: lv,
+              examId: bestLocal.examId || "",
+              examTitle: bestLocal.examTitle || "",
+              objCorrect: Number(bestLocal.objCorrect) || 0,
+              objTotal: Number(bestLocal.objTotal) || 0,
+              pct: Number(bestLocal.pct) || 0,
+              durationSec: Number(bestLocal.durationSec) || 0,
+              submittedAt: bestLocal.submittedAt || ""
+            };
+            const existIdx = baseList.findIndex(x => String(x.email || "").toLowerCase() === meEmail);
+            if (existIdx === -1) {
+              baseList.push(entry);
+            } else if (compareExamEntries(entry, baseList[existIdx]) < 0) {
+              baseList[existIdx] = entry;
+            }
+          }
+        }
+        baseList.sort(compareExamEntries);
+        return baseList;
       }
 
-      function renderSingleCard(mode, zh, meEmail) {
-        const ranked = getSortedRanking(mode);
+      function renderStreakCard(zh, meEmail) {
+        const ranked = getSortedStreakRanking();
         const topList = ranked.slice(0, 10);
         const myIdx = ranked.findIndex(u => u.email === meEmail);
         const myEntry = myIdx >= 0 ? ranked[myIdx] : getLocalMeProfile();
-
-        const isStreak = mode === "streak";
         const dayUnit = zh ? "天" : "ngày";
         const youLabel = zh ? "我" : "Bạn";
-        const emptyLabel = zh
-          ? "暂无排行数据，快去学习抢占榜首吧！"
-          : "Chưa có dữ liệu xếp hạng. Hãy học ngay nhé!";
-
-        const cardTitle = isStreak
-          ? (zh ? "打卡金榜" : "Bảng Vàng Chuỗi Học")
-          : (zh ? "经验金榜" : "Bảng Vàng Điểm XP");
-        const cardSub = isStreak
-          ? (zh ? "每日坚持排行" : "Kiên trì mỗi ngày")
-          : (zh ? "勤学经验排行" : "Tích lũy kinh nghiệm");
-        const iconBadge = isStreak
-          ? `<span class="w-7 h-7 rounded-xl bg-orange-400/20 border border-orange-300/45 flex items-center justify-center text-sm shrink-0 shadow-inner">🔥</span>`
-          : `<span class="w-7 h-7 rounded-xl bg-amber-400/20 border border-amber-300/45 flex items-center justify-center text-sm shrink-0 shadow-inner">🏆</span>`;
+        const emptyLabel = zh ? "暂无打卡排行数据，今天就开始打卡吧！" : "Chưa có dữ liệu chuỗi học. Hãy bắt đầu hôm nay nhé!";
 
         const rowsHtml = topList.length === 0
           ? `<div class="py-5 px-3 text-center text-[11px] text-amber-100/75 leading-relaxed">${state.loading ? (zh ? "正在载入榜单…" : "Đang tải bảng vàng…") : emptyLabel}</div>`
@@ -42726,116 +43157,660 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               const rank = idx + 1;
               const isMe = u.email === meEmail;
               const isAdm = u.role === "ADMIN";
-              const medalHtml = rank === 1
-                ? `<span class="text-sm leading-none drop-shadow">🥇</span>`
-                : rank === 2
-                  ? `<span class="text-sm leading-none drop-shadow">🥈</span>`
-                  : rank === 3
-                    ? `<span class="text-sm leading-none drop-shadow">🥉</span>`
-                    : `<span class="text-[10px] font-black text-amber-100/75 tabular-nums">#${rank}</span>`;
+              const medalHtml = rank === 1 ? `<span class="text-sm leading-none drop-shadow">🥇</span>`
+                : rank === 2 ? `<span class="text-sm leading-none drop-shadow">🥈</span>`
+                : rank === 3 ? `<span class="text-sm leading-none drop-shadow">🥉</span>`
+                : `<span class="text-[10px] font-black text-amber-100/75 tabular-nums">#${rank}</span>`;
 
               const rowTone = isMe
                 ? "bg-emerald-500/20 border-emerald-300/55"
-                : rank === 1
-                  ? (isStreak ? "bg-orange-400/20 border-orange-300/50" : "bg-amber-400/20 border-amber-300/50")
-                  : rank === 2
-                    ? "bg-slate-200/12 border-slate-200/30"
-                    : rank === 3
-                      ? "bg-orange-400/12 border-orange-300/35"
-                      : "bg-white/[0.05] border-white/10 hover:bg-white/[0.10]";
+                : rank === 1 ? "bg-orange-400/20 border-orange-300/50"
+                : rank === 2 ? "bg-slate-200/12 border-slate-200/30"
+                : rank === 3 ? "bg-orange-400/12 border-orange-300/35"
+                : "bg-white/[0.05] border-white/10 hover:bg-white/[0.10]";
 
-              const avatarTone = rank === 1
-                ? (isStreak ? "bg-gradient-to-br from-orange-300 to-amber-500 text-amber-950 ring-1 ring-orange-200/80" : "bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 ring-1 ring-amber-200/80")
-                : rank === 2
-                  ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
-                  : rank === 3
-                    ? "bg-gradient-to-br from-orange-300 to-amber-600 text-amber-950"
-                    : isMe
-                      ? "bg-emerald-500/80 text-white ring-1 ring-emerald-200/70"
-                      : "bg-amber-900/65 text-amber-100 border border-amber-200/25";
-
-              const primaryMetric = isStreak
-                ? `<span class="text-[11px] font-black text-orange-200 tabular-nums whitespace-nowrap">🔥 ${u.streak || 0} ${dayUnit}</span>`
-                : `<span class="text-[11px] font-black text-amber-200 tabular-nums whitespace-nowrap">${formatNumber(u.xp || 0)} <span class="text-[9px] font-bold text-amber-200/80">XP</span></span>`;
-
-              const tooltipText = `${u.fullName} • ${u.level || "HSK 1"} • ${formatNumber(u.xp || 0)} XP • 🔥 ${u.streak || 0} ${dayUnit}`;
+              const avatarTone = rank === 1 ? "bg-gradient-to-br from-orange-300 to-amber-500 text-amber-950 ring-1 ring-orange-200/80"
+                : rank === 2 ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
+                : rank === 3 ? "bg-gradient-to-br from-orange-300 to-amber-600 text-amber-950"
+                : isMe ? "bg-emerald-500/80 text-white ring-1 ring-emerald-200/70"
+                : "bg-amber-900/65 text-amber-100 border border-amber-200/25";
 
               return `
-                <div title="${esc(tooltipText)}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rowTone} transition">
+                <div title="${esc(`${u.fullName} • ${u.level || "HSK 1"} • 🔥 ${u.streak || 0} ${dayUnit}`)}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rowTone} transition">
                   <div class="w-5 shrink-0 flex items-center justify-center">${medalHtml}</div>
-                  <div class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[10.5px] font-black ${avatarTone} shadow-sm">
-                    ${esc(getInitial(u.fullName))}
-                  </div>
+                  <div class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[10.5px] font-black ${avatarTone} shadow-sm">${esc(getInitial(u.fullName))}</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1 min-w-0">
                       <span class="text-[11.5px] font-bold text-amber-50 truncate">${esc(u.fullName)}</span>
                       ${isAdm ? `<span class="text-[9.5px] shrink-0" title="${zh ? "老师" : "Giáo viên"}">👑</span>` : ""}
                       ${isMe ? `<span class="px-1 py-[0.5px] rounded bg-emerald-400/25 border border-emerald-300/50 text-[8.5px] font-extrabold text-emerald-100 shrink-0">${youLabel}</span>` : ""}
                     </div>
-                    <div class="text-[9.5px] text-amber-200/80 font-semibold truncate leading-tight mt-0.5">
-                      ${esc(u.level || "HSK 1")}
-                    </div>
+                    <div class="text-[9.5px] text-amber-200/80 font-semibold truncate leading-tight mt-0.5">${esc(u.level || "HSK 1")}</div>
                   </div>
-                  <div class="shrink-0 text-right">${primaryMetric}</div>
+                  <div class="shrink-0 text-right">
+                    <span class="text-[11px] font-black text-orange-200 tabular-nums whitespace-nowrap">🔥 ${u.streak || 0} ${dayUnit}</span>
+                  </div>
                 </div>
               `;
             }).join("");
 
-        const myRankNumText = myIdx >= 0
-          ? (zh ? `第 ${myIdx + 1} 名` : `#${myIdx + 1}`)
-          : (zh ? "暂未上榜" : "Chưa xếp hạng");
-        const myStatText = myEntry
-          ? (isStreak
-              ? `🔥 ${myEntry.streak || 0} ${dayUnit}`
-              : `${formatNumber(myEntry.xp || 0)} XP`)
-          : "";
-
-        const actionBtns = !isStreak ? `
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button"
-              onclick="window.YaoYueHonorBoard && window.YaoYueHonorBoard.refresh(true)"
-              title="${zh ? "刷新排行榜" : "Làm mới bảng xếp hạng"}"
-              class="w-6 h-6 rounded-lg bg-white/[0.08] hover:bg-white/[0.18] border border-amber-200/20 text-amber-100/85 hover:text-amber-50 flex items-center justify-center text-xs transition cursor-pointer ${state.loading ? "animate-spin" : ""}">
-              ↻
-            </button>
-            <button type="button"
-              onclick="window.YaoYueHonorBoard && window.YaoYueHonorBoard.setHidden(true)"
-              title="${zh ? "隐藏金榜" : "Ẩn bảng vàng"}"
-              class="w-6 h-6 rounded-lg bg-white/[0.08] hover:bg-white/[0.18] border border-amber-200/20 text-amber-100/85 hover:text-amber-50 flex items-center justify-center text-[11px] font-bold transition cursor-pointer">
-              ✕
-            </button>
-          </div>
-        ` : "";
-
-        const waitingHint = topList.length > 0 && topList.length < 3
-          ? `<div class="pt-1 pb-0.5 text-center text-[10px] text-amber-100/50 italic">${zh ? "✨ 虚位以待，更多同学上榜后自动展开" : "✨ Sẽ tự mở rộng khi có thêm kiện tướng ghi danh"}</div>`
-          : "";
+        const myRankNumText = myIdx >= 0 ? (zh ? `第 ${myIdx + 1} 名` : `#${myIdx + 1}`) : (zh ? "暂未上榜" : "Chưa xếp hạng");
+        const myStatText = myEntry ? `🔥 ${myEntry.streak || 0} ${dayUnit}` : "";
 
         return `
-          <div class="yy-honor-glass yy-honor-enter w-[278px] sm:w-[306px] rounded-3xl flex flex-col overflow-hidden text-amber-50 select-none ${isStreak ? "border-orange-300/35" : ""}">
+          <div class="yy-honor-glass yy-honor-enter w-[286px] sm:w-[312px] rounded-3xl flex flex-col overflow-hidden text-amber-50 select-none border-orange-300/35">
             <div class="px-3.5 py-2.5 border-b border-amber-200/20 flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0">
-                ${iconBadge}
+                <span class="w-7 h-7 rounded-xl bg-orange-400/20 border border-orange-300/45 flex items-center justify-center text-sm shrink-0 shadow-inner">🔥</span>
                 <div class="min-w-0">
-                  <div class="text-[12.5px] font-black ${isStreak ? "text-orange-200" : "text-amber-200"} tracking-wide truncate leading-tight">${cardTitle}</div>
-                  <div class="text-[9.5px] font-medium text-amber-100/70 truncate leading-tight mt-0.5">${cardSub}</div>
+                  <div class="text-[12.5px] font-black text-orange-200 tracking-wide truncate leading-tight">${zh ? "打卡金榜" : "Bảng Vàng Chuỗi Học"}</div>
+                  <div class="text-[9.5px] font-medium text-amber-100/70 truncate leading-tight mt-0.5">${zh ? "每日坚持排行" : "Kiên trì mỗi ngày"}</div>
                 </div>
               </div>
-              ${actionBtns}
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button"
+                  onclick="window.YaoYueHonorBoard && window.YaoYueHonorBoard.refresh(true)"
+                  title="${zh ? "刷新排行榜" : "Làm mới bảng xếp hạng"}"
+                  class="w-6 h-6 rounded-lg bg-white/[0.08] hover:bg-white/[0.18] border border-amber-200/20 text-amber-100/85 hover:text-amber-50 flex items-center justify-center text-xs transition cursor-pointer ${state.loading ? "animate-spin" : ""}">
+                  ↻
+                </button>
+                <button type="button"
+                  onclick="window.YaoYueHonorBoard && window.YaoYueHonorBoard.setHidden(true)"
+                  title="${zh ? "隐藏金榜" : "Ẩn bảng vàng"}"
+                  class="w-6 h-6 rounded-lg bg-white/[0.08] hover:bg-white/[0.18] border border-amber-200/20 text-amber-100/85 hover:text-amber-50 flex items-center justify-center text-[11px] font-bold transition cursor-pointer">
+                  ✕
+                </button>
+              </div>
             </div>
-            <div class="yy-honor-scroll overflow-y-auto px-2.5 py-2 space-y-1.5 max-h-[240px]">
+            <div class="yy-honor-scroll overflow-y-auto px-2.5 py-2 space-y-1.5 max-h-[210px]">
               ${rowsHtml}
-              ${waitingHint}
             </div>
             <div class="px-3.5 py-1.5 border-t border-amber-200/15 bg-black/20 flex items-center justify-between gap-2 text-[10.5px] shrink-0">
-              <span class="text-amber-100/80 font-semibold truncate">${zh ? "我的排名：" : "Hạng của bạn:"} <b class="${isStreak ? "text-orange-200" : "text-amber-200"}">${myRankNumText}</b></span>
+              <span class="text-amber-100/80 font-semibold truncate">${zh ? "我的排名：" : "Hạng của bạn:"} <b class="text-orange-200">${myRankNumText}</b></span>
               <span class="font-black text-emerald-200 tabular-nums shrink-0">${myStatText}</span>
             </div>
           </div>
         `;
       }
 
+      function renderExamLeaderboardCard(zh, meEmail) {
+        const curLv = EXAM_RANK_LEVELS.includes(state.examLevel) ? state.examLevel : "3";
+        const ranked = getExamRankingForLevel(curLv);
+        const topList = ranked.slice(0, 10);
+        const myIdx = ranked.findIndex(u => String(u.email || "").toLowerCase() === meEmail);
+        const myEntry = myIdx >= 0 ? ranked[myIdx] : null;
+        const youLabel = zh ? "我" : "Bạn";
+        const isAdm = typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+
+        const levelPillsHtml = EXAM_RANK_LEVELS.map(lv => {
+          const active = lv === curLv;
+          const cnt = getExamRankingForLevel(lv).length;
+          const label = lv === "7-9" ? "HSK7–9" : `HSK${lv}`;
+          const flexCls = lv === "7-9" ? "flex-[1.35]" : "flex-1";
+          return `
+            <button type="button" onclick="window.YaoYueHonorBoard && window.YaoYueHonorBoard.setExamLevel('${lv}')"
+              class="${flexCls} py-1 px-1 rounded-lg text-[9.5px] tracking-tight font-black transition cursor-pointer whitespace-nowrap border ${
+                active
+                  ? "bg-amber-400/90 text-slate-950 border-amber-200 shadow-2xs"
+                  : "bg-white/[0.06] hover:bg-white/[0.14] text-amber-100/85 border-white/10"
+              }" title="HSK ${lv} (${cnt})">
+              ${label}
+            </button>
+          `;
+        }).join("");
+
+        const rowsHtml = topList.length === 0
+          ? `<div class="py-5 px-3 text-center space-y-2">
+               <div class="text-[11px] text-amber-100/80 leading-relaxed">
+                 ${state.loading
+                   ? (zh ? "正在载入模考成绩…" : "Đang tải bảng điểm thi thử…")
+                   : (zh ? `HSK ${curLv} 虚位以待，快来参加模拟考抢占状元席位吧！` : `HSK ${curLv} đang chờ kiện tướng đầu tiên ghi danh!`)
+                 }
+               </div>
+               <button type="button" onclick="if (typeof openExamLevelFromIndex === 'function') openExamLevelFromIndex('${curLv}')"
+                 class="px-3 py-1 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-slate-950 font-black text-[10.5px] cursor-pointer transition shadow-2xs">
+                 🏮 ${zh ? `参加 HSK ${curLv} 模考` : `Thi thử HSK ${curLv} ngay`}
+               </button>
+             </div>`
+          : topList.map((u, idx) => {
+              const rank = idx + 1;
+              const isMe = String(u.email || "").toLowerCase() === meEmail;
+              const medalHtml = rank === 1 ? `<span class="text-sm leading-none drop-shadow">🥇</span>`
+                : rank === 2 ? `<span class="text-sm leading-none drop-shadow">🥈</span>`
+                : rank === 3 ? `<span class="text-sm leading-none drop-shadow">🥉</span>`
+                : `<span class="text-[10px] font-black text-amber-100/75 tabular-nums">#${rank}</span>`;
+
+              const rowTone = isMe
+                ? "bg-emerald-500/20 border-emerald-300/55"
+                : rank === 1 ? "bg-amber-400/22 border-amber-300/55"
+                : rank === 2 ? "bg-slate-200/12 border-slate-200/30"
+                : rank === 3 ? "bg-orange-400/12 border-orange-300/35"
+                : "bg-white/[0.05] border-white/10 hover:bg-white/[0.10]";
+
+              const avatarTone = rank === 1 ? "bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 ring-1 ring-amber-200/80"
+                : rank === 2 ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
+                : rank === 3 ? "bg-gradient-to-br from-orange-300 to-amber-600 text-amber-950"
+                : isMe ? "bg-emerald-500/80 text-white ring-1 ring-emerald-200/70"
+                : "bg-amber-900/65 text-amber-100 border border-amber-200/25";
+
+              const durText = formatDurationShort(u.durationSec, zh);
+              const subInfo = `${u.objCorrect || 0}/${u.objTotal || 0}${durText ? ` • ⏱ ${durText}` : ""}`;
+              const qualifiedMark = (Number(u.pct) || 0) >= 70 && rank === 1
+                ? `<span class="text-[9.5px] shrink-0" title="${zh ? "已达 ≥70% 状元横幅资格" : "Đủ chuẩn ≥70% treo Hoành phi Quán quân"}">👑</span>`
+                : "";
+
+              return `
+                <div title="${esc(`${u.fullName} • HSK ${curLv} • ${u.pct}% (${subInfo})`)}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rowTone} transition">
+                  <div class="w-5 shrink-0 flex items-center justify-center">${medalHtml}</div>
+                  <div class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[10.5px] font-black ${avatarTone} shadow-sm">${esc(getInitial(u.fullName))}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1 min-w-0">
+                      <span class="text-[11.5px] font-bold text-amber-50 truncate">${esc(u.fullName)}</span>
+                      ${qualifiedMark}
+                      ${isMe ? `<span class="px-1 py-[0.5px] rounded bg-emerald-400/25 border border-emerald-300/50 text-[8.5px] font-extrabold text-emerald-100 shrink-0">${youLabel}</span>` : ""}
+                    </div>
+                    <div class="text-[9.5px] text-amber-200/75 font-semibold truncate leading-tight mt-0.5 tabular-nums">${esc(subInfo)}</div>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="text-[12px] font-black ${Number(u.pct) >= 70 ? "text-amber-200" : "text-amber-100/80"} tabular-nums whitespace-nowrap">${Number(u.pct) || 0}%</span>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+        const footerLeft = isAdm
+          ? `<span class="text-amber-100/75 font-semibold truncate">${zh ? "管理员不计入模考榜" : "Admin ẩn khỏi BXH thi thử"}</span>`
+          : myEntry
+            ? `<span class="text-amber-100/85 font-semibold truncate">${zh ? `我的 HSK ${curLv}：` : `Hạng HSK ${curLv}:`} <b class="text-amber-200">#${myIdx + 1}</b></span>`
+            : `<span class="text-amber-100/75 font-semibold truncate">${zh ? `未参加 HSK ${curLv} 模考` : `Chưa thi HSK ${curLv}`}</span>`;
+
+        const footerRight = myEntry
+          ? `<span class="font-black text-emerald-200 tabular-nums shrink-0">${myEntry.pct}%</span>`
+          : `<button type="button" onclick="if (typeof openExamLevelFromIndex === 'function') openExamLevelFromIndex('${curLv}')"
+               class="text-[10.5px] font-black text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer shrink-0">
+               ${zh ? "去模考 →" : "Thi thử →"}
+             </button>`;
+
+        return `
+          <div class="yy-honor-glass yy-honor-enter w-[286px] sm:w-[312px] rounded-3xl flex flex-col overflow-hidden text-amber-50 select-none border-amber-300/40">
+            <div class="px-3.5 pt-2.5 pb-2 border-b border-amber-200/20 space-y-2 shrink-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-xl bg-amber-400/20 border border-amber-300/45 flex items-center justify-center text-sm shrink-0 shadow-inner">🏆</span>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-black text-amber-200 tracking-wide truncate leading-tight">${zh ? "模考健将金榜" : "Kiện Tướng Điểm Thi"}</div>
+                    <div class="text-[9.5px] font-medium text-amber-100/70 truncate leading-tight mt-0.5">${zh ? "HSK 3–9 五级成绩榜 · ≥70% 争状元" : "5 cấp HSK 3–9 • ≥70% lên Hoành phi"}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">${levelPillsHtml}</div>
+            </div>
+            <div class="yy-honor-scroll overflow-y-auto px-2.5 py-2 space-y-1.5 max-h-[215px]">
+              ${rowsHtml}
+            </div>
+            <div class="px-3.5 py-1.5 border-t border-amber-200/15 bg-black/20 flex items-center justify-between gap-2 text-[10.5px] shrink-0">
+              ${footerLeft}
+              ${footerRight}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 横幅 VINH DANH QUÁN QUÂN THI THỬ (KIM BẢNG ĐỀ DANH) ====================
+      function getEffectiveBanner() {
+        const isAdm = typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+        if (isAdm && state.adminPreviewBanner) {
+          const live = (Array.isArray(state.liveWinners) && state.liveWinners.length > 0)
+            ? state.liveWinners
+            : EXAM_RANK_LEVELS.map(lv => getExamRankingForLevel(lv)[0]).filter(w => w && (Number(w.pct) || 0) >= 70);
+          return {
+            active: true,
+            mode: "admin_preview",
+            label: "Xem trước Hoành phi (chỉ Admin thấy)",
+            labelZh: "横幅预览（仅管理员可见）",
+            createdAt: "preview",
+            winners: live.length > 0 ? live : [
+              { level: "3", fullName: "Nguyễn Minh Anh (Mẫu)", pct: 95, objCorrect: 57, objTotal: 60, durationSec: 1620 },
+              { level: "5", fullName: "Trần Gia Huy (Mẫu)", pct: 92, objCorrect: 66, objTotal: 72, durationSec: 2340 },
+              { level: "7-9", fullName: "Lê Khánh Linh (Mẫu)", pct: 88, objCorrect: 70, objTotal: 80, durationSec: 3480 }
+            ]
+          };
+        }
+        const b = state.banner;
+        if (!b || !b.active || !Array.isArray(b.winners) || b.winners.length === 0) return null;
+        if (b.expiresAt) {
+          const expMs = Date.parse(b.expiresAt);
+          if (!isNaN(expMs) && Date.now() >= expMs) return null;
+        }
+        return b;
+      }
+
+      function isBannerDismissed(b) {
+        if (!b || b.mode === "admin_preview") return false;
+        try {
+          return sessionStorage.getItem(BANNER_DISMISS_KEY) === String(b.createdAt || b.label || "1");
+        } catch (e) { return false; }
+      }
+
+      function formatBannerPraise(w, zh, idx) {
+        const lvTxt = `HSK ${w.level}`;
+        const nameHtml = `<b class="text-amber-200 font-black">${esc(w.fullName)}</b>`;
+        const scoreHtml = `<b class="text-emerald-200 font-black tabular-nums">${Number(w.pct) || 0}%</b>`;
+        const durTxt = formatDurationShort(w.durationSec, zh);
+        const durPart = durTxt ? (zh ? ` · 用时 ${durTxt}` : ` · ${durTxt}`) : "";
+        const viTemplates = [
+          `Chúc mừng ${nameHtml} xuất sắc dẫn đầu <b>${lvTxt}</b> với ${scoreHtml}${durPart}!`,
+          `Trạng Nguyên <b>${lvTxt}</b> gọi tên ${nameHtml} — đạt ${scoreHtml}${durPart}!`,
+          `Vinh danh kiện tướng <b>${lvTxt}</b>: ${nameHtml} bứt phá đạt ${scoreHtml}${durPart}!`
+        ];
+        const zhTemplates = [
+          `恭喜 ${nameHtml} 以 ${scoreHtml}${durPart} 荣登 <b>${lvTxt}</b> 模考榜首！`,
+          `金榜状元！<b>${lvTxt}</b> 最高分属于 ${nameHtml}（${scoreHtml}${durPart}）！`,
+          `热烈祝贺 ${nameHtml} 领跑本轮 <b>${lvTxt}</b> 模拟考（${scoreHtml}${durPart}）！`
+        ];
+        const arr = zh ? zhTemplates : viTemplates;
+        return arr[idx % arr.length];
+      }
+
+      function stopBannerRotation() {
+        if (state.bannerTimer) {
+          clearInterval(state.bannerTimer);
+          state.bannerTimer = null;
+        }
+      }
+
+      function getBannerAtmosphereStyle() {
+        const ds = document.documentElement.dataset || {};
+        const wx = ds.skyWx || "clear";
+        const phase = ds.skyPhase || "noon";
+        const season = ds.skySeason || "summer";
+        const holId = ds.vnHoliday || "";
+        const still = typeof window.isSkyParticlesDisabled === "function" && window.isSkyParticlesDisabled();
+
+        // 1. Cường độ gió đung đưa theo thời tiết thực tế
+        const windMap = {
+          clear:      { deg: "0.45deg", shift: "0.8px", dur: "7.8s", tDeg: "2.4deg", tDur: "4.8s" },
+          sunny:      { deg: "0.42deg", shift: "0.7px", dur: "8.2s", tDeg: "2.2deg", tDur: "5.0s" },
+          cloudy:     { deg: "0.75deg", shift: "1.3px", dur: "5.8s", tDeg: "3.6deg", tDur: "3.8s" },
+          rain:       { deg: "1.05deg", shift: "2.0px", dur: "4.2s", tDeg: "5.2deg", tDur: "2.9s" },
+          heavy_rain: { deg: "1.55deg", shift: "3.0px", dur: "2.7s", tDeg: "7.4deg", tDur: "1.9s" },
+          snow:       { deg: "0.82deg", shift: "1.4px", dur: "5.4s", tDeg: "3.8deg", tDur: "3.6s" },
+          sleet:      { deg: "1.18deg", shift: "2.2px", dur: "3.8s", tDeg: "5.8deg", tDur: "2.6s" },
+          blizzard:   { deg: "1.72deg", shift: "3.4px", dur: "2.3s", tDeg: "8.2deg", tDur: "1.7s" }
+        };
+        const wind = windMap[wx] || windMap.clear;
+
+        // 2. Bảng màu lụa gấm cổ phong trầm ấm (hòa quyện tự nhiên với nền thủy mặc, gỗ hổ phách & ngọc trúc của web)
+        const holidayThemes = {
+          tet: {
+            cloth: "linear-gradient(180deg, rgba(104, 24, 22, 0.95) 0%, rgba(138, 34, 28, 0.93) 24%, rgba(124, 30, 26, 0.93) 60%, rgba(84, 22, 18, 0.96) 100%)",
+            border: "rgba(253, 224, 71, 0.48)", strong: "rgba(253, 224, 71, 0.78)", fringe: "rgba(253, 224, 71, 0.84)",
+            tasselTop: "#fde68a", tasselMid: "#b91c1c", tasselBot: "#6e1815", charm: "🧧"
+          },
+          new_year: {
+            cloth: "linear-gradient(180deg, rgba(15, 58, 52, 0.95) 0%, rgba(22, 82, 71, 0.92) 26%, rgba(30, 74, 62, 0.92) 60%, rgba(76, 46, 20, 0.95) 100%)",
+            border: "rgba(253, 224, 71, 0.46)", strong: "rgba(253, 224, 71, 0.74)", fringe: "rgba(253, 224, 71, 0.8)",
+            tasselTop: "#fde68a", tasselMid: "#0f766e", tasselBot: "#134e4a", charm: "🎆"
+          },
+          womens_day_intl: {
+            cloth: "linear-gradient(180deg, rgba(88, 28, 52, 0.94) 0%, rgba(122, 40, 70, 0.92) 26%, rgba(108, 36, 64, 0.92) 60%, rgba(72, 22, 42, 0.95) 100%)",
+            border: "rgba(251, 207, 232, 0.44)", strong: "rgba(253, 224, 71, 0.68)", fringe: "rgba(251, 207, 232, 0.76)",
+            tasselTop: "#fde68a", tasselMid: "#9d174d", tasselBot: "#5c1632", charm: "💐"
+          },
+          vn_womens_day: {
+            cloth: "linear-gradient(180deg, rgba(94, 27, 46, 0.94) 0%, rgba(128, 38, 60, 0.92) 26%, rgba(112, 34, 54, 0.92) 60%, rgba(76, 20, 36, 0.95) 100%)",
+            border: "rgba(254, 205, 211, 0.44)", strong: "rgba(253, 224, 71, 0.68)", fringe: "rgba(254, 205, 211, 0.76)",
+            tasselTop: "#fde68a", tasselMid: "#9f1239", tasselBot: "#5e1129", charm: "🌷"
+          },
+          hung_kings: {
+            cloth: "linear-gradient(180deg, rgba(78, 34, 18, 0.95) 0%, rgba(112, 50, 24, 0.93) 26%, rgba(96, 44, 22, 0.93) 60%, rgba(62, 26, 14, 0.96) 100%)",
+            border: "rgba(253, 224, 71, 0.46)", strong: "rgba(245, 184, 65, 0.76)", fringe: "rgba(245, 184, 65, 0.8)",
+            tasselTop: "#fde047", tasselMid: "#9a3412", tasselBot: "#5c200c", charm: "🪷"
+          },
+          reunification: {
+            cloth: "linear-gradient(180deg, rgba(98, 24, 22, 0.95) 0%, rgba(132, 34, 28, 0.93) 26%, rgba(116, 28, 24, 0.93) 60%, rgba(78, 18, 16, 0.96) 100%)",
+            border: "rgba(254, 240, 138, 0.5)", strong: "rgba(254, 240, 138, 0.8)", fringe: "rgba(254, 240, 138, 0.84)",
+            tasselTop: "#fef08a", tasselMid: "#b91c1c", tasselBot: "#6b1414", charm: "🇻🇳"
+          },
+          national_day: {
+            cloth: "linear-gradient(180deg, rgba(98, 24, 22, 0.95) 0%, rgba(132, 34, 28, 0.93) 26%, rgba(116, 28, 24, 0.93) 60%, rgba(78, 18, 16, 0.96) 100%)",
+            border: "rgba(254, 240, 138, 0.5)", strong: "rgba(254, 240, 138, 0.8)", fringe: "rgba(254, 240, 138, 0.84)",
+            tasselTop: "#fef08a", tasselMid: "#b91c1c", tasselBot: "#6b1414", charm: "🇻🇳"
+          },
+          uncle_ho: {
+            cloth: "linear-gradient(180deg, rgba(86, 24, 42, 0.95) 0%, rgba(116, 34, 56, 0.93) 26%, rgba(100, 28, 48, 0.93) 60%, rgba(68, 18, 32, 0.96) 100%)",
+            border: "rgba(253, 230, 138, 0.45)", strong: "rgba(253, 224, 71, 0.72)", fringe: "rgba(253, 230, 138, 0.78)",
+            tasselTop: "#fde68a", tasselMid: "#9f1239", tasselBot: "#5e1129", charm: "🪷"
+          },
+          mid_autumn: {
+            cloth: "linear-gradient(180deg, rgba(24, 34, 68, 0.95) 0%, rgba(36, 48, 92, 0.93) 26%, rgba(44, 46, 84, 0.93) 58%, rgba(84, 48, 20, 0.95) 100%)",
+            border: "rgba(253, 224, 71, 0.48)", strong: "rgba(253, 224, 71, 0.78)", fringe: "rgba(253, 224, 71, 0.82)",
+            tasselTop: "#fef08a", tasselMid: "#b45309", tasselBot: "#5c2b0e", charm: "🏮"
+          },
+          teachers_day: {
+            cloth: "linear-gradient(180deg, rgba(16, 62, 52, 0.95) 0%, rgba(24, 88, 70, 0.92) 28%, rgba(38, 82, 58, 0.92) 58%, rgba(92, 54, 20, 0.95) 100%)",
+            border: "rgba(253, 224, 71, 0.48)", strong: "rgba(253, 224, 71, 0.76)", fringe: "rgba(253, 224, 71, 0.82)",
+            tasselTop: "#fde047", tasselMid: "#b45309", tasselBot: "#0f5132", charm: "🌻"
+          },
+          christmas: {
+            cloth: "linear-gradient(180deg, rgba(22, 62, 42, 0.95) 0%, rgba(96, 30, 28, 0.93) 34%, rgba(88, 28, 26, 0.93) 64%, rgba(22, 62, 42, 0.95) 100%)",
+            border: "rgba(254, 243, 199, 0.48)", strong: "rgba(254, 240, 138, 0.76)", fringe: "rgba(254, 243, 199, 0.82)",
+            tasselTop: "#fef08a", tasselMid: "#991b1b", tasselBot: "#166534", charm: "🎄", snowCap: true
+          }
+        };
+
+        // 4 Mùa: chất lụa gấm cổ phong trầm dịu (Chu Sa Cổ · Hải Đường Trầm · Hổ Phách Thu · Đại Lam Đông)
+        const seasonThemes = {
+          spring: {
+            cloth: "linear-gradient(180deg, rgba(88, 30, 48, 0.93) 0%, rgba(120, 42, 64, 0.91) 24%, rgba(106, 38, 56, 0.91) 58%, rgba(72, 24, 38, 0.94) 100%)",
+            border: "rgba(254, 215, 170, 0.44)", strong: "rgba(253, 224, 71, 0.7)", fringe: "rgba(253, 230, 138, 0.78)",
+            tasselTop: "#fde68a", tasselMid: "#9f2a4a", tasselBot: "#5c172b", charm: "🌸"
+          },
+          summer: {
+            cloth: "linear-gradient(180deg, rgba(84, 29, 24, 0.94) 0%, rgba(114, 39, 30, 0.92) 22%, rgba(102, 34, 27, 0.92) 58%, rgba(70, 22, 18, 0.95) 100%)",
+            border: "rgba(253, 224, 71, 0.42)", strong: "rgba(253, 224, 71, 0.72)", fringe: "rgba(253, 224, 71, 0.78)",
+            tasselTop: "#fde047", tasselMid: "#9e2d24", tasselBot: "#5c1914", charm: "🪷"
+          },
+          autumn: {
+            cloth: "linear-gradient(180deg, rgba(82, 38, 18, 0.94) 0%, rgba(118, 56, 24, 0.92) 24%, rgba(104, 48, 22, 0.92) 58%, rgba(68, 30, 14, 0.95) 100%)",
+            border: "rgba(253, 212, 138, 0.46)", strong: "rgba(251, 191, 36, 0.74)", fringe: "rgba(251, 191, 36, 0.8)",
+            tasselTop: "#fde047", tasselMid: "#a64b1c", tasselBot: "#5e290f", charm: "🍁"
+          },
+          winter: {
+            cloth: "linear-gradient(180deg, rgba(24, 36, 58, 0.94) 0%, rgba(36, 52, 82, 0.92) 26%, rgba(32, 46, 72, 0.92) 60%, rgba(18, 28, 46, 0.95) 100%)",
+            border: "rgba(224, 242, 254, 0.44)", strong: "rgba(253, 230, 138, 0.72)", fringe: "rgba(224, 242, 254, 0.78)",
+            tasselTop: "#fef08a", tasselMid: "#334e7d", tasselBot: "#17253d", charm: "❄️"
+          }
+        };
+
+        const theme = (holId && holidayThemes[holId]) ? holidayThemes[holId] : (seasonThemes[season] || seasonThemes.summer);
+        const hasSnow = Boolean(theme.snowCap) || wx === "snow" || wx === "sleet" || wx === "blizzard";
+        const isRain = wx === "rain" || wx === "heavy_rain";
+        const isSunny = wx === "sunny" && phase !== "night";
+        const isNight = phase === "night";
+
+        const classes = [
+          "yy-champ-stage",
+          "w-full",
+          "max-w-6xl",
+          "mx-auto",
+          "px-2",
+          "sm:px-3",
+          "select-none",
+          hasSnow ? "yy-wx-snow" : "",
+          isRain ? "yy-wx-rain" : "",
+          isSunny ? "yy-wx-sunny" : "",
+          isNight ? "yy-phase-night" : "",
+          still ? "yy-champ-still" : ""
+        ].filter(Boolean).join(" ");
+
+        const inlineStyle = [
+          `--yy-wind-deg:${wind.deg}`,
+          `--yy-wind-shift:${wind.shift}`,
+          `--yy-wind-dur:${wind.dur}`,
+          `--yy-tassel-deg:${wind.tDeg}`,
+          `--yy-tassel-dur:${wind.tDur}`,
+          `--yy-cloth-bg:${theme.cloth}`,
+          `--yy-border-tint:${theme.border}`,
+          `--yy-border-strong:${theme.strong}`,
+          `--yy-fringe-color:${theme.fringe}`
+        ].join(";");
+
+        return { classes, inlineStyle, theme };
+      }
+
+      function renderChampionBanner() {
+        const wrap = document.getElementById("exam-champion-banner-wrap");
+        if (!wrap) return;
+        const roomEl = document.getElementById("exam-room-wrapper");
+        const inExamRoom = Boolean(roomEl && !roomEl.classList.contains("hidden"));
+        const b = inExamRoom ? null : getEffectiveBanner();
+        if (!b || isBannerDismissed(b)) {
+          stopBannerRotation();
+          wrap.classList.add("hidden");
+          wrap.innerHTML = "";
+          return;
+        }
+        const zh = isZh();
+        const winners = b.winners;
+        if (state.bannerIdx >= winners.length) state.bannerIdx = 0;
+        const w = winners[state.bannerIdx];
+        const tagText = zh ? (b.labelZh || b.label || "金榜题名") : (b.label || "Kim Bảng Đề Danh");
+        const multi = winners.length > 1;
+        const dotsHtml = multi
+          ? `<div class="hidden sm:flex items-center gap-1 ml-1">
+               ${winners.map((_, i) => `<button type="button" onclick="window.YaoYueHonorBoard.stepBannerTo(${i})" class="w-1.5 h-1.5 rounded-full transition cursor-pointer ${i === state.bannerIdx ? "bg-amber-300 w-3.5" : "bg-amber-100/35 hover:bg-amber-100/65"}"></button>`).join("")}
+             </div>`
+          : "";
+
+        const atmo = getBannerAtmosphereStyle();
+        const makeTasselSvg = (idSuffix) => `
+          <svg viewBox="0 0 16 28" class="w-full h-full overflow-visible" aria-hidden="true">
+            <line x1="8" y1="0" x2="8" y2="6" stroke="${atmo.theme.tasselTop}" stroke-width="1.4"/>
+            <circle cx="8" cy="7.5" r="2.6" fill="${atmo.theme.tasselMid}" stroke="${atmo.theme.tasselTop}" stroke-width="1.1"/>
+            <path d="M5.6 10.5 Q8 12.2 10.4 10.5 L12.2 26.5 Q8 28 3.8 26.5 Z" fill="url(#yyTasselGrad_${idSuffix})" opacity="0.95"/>
+            <line x1="6.7" y1="11.5" x2="5.8" y2="26.5" stroke="#fef08a" stroke-width="0.65" opacity="0.68"/>
+            <line x1="8" y1="11.5" x2="8" y2="27" stroke="#fef08a" stroke-width="0.65" opacity="0.78"/>
+            <line x1="9.3" y1="11.5" x2="10.2" y2="26.5" stroke="#fef08a" stroke-width="0.65" opacity="0.68"/>
+            <defs>
+              <linearGradient id="yyTasselGrad_${idSuffix}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${atmo.theme.tasselTop}"/>
+                <stop offset="45%" stop-color="${atmo.theme.tasselMid}"/>
+                <stop offset="100%" stop-color="${atmo.theme.tasselBot}"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        `;
+
+        wrap.classList.remove("hidden");
+        wrap.innerHTML = `
+          <div class="${atmo.classes}" style="${atmo.inlineStyle}">
+            <div class="yy-champ-swing">
+              <!-- Dây treo gắn sát thanh gỗ bên trên -->
+              <span class="yy-champ-cord left-7 sm:left-11"></span>
+              <span class="yy-champ-cord right-7 sm:right-11"></span>
+              <!-- Thanh trục gỗ son thiếp vàng (+ tuyết phủ nếu trời tuyết/Giáng Sinh) -->
+              <div class="yy-champ-rod">
+                <div class="yy-champ-snowcap"></div>
+              </div>
+              <!-- Tấm vải lụa rủ mềm mại, đổi sắc theo Mùa / Thời tiết / Ngày lễ -->
+              <div class="yy-champ-cloth px-4 sm:px-6 py-2.5 sm:py-3 text-amber-50 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 relative z-10">
+                  <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 flex flex-col items-center justify-center bg-gradient-to-br from-amber-200/25 via-black/30 to-black/50 border border-amber-300/75 shadow-inner text-center leading-none">
+                    <span class="text-[9px] font-black text-amber-200 tracking-wider font-serif">金榜</span>
+                    <span class="text-[8.5px] font-black text-amber-100 mt-0.5 tabular-nums">HSK${esc(w.level)}</span>
+                  </div>
+                  <div class="min-w-0 flex-1 yy-champ-swap">
+                    <div class="text-xs sm:text-[13.5px] font-semibold text-amber-50 leading-snug drop-shadow-xs truncate sm:whitespace-normal">
+                      ${formatBannerPraise(w, zh, state.bannerIdx)}
+                    </div>
+                    <div class="text-[10px] text-amber-200/85 font-medium truncate mt-0.5 flex items-center gap-1.5">
+                      <span>${atmo.theme.charm}</span>
+                      <span>${esc(tagText)}${b.mode === "weekly_auto" ? (zh ? " · 每周一自动张榜 24 小时" : " · Tự động treo mỗi Thứ 2 (24h)") : ""}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 relative z-10">
+                  ${multi ? `
+                    <button type="button" onclick="window.YaoYueHonorBoard.stepBanner(-1)" title="${zh ? "上一级别" : "Cấp trước"}"
+                      class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/30 border border-amber-200/35 text-amber-100 text-xs font-black flex items-center justify-center cursor-pointer transition">‹</button>
+                    <button type="button" onclick="window.YaoYueHonorBoard.stepBanner(1)" title="${zh ? "下一级别" : "Cấp tiếp theo"}"
+                      class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/30 border border-amber-200/35 text-amber-100 text-xs font-black flex items-center justify-center cursor-pointer transition">›</button>
+                  ` : ""}
+                  ${dotsHtml}
+                  <button type="button" onclick="window.YaoYueHonorBoard.dismissBanner()" title="${zh ? "暂隐藏横幅" : "Ẩn hoành phi"}"
+                    class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/30 border border-amber-200/30 text-amber-100/85 hover:text-white text-[11px] font-bold flex items-center justify-center cursor-pointer transition ml-0.5">✕</button>
+                </div>
+                <!-- Viền tua vải nhỏ dưới mép & 2 tua rua lụa đung đưa theo gió -->
+                <div class="yy-champ-fringe"></div>
+                <div class="yy-champ-tassel left-2.5 sm:left-3.5">${makeTasselSvg("L")}</div>
+                <div class="yy-champ-tassel right right-2.5 sm:right-3.5">${makeTasselSvg("R")}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (multi && !state.bannerTimer) {
+          state.bannerTimer = setInterval(() => {
+            const curB = getEffectiveBanner();
+            if (!curB || curB.winners.length <= 1 || isBannerDismissed(curB)) {
+              stopBannerRotation();
+              return;
+            }
+            state.bannerIdx = (state.bannerIdx + 1) % curB.winners.length;
+            renderChampionBanner();
+          }, 5500);
+        } else if (!multi) {
+          stopBannerRotation();
+        }
+      }
+
+      // ==================== BẢNG ĐIỀU KHIỂN 横幅 TRONG QUẢN TRỊ ADMIN ====================
+      function renderAdminBannerControl() {
+        const box = document.getElementById("admin-exam-banner-ctrl");
+        if (!box) return;
+        const isAdm = typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+        if (!isAdm) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        const zh = isZh();
+        const b = state.banner;
+        const hasActiveServerBanner = b && b.active && Array.isArray(b.winners) && b.winners.length > 0 && (!b.expiresAt || Date.now() < Date.parse(b.expiresAt));
+
+        let statusHtml = "";
+        if (hasActiveServerBanner) {
+          const expMs = Date.parse(b.expiresAt || "");
+          const remHours = !isNaN(expMs) ? Math.max(1, Math.ceil((expMs - Date.now()) / 3600000)) : 24;
+          const modeTxt = b.mode === "manual_admin"
+            ? (zh ? `管理员手动张榜（剩余约 ${remHours} 小时）` : `Đang treo thủ công (còn ~${remHours} giờ)`)
+            : (zh ? `周一自动张榜中（剩余约 ${remHours} 小时）` : `Đang treo tự động ngày Thứ 2 (còn ~${remHours} giờ)`);
+          statusHtml = `
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1">
+              <div class="font-extrabold">🟢 ${modeTxt} — <b>${esc(b.label || "")}</b></div>
+              <div class="flex flex-wrap gap-1.5">
+                ${b.winners.map(w => `<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-300 text-[11px] font-bold">HSK ${esc(w.level)}: <b>${esc(w.fullName)}</b> (${w.pct}%)</span>`).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          statusHtml = `
+            <div class="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-stone-700">
+              ⚪ ${zh
+                ? "当前未悬挂横幅（系统会在每周一 00:00–23:59 自动悬挂上周各级别最高分 ≥70% 状元；老师也可随时下方一键手动结算悬挂 24 小时）。"
+                : "Hiện chưa treo Hoành phi (hệ thống tự động treo mỗi <b>Thứ 2 hằng tuần 00:00–23:59</b> cho các Quán quân đạt ≥70% tuần trước; thầy cũng có thể bấm chốt đợt thủ công bên dưới bất kỳ lúc nào để treo 24h)."
+              }
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-black text-lanternDark text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🏮</span>
+              <span>${zh ? "横幅管理 — 模拟考状元金榜（自动每周一 / 手动 24 小时）" : "Quản Lý Hoành Phi (横幅) Quán Quân Thi Thử (Tự động Thứ 2 • Hoặc Chốt 24h)"}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-extrabold">≥70% • 1 Quán quân/cấp • Ẩn Admin</span>
+          </div>
+          ${statusHtml}
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <input id="admin-banner-label-input" type="text"
+              placeholder="${zh ? "自定义横幅名称（可选，如：12月全真模拟考金榜）" : "Tên đợt thi tùy chọn (vd: Đợt Thi Thử Tháng 12)"}"
+              class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs focus:outline-none focus:border-lanternRed" />
+            <select id="admin-banner-days-select"
+              class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white border border-bambooLine text-xs font-bold text-inkCharcoal focus:outline-none focus:border-lanternRed">
+              <option value="7">📅 ${zh ? "统计近 7 天成绩" : "Gom điểm 7 ngày gần nhất"}</option>
+              <option value="14">📅 ${zh ? "统计近 14 天成绩" : "Gom điểm 14 ngày gần nhất"}</option>
+              <option value="30">📅 ${zh ? "统计近 30 天成绩" : "Gom điểm 30 ngày gần nhất"}</option>
+              <option value="0">🏆 ${zh ? "统计全部历史最高分" : "Gom toàn bộ lịch sử thi"}</option>
+            </select>
+            <div class="sm:col-span-4 flex flex-wrap gap-1.5">
+              <button type="button" onclick="window.YaoYueHonorBoard.adminPublishBanner()"
+                class="flex-1 px-3 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs cursor-pointer shadow-2xs transition whitespace-nowrap">
+                🏆 ${zh ? "结算并挂横幅 24h" : "Chốt &amp; Treo 24h"}
+              </button>
+              <button type="button" onclick="window.YaoYueHonorBoard.toggleAdminPreviewBanner()"
+                class="px-2.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer transition whitespace-nowrap ${
+                  state.adminPreviewBanner ? "bg-emerald-600 text-white border-emerald-700" : "bg-white hover:bg-amber-100 text-lanternDark border-amber-300"
+                }" title="${zh ? "仅在管理员界面预览横幅效果" : "Xem trước giao diện Hoành phi ngay lập tức"}">
+                ${state.adminPreviewBanner ? "🙈 Tắt xem thử" : "👁️ Xem thử"}
+              </button>
+              ${hasActiveServerBanner && b.mode === "manual_admin" ? `
+                <button type="button" onclick="window.YaoYueHonorBoard.adminClearBanner()"
+                  class="px-2.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white font-extrabold text-xs cursor-pointer transition whitespace-nowrap">
+                  🗑️ ${zh ? "撤下" : "Hạ ngay"}
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      async function adminPublishBanner() {
+        if (!(typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) || !currentAuthUser) return;
+        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
+        if (!postFn) {
+          showToast("⚠️ Chưa kết nối Apps Script Server.", "gold");
+          return;
+        }
+        const label = ((document.getElementById("admin-banner-label-input") || {}).value || "").trim();
+        const lookbackDays = parseInt((document.getElementById("admin-banner-days-select") || {}).value, 10);
+        try {
+          const res = await postFn({
+            action: "community_exam_banner_publish",
+            email: currentAuthUser.email.toLowerCase(),
+            adminEmail: currentAuthUser.email.toLowerCase(),
+            label,
+            lookbackDays: isNaN(lookbackDays) ? 7 : lookbackDays,
+            durationHours: 24
+          });
+          if (res && res.ok && res.banner) {
+            state.banner = res.banner;
+            state.adminPreviewBanner = false;
+            state.bannerIdx = 0;
+            try { sessionStorage.removeItem(BANNER_DISMISS_KEY); } catch (e) {}
+            saveCache();
+            renderChampionBanner();
+            renderAdminBannerControl();
+            showToast(`🏮 Đã chốt đợt & treo Hoành phi 24h (${res.banner.winners.length} cấp đạt ≥70%)!`, "lantern");
+          } else {
+            showToast(`⚠️ ${(res && res.error) || "Chưa treo được Hoành phi."}`, "gold");
+          }
+        } catch (err) {
+          showToast("⚠️ Lỗi kết nối máy chủ khi chốt đợt.", "gold");
+        }
+      }
+
+      async function adminClearBanner() {
+        if (!(typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) || !currentAuthUser) return;
+        const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
+        if (!postFn) return;
+        try {
+          const res = await postFn({
+            action: "community_exam_banner_clear",
+            email: currentAuthUser.email.toLowerCase(),
+            adminEmail: currentAuthUser.email.toLowerCase()
+          });
+          if (res && res.ok) {
+            state.banner = { active: false, mode: "none", winners: [] };
+            state.adminPreviewBanner = false;
+            saveCache();
+            renderChampionBanner();
+            renderAdminBannerControl();
+            showToast("🗑️ Đã hạ Hoành phi vinh danh.", "lantern");
+          } else {
+            showToast(`⚠️ ${(res && res.error) || "Chưa hạ được Hoành phi."}`, "gold");
+          }
+        } catch (err) {
+          showToast("⚠️ Lỗi kết nối máy chủ.", "gold");
+        }
+      }
+
       function render() {
+        renderChampionBanner();
+        renderAdminBannerControl();
+
         const wrap = document.getElementById("home-honor-board-wrap");
         if (!wrap) return;
         const loggedIn = typeof currentAuthUser !== "undefined" && Boolean(currentAuthUser);
@@ -42846,7 +43821,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
         const zh = isZh();
 
-        // Chế độ thu gọn (người dùng tự tắt) -> hiện 1 viên thuốc mờ gọn ở góc phải để mở lại bất cứ lúc nào
         if (state.hidden) {
           wrap.innerHTML = `
             <button type="button"
@@ -42861,11 +43835,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           return;
         }
 
+        pickDefaultExamLevel();
         const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
         wrap.innerHTML = `
           <div class="flex flex-col gap-3 items-end">
-            ${renderSingleCard("xp", zh, meEmail)}
-            ${renderSingleCard("streak", zh, meEmail)}
+            ${renderStreakCard(zh, meEmail)}
+            ${renderExamLeaderboardCard(zh, meEmail)}
           </div>
         `;
       }
@@ -42898,26 +43873,41 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           try {
             const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
             if (postFn) {
-              let res = null;
-              try {
-                res = await postFn({ action: "community_leaderboard", ...basePayload });
-              } catch (e) {}
+              const [profRes, examRes] = await Promise.all([
+                (async () => {
+                  let r = null;
+                  try { r = await postFn({ action: "community_leaderboard", ...basePayload }); } catch (e) {}
+                  if (!r || !r.ok || !Array.isArray(r.profiles)) {
+                    try {
+                      r = await postFn({
+                        action: "community_feed",
+                        ...basePayload,
+                        isAdmin: (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin())
+                      });
+                    } catch (e) {}
+                  }
+                  return r;
+                })(),
+                (async () => {
+                  try { return await postFn({ action: "community_exam_leaderboard", email: basePayload.email }); } catch (e) { return null; }
+                })()
+              ]);
 
-              // Nếu Apps Script chưa redeploy action community_leaderboard -> tự động fallback qua community_feed sẵn có
-              if (!res || !res.ok || !Array.isArray(res.profiles)) {
-                try {
-                  res = await postFn({
-                    action: "community_feed",
-                    ...basePayload,
-                    isAdmin: (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin())
-                  });
-                } catch (e) {}
-              }
-
-              if (res && res.ok && Array.isArray(res.profiles)) {
+              if (profRes && profRes.ok && Array.isArray(profRes.profiles)) {
                 state.lastFetchTs = Date.now();
-                window.__ygLastCommProfiles = res.profiles;
-                mergeProfiles(res.profiles);
+                window.__ygLastCommProfiles = profRes.profiles;
+                mergeProfiles(profRes.profiles);
+              }
+              if (examRes && examRes.ok) {
+                state.lastFetchTs = Date.now();
+                if (examRes.rankings && typeof examRes.rankings === "object") state.examRankings = examRes.rankings;
+                if (examRes.weeklyRankings && typeof examRes.weeklyRankings === "object") state.examWeeklyRankings = examRes.weeklyRankings;
+                if (examRes.banner && typeof examRes.banner === "object") state.banner = examRes.banner;
+                if (Array.isArray(examRes.liveWinners)) state.liveWinners = examRes.liveWinners;
+                if (examRes.atmosphere && window.YaoYueAtmosphereSync && typeof window.YaoYueAtmosphereSync.applyGlobalAtmosphere === "function") {
+                  window.YaoYueAtmosphereSync.applyGlobalAtmosphere(examRes.atmosphere);
+                }
+                saveCache();
               }
             }
           } finally {
@@ -42933,9 +43923,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         onEnterHome() {
           mergeProfiles([]);
           render();
-          if (!state.hidden) {
-            fetchProfiles(false);
-          }
+          fetchProfiles(false);
         },
         syncLocalMe() {
           mergeProfiles([]);
@@ -42944,10 +43932,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         refresh(force = true) {
           fetchProfiles(Boolean(force));
         },
-        setTab(tab) {
-          if (tab !== "xp" && tab !== "streak") return;
-          state.tab = tab;
-          try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+        setExamLevel(lv) {
+          if (!EXAM_RANK_LEVELS.includes(lv)) return;
+          state.examLevel = lv;
+          state.examLevelTouched = true;
+          try { localStorage.setItem(EXAM_LVL_KEY, lv); } catch (e) {}
           render();
         },
         setHidden(hide) {
@@ -42958,6 +43947,38 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             fetchProfiles(false);
           }
         },
+        stepBanner(delta) {
+          const b = getEffectiveBanner();
+          if (!b || !b.winners || b.winners.length <= 1) return;
+          state.bannerIdx = (state.bannerIdx + delta + b.winners.length) % b.winners.length;
+          renderChampionBanner();
+        },
+        stepBannerTo(idx) {
+          const b = getEffectiveBanner();
+          if (!b || !b.winners || b.winners.length === 0) return;
+          state.bannerIdx = Math.max(0, Math.min(idx, b.winners.length - 1));
+          renderChampionBanner();
+        },
+        dismissBanner() {
+          const b = getEffectiveBanner();
+          if (b && b.mode === "admin_preview") {
+            state.adminPreviewBanner = false;
+            renderAdminBannerControl();
+          } else if (b) {
+            try { sessionStorage.setItem(BANNER_DISMISS_KEY, String(b.createdAt || b.label || "1")); } catch (e) {}
+          }
+          renderChampionBanner();
+        },
+        toggleAdminPreviewBanner() {
+          state.adminPreviewBanner = !state.adminPreviewBanner;
+          state.bannerIdx = 0;
+          renderChampionBanner();
+          renderAdminBannerControl();
+        },
+        adminPublishBanner,
+        adminClearBanner,
+        renderChampionBanner,
+        renderAdminBannerControl,
         render
       };
 
@@ -42975,7 +43996,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         };
       }
 
-      // Khởi tạo hiển thị nếu người dùng đã tự động đăng nhập sẵn
       setTimeout(() => {
         if (typeof currentAuthUser !== "undefined" && currentAuthUser) {
           window.YaoYueHonorBoard.onEnterHome();
