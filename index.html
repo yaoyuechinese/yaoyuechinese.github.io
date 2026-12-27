@@ -40175,22 +40175,66 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return maxIdx;
       }
 
-      // Luật trần chung công bằng cho PvP: lấy cấp thấp hơn giữa mình và bạn đấu (min(myMax, friendLevel))
+      const PK_TURNS_COUNT = 3;
+      const PK_ROUNDS_PER_TURN = 10;
+      const PK_TOTAL_ROUNDS = PK_TURNS_COUNT * PK_ROUNDS_PER_TURN;
+
+      function getMyCurrentHskLevelIdx() {
+        const myLvl = (currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level))
+          || (state.myProfile && state.myProfile.currentLevel)
+          || "HSK 1";
+        return normalizePkLevelIdx(myLvl);
+      }
+
+      function parseFairCrossTierLevel(levelStr) {
+        const m = String(levelStr || "").trim().match(/^FAIR:\s*(.+?)\s+vs\s+(.+)$/i);
+        if (!m) return null;
+        return { challengerLevel: m[1].trim(), opponentLevel: m[2].trim() };
+      }
+
+      function formatPkLevelDisplay(rawLevel) {
+        const cross = parseFairCrossTierLevel(rawLevel);
+        if (cross) {
+          return `⚖️ ${cross.challengerLevel} vs ${cross.opponentLevel} (${t("Đúng hạng cân", "各按本级")})`;
+        }
+        return String(rawLevel || "HSK 1");
+      }
+
+      // Luật Kết hợp thông minh cho PvP (3 Hiệp × 10 câu = 30 câu):
+      // - Chênh >= 2 cấp (vd HSK 1 vs HSK 7-9, HSK 2 vs HSK 6...): Đấu Đúng Hạng Cân (mỗi người làm 30 câu đúng cấp HSK của mình)
+      // - Chênh <= 1 cấp (vd HSK 3 vs HSK 4, cùng cấp): Đấu chung 1 bộ 30 câu (cân trần theo người thấp hơn)
       function resolveFairPvpLevel(rawChoice, friendObj) {
         const choice = String(rawChoice || "MIX").trim();
+        const myCurIdx = getMyCurrentHskLevelIdx();
         const myMaxIdx = getMyMaxUnlockedLevelIdx();
         const friendMaxIdx = normalizePkLevelIdx((friendObj && friendObj.currentLevel) || "HSK 1");
+        const gap = Math.abs(myCurIdx - friendMaxIdx);
+
+        if (gap >= 2) {
+          const myLvStr = PK_HSK_ORDER[Math.min(myCurIdx, myMaxIdx)];
+          const frLvStr = PK_HSK_ORDER[friendMaxIdx];
+          return {
+            mode: "cross_tier",
+            level: `FAIR:${myLvStr} vs ${frLvStr}`,
+            myLevel: myLvStr,
+            friendLevel: frLvStr,
+            adjusted: true,
+            capLevel: frLvStr
+          };
+        }
+
         const commonCapIdx = Math.min(myMaxIdx, friendMaxIdx);
         const commonCapLevel = PK_HSK_ORDER[commonCapIdx];
 
-        if (choice === "MIX" || /^MIX\(/i.test(choice)) {
+        if (choice === "MIX" || /^MIX\(/i.test(choice) || /^FAIR:/i.test(choice)) {
           if (commonCapIdx >= 6) {
-            return { level: "MIX", adjusted: false, capLevel: "HSK 7-9" };
+            return { mode: "shared", level: "MIX", adjusted: false, capLevel: "HSK 7-9" };
           }
           const fairMix = commonCapIdx === 0
             ? "HSK 1"
             : `MIX(HSK 1–${commonCapLevel.replace(/^HSK\s*/i, "")})`;
           return {
+            mode: "shared",
             level: fairMix,
             adjusted: myMaxIdx > friendMaxIdx,
             capLevel: commonCapLevel
@@ -40200,6 +40244,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const chosenIdx = normalizePkLevelIdx(choice);
         if (chosenIdx > commonCapIdx) {
           return {
+            mode: "shared",
             level: commonCapLevel,
             adjusted: true,
             capLevel: commonCapLevel,
@@ -40207,6 +40252,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           };
         }
         return {
+          mode: "shared",
           level: PK_HSK_ORDER[chosenIdx],
           adjusted: false,
           capLevel: commonCapLevel
@@ -40214,7 +40260,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       }
 
       function isPkLevelLockedForMe(lv) {
-        if (!lv || lv === "MIX" || /^MIX\(/i.test(lv)) return false;
+        if (!lv || lv === "MIX" || /^MIX\(/i.test(lv) || /^FAIR:/i.test(lv)) return false;
         if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) return false;
         if (typeof getHskLevelUnlockStatus === "function") {
           return !getHskLevelUnlockStatus(lv).unlocked;
@@ -40269,8 +40315,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return validSource.filter(w => String(w.level || "").toUpperCase() === key.toUpperCase());
       }
 
-      // Tạo bộ 10 hiệp đa dạng 6 kiểu đề theo seed chuẩn
-      function buildSeededPkQuestions(levelKey, seedStr) {
+      // Tạo bộ 3 Hiệp × 10 câu (30 câu, tương thích trận cũ 10 câu) đa dạng 6 kiểu đề theo seed chuẩn
+      function buildSeededPkQuestions(levelKey, seedStr, totalCount = PK_TOTAL_ROUNDS) {
+        const count = Math.max(10, parseInt(totalCount, 10) || PK_TOTAL_ROUNDS);
         const rng = createSeededRng(seedStr + "|" + levelKey);
         const rawSource = Array.isArray(allVocab) ? allVocab : [];
         const source = rawSource.filter(w => getVocabHanzi(w) && String(w.meaning || "").trim());
@@ -40281,7 +40328,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             : source;
           pool = fallbackUnlocked.length >= 16 ? fallbackUnlocked : source.slice();
         }
-        const picked = shuffleSeeded(pool, rng).slice(0, 10);
+        const picked = [];
+        while (picked.length < count && pool.length > 0) {
+          const batch = shuffleSeeded(pool, rng);
+          for (let i = 0; i < batch.length && picked.length < count; i++) {
+            picked.push(batch[i]);
+          }
+        }
 
         const formatPattern = [
           "hanzi_to_vi", "listen_hanzi", "missing_part", "pinyin_tone", "vi_to_hanzi",
@@ -40701,11 +40754,15 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 const h2h = f.h2h || { wins: 0, losses: 0, draws: 0 };
                 const initChar = typeof getAvatarInitialText === "function" ? getAvatarInitialText(f.fullName) : (f.fullName || "?").charAt(0);
                 const fairInfo = resolveFairPvpLevel(state.selectedLevel, f);
-                const fairNoteHtml = fairInfo.adjusted
-                  ? `<div class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px] font-bold text-sky-900 leading-snug">
-                       ⚖️ ${t(`Tự cân đề về <b>${esc(fairInfo.level)}</b> theo trình độ bạn đấu cho công bằng`, `已按好友级别自动平衡为 <b>${esc(fairInfo.level)}</b>，确保公平对战`)}
+                const fairNoteHtml = fairInfo.mode === "cross_tier"
+                  ? `<div class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[10.5px] font-bold text-emerald-900 leading-snug">
+                       ⚖️ ${t(`Đấu đúng hạng cân (3 hiệp × 10 câu): Bạn làm <b>${esc(fairInfo.myLevel)}</b> • ${esc(f.fullName)} làm <b>${esc(fairInfo.friendLevel)}</b>`, `按级别公平对决（3回合×10题）：你答 <b>${esc(fairInfo.myLevel)}</b> • ${esc(f.fullName)} 答 <b>${esc(fairInfo.friendLevel)}</b>`)}
                      </div>`
-                  : "";
+                  : fairInfo.adjusted
+                    ? `<div class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px] font-bold text-sky-900 leading-snug">
+                         ⚖️ ${t(`Tự cân đề chung về <b>${esc(fairInfo.level)}</b> theo trình độ bạn đấu (cùng 3 hiệp × 10 câu)`, `已按好友级别自动平衡为 <b>${esc(fairInfo.level)}</b>（同卷3回合×10题）`)}
+                       </div>`
+                    : "";
                 return `
                   <div class="p-3.5 rounded-2xl bg-white border-2 border-amber-200/90 shadow-2xs flex flex-col justify-between gap-2.5">
                     <div class="flex items-start justify-between gap-2.5">
@@ -40755,13 +40812,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               </div>
               <div class="flex-1 space-y-2 text-center md:text-left">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-950 text-[11px] font-black">
-                  🥊 ${t("10 HIỆP ĐA DẠNG ĐỀ • CÙNG BỘ CÂU HỎI CÔNG BẰNG", "10 回合多题型 • 同卷公平对战")}
+                  🥊 ${t("3 HIỆP × 10 CÂU (30 CÂU) • PHÂN ĐỊNH THẮNG THUA CHUẨN XÁC", "3 回合 × 10 题（共 30 题）• 精准分胜负")}
                 </div>
                 <h3 class="text-base sm:text-lg font-black text-inkCharcoal">
-                  ${t("Lôi Đài Ong Quyền Anh — Thách Đấu Theo Lượt!", "小蜜蜂拳击擂台 — 回合制好友对决！")}
+                  ${t("Lôi Đài Ong Quyền Anh — Thách Đấu 3 Hiệp!", "小蜜蜂拳击擂台 — 3 回合好友对决！")}
                 </h3>
                 <p class="text-xs text-stone-600 leading-relaxed">
-                  ${t("Trả lời đúng và càng nhanh, bé ong của bạn tung cú đấm càng mạnh (Hiệp 10 nhân đôi sát thương!). Bạn bè nhận thông báo vào đấu lại đúng 10 câu đó để phân thắng bại!", "答得越准越快，你的小蜜蜂出拳威力越强（第10回合双倍伤害！）。好友收到通知后用同一套题迎战，一决高下！")}
+                  ${t("Thi đấu 3 Hiệp (mỗi hiệp 10 câu, câu cuối mỗi hiệp ×2 sát thương!). Bạn sát trình độ (chênh ≤ 1 cấp) đấu cùng 1 bộ đề; chênh ≥ 2 cấp tự chuyển sang Đấu Đúng Hạng Cân (mỗi người làm đề đúng cấp HSK của mình) cho công bằng tuyệt đối!", "每场共 3 个回合（每回合 10 题，每回合压轴题双倍暴击！）。级别相近（≤1级）同卷对决；跨级（≥2级）自动切换各按本级公平对战！")}
                 </p>
               </div>
             </div>
@@ -40817,7 +40874,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               <div class="space-y-0.5">
                 <div class="text-xs sm:text-sm font-black text-rose-950">🥊 ${esc(c.challengerName)} ${t("đang chờ bạn lên đài!", "正在擂台等你迎战！")}</div>
                 <div class="text-[11px] font-bold text-stone-600">
-                  ${esc(c.level)} · ${t(`Điểm đối thủ: ${c.challengerScore} (${c.challengerCorrect}/10 đúng · ${(c.challengerTimeMs / 1000).toFixed(1)} giây)`, `对手得分：${c.challengerScore}（答对 ${c.challengerCorrect}/10 · 用时 ${(c.challengerTimeMs / 1000).toFixed(1)} 秒）`)}
+                  ${esc(formatPkLevelDisplay(c.level))} · ${t(`Điểm đối thủ: ${c.challengerScore} (${c.challengerCorrect}/${(Array.isArray(c.challengerRounds) && c.challengerRounds.length) ? c.challengerRounds.length : PK_TOTAL_ROUNDS} đúng · ${(c.challengerTimeMs / 1000).toFixed(1)} giây)`, `对手得分：${c.challengerScore}（答对 ${c.challengerCorrect}/${(Array.isArray(c.challengerRounds) && c.challengerRounds.length) ? c.challengerRounds.length : PK_TOTAL_ROUNDS} · 用时 ${(c.challengerTimeMs / 1000).toFixed(1)} 秒）`)}
                 </div>
               </div>
               <button type="button" onclick="window.BeePkArena.acceptChallenge('${esc(c.pkId)}')"
@@ -40834,7 +40891,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span class="font-extrabold text-inkCharcoal">🥊 ${t("Đã gửi tới", "已发送给")} ${esc(c.opponentName)}</span>
-                  <span class="text-stone-500 ml-1.5">(${esc(c.level)} · ${c.challengerScore} ${t("điểm", "分")})</span>
+                  <span class="text-stone-500 ml-1.5">(${esc(formatPkLevelDisplay(c.level))} · ${c.challengerScore} ${t("điểm", "分")})</span>
                 </div>
                 <span class="px-2 py-0.5 rounded-lg bg-amber-200/70 text-amber-950 text-[10.5px] font-extrabold">${t("Đang chờ bạn ấy lên đài", "等待对方应战")}</span>
               </div>
@@ -40865,7 +40922,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                       <div class="flex items-center gap-2 flex-wrap">
                         ${badge}
                         <span class="text-xs sm:text-sm font-extrabold text-inkCharcoal">${t("Đấu với", "对战")} ${esc(oppName)}</span>
-                        <span class="text-[11px] font-bold text-stone-500">(${esc(c.level)})</span>
+                        <span class="text-[11px] font-bold text-stone-500">(${esc(formatPkLevelDisplay(c.level))})</span>
                       </div>
                       <div class="text-xs font-bold text-stone-700">
                         ${t("Tỷ số:", "比分：")} <span class="text-lanternRed font-black">${mySc}</span> — <span class="text-sky-700 font-black">${opSc}</span>
@@ -41027,12 +41084,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         `;
       }
 
-      // ==================== BẮT ĐẦU TRẬN ĐẤU 10 HIỆP ====================
+      // ==================== BẮT ĐẦU TRẬN ĐẤU 3 HIỆP × 10 CÂU ====================
       function startBattleSession(opts) {
         clearBattleTimers();
         const level = opts.level || state.selectedLevel || "HSK 1";
         const seed = opts.seed || ("S" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000));
-        const questions = buildSeededPkQuestions(level, seed);
+        const expectedRounds = (opts.mode === "accept" && Array.isArray(opts.ghostRounds) && opts.ghostRounds.length > 0)
+          ? opts.ghostRounds.length
+          : PK_TOTAL_ROUNDS;
+        const crossTier = parseFairCrossTierLevel(level);
+        const myQuestionLevel = crossTier
+          ? (opts.mode === "accept" ? crossTier.opponentLevel : crossTier.challengerLevel)
+          : level;
+        const questionSeed = crossTier
+          ? (seed + (opts.mode === "accept" ? "|OPPONENT" : "|CHALLENGER"))
+          : seed;
+        const questions = buildSeededPkQuestions(myQuestionLevel, questionSeed, expectedRounds);
         if (!questions || questions.length === 0) {
           if (typeof showToast === "function") showToast(t("Kho từ vựng chưa sẵn sàng!", "词库尚未加载完成！"), "dark");
           return;
@@ -41063,6 +41130,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           mode: opts.mode, // "bot" | "create" | "accept"
           pkId: opts.pkId || "",
           level,
+          myQuestionLevel,
           seed,
           opponentEmail: opts.opponentEmail || "",
           opponentName: opts.opponentName || t("Ong Diệu Diệu", "耀耀小蜜蜂"),
@@ -41084,7 +41152,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           leftAnim: "bee-pk-idle-l",
           rightAnim: "bee-pk-idle-r",
           ringShake: false,
-          bannerCallout: t("🔔 Rung chuông! Sẵn sàng tung cú đấm đầu tiên!", "🔔 敲钟开赛！准备打出第一拳！"),
+          bannerCallout: t("🔔 Rung chuông Hiệp 1/3! Sẵn sàng tung cú đấm đầu tiên!", "🔔 第 1/3 回合敲钟开赛！准备打出第一拳！"),
           burstText: "",
           dmgLeft: "",
           dmgRight: "",
@@ -41095,7 +41163,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
         state.activeTab = "battle";
         playPkSound("bell");
-        if (typeof updateGameHUD === "function") updateGameHUD(0, 0, "🥊 1/10");
+        if (typeof updateGameHUD === "function") updateGameHUD(0, 0, `🥊 H1 · 1/${Math.min(PK_ROUNDS_PER_TURN, questions.length)}`);
         renderBattleView();
         beginCurrentRound();
       }
@@ -41106,6 +41174,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (!b) return;
         const q = b.questions[b.roundIdx];
         if (!q) { finishBattle(); return; }
+
+        const totalTurns = Math.max(1, Math.ceil(b.questions.length / PK_ROUNDS_PER_TURN));
+        const turnNum = Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1;
+        const inTurnIdx = (b.roundIdx % PK_ROUNDS_PER_TURN) + 1;
 
         b.locked = false;
         b.leftMood = "idle";
@@ -41118,8 +41190,18 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         b.dmgRight = "";
         b.roundStartedAt = Date.now();
 
+        // Sang Hiệp mới (Hiệp 2, Hiệp 3): rung chuông & hồi nhẹ thể lực 2 bên như nghỉ giữa hiệp quyền anh!
+        if (b.roundIdx > 0 && b.roundIdx % PK_ROUNDS_PER_TURN === 0) {
+          playPkSound("bell");
+          b.myHp = Math.min(100, b.myHp + 18);
+          b.oppHp = Math.min(100, b.oppHp + 18);
+          b.bannerCallout = turnNum === totalTurns
+            ? t(`🔔 HIỆP ${turnNum}/${totalTurns} — HIỆP QUYẾT ĐỊNH! Dồn toàn lực tung cú đấm chốt hạ!`, `🔔 第 ${turnNum}/${totalTurns} 回合 — 决胜回合！全力冲刺！`)
+            : t(`🔔 HIỆP ${turnNum}/${totalTurns} BẮT ĐẦU! Cả 2 bé ong hồi nhẹ thể lực và tiếp tục so tài!`, `🔔 第 ${turnNum}/${totalTurns} 回合开始！双方恢复体力继续交锋！`);
+        }
+
         if (typeof updateGameHUD === "function") {
-          updateGameHUD(b.myScore, b.myCombo, `🥊 ${b.roundIdx + 1}/${b.questions.length}`);
+          updateGameHUD(b.myScore, b.myCombo, `🥊 H${turnNum} · ${inTurnIdx}/${PK_ROUNDS_PER_TURN}`);
         }
         renderBattleView();
 
@@ -41172,8 +41254,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (ghost) b.oppScore += (ghost.pts || 0);
 
         const isCrit = isCorrect && (b.myCombo >= 3 || q.isBoss);
-        const myDmg = isCorrect ? Math.round((isCrit ? 16 : 11) * (q.isBoss ? 1.45 : 1)) : 0;
-        const oppDmg = !isCorrect ? Math.round(12 * (q.isBoss ? 1.4 : 1)) : (ghost && ghost.ok && ghost.ms < elapsed ? 5 : 0);
+        const dmgScale = b.questions.length > 12 ? 0.45 : 1;
+        const myDmg = isCorrect ? Math.max(3, Math.round((isCrit ? 16 : 11) * (q.isBoss ? 1.45 : 1) * dmgScale)) : 0;
+        const oppDmg = !isCorrect ? Math.max(3, Math.round(12 * (q.isBoss ? 1.4 : 1) * dmgScale)) : (ghost && ghost.ok && ghost.ms < elapsed ? Math.max(2, Math.round(5 * dmgScale)) : 0);
 
         if (isCorrect) {
           if (ghost && ghost.ok && ghost.ms < elapsed) {
@@ -41219,8 +41302,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           playPkSound("hit");
         }
 
+        const turnNumAns = Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1;
+        const inTurnAns = (b.roundIdx % PK_ROUNDS_PER_TURN) + 1;
         if (typeof updateGameHUD === "function") {
-          updateGameHUD(b.myScore, b.myCombo, `🥊 ${b.roundIdx + 1}/${b.questions.length}`);
+          updateGameHUD(b.myScore, b.myCombo, `🥊 H${turnNumAns} · ${inTurnAns}/${PK_ROUNDS_PER_TURN}`);
         }
         renderBattleView(optIdx);
 
@@ -41363,8 +41448,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           promptMain = `<span class="text-lg sm:text-xl font-black text-lanternDark">${esc(q.word.meaning)}</span>`;
           promptSub = t("Chọn nhanh chữ Hán mang nghĩa trên!", "快速选出对应此词义的汉字！");
         } else {
+          const isFinalBoss = b.roundIdx === b.questions.length - 1;
           promptTag = q.isBoss
-            ? t("🔥 HIỆP CUỐI — CÚ ĐẤM QUYẾT ĐỊNH (×2 ĐIỂM!)", "🔥 决胜回合 — 双倍暴击！")
+            ? (isFinalBoss
+                ? t("🔥 CÂU CUỐI HIỆP 3 — CÚ ĐẤM QUYẾT ĐỊNH (×2 ĐIỂM!)", "🔥 终局压轴题 — 双倍暴击！")
+                : t(`🔥 CÂU CHỐT HIỆP ${Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1} (×2 ĐIỂM!)`, `🔥 第 ${Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1} 回合压轴题（×2 分！）`))
             : t("🀄 Chọn nghĩa đúng của từ", "🀄 选择准确释义");
           promptMain = `<span class="font-hanzi text-3xl sm:text-4xl font-black text-inkCharcoal">${esc(q.word.hanzi)}</span>`;
           promptSub = q.isBoss ? t("Ẩn phiên âm — trả lời nhanh để tung cú đấm quyết định!", "隐藏拼音——快速作答打出决胜一拳！") : esc(q.word.pinyin);
@@ -41408,8 +41496,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   </div>
                 </div>
                 <div class="col-span-1 text-center">
-                  <span class="inline-block px-1.5 py-0.5 rounded-lg ${q.isBoss ? "bg-rose-600 animate-pulse" : "bg-amber-800"} text-white text-[10px] font-black">
-                    ${b.roundIdx + 1}/10
+                  <span class="inline-block px-1.5 py-0.5 rounded-lg ${q.isBoss ? "bg-rose-600 animate-pulse" : "bg-amber-800"} text-white text-[9.5px] font-black leading-tight whitespace-nowrap"
+                    title="${t(`Hiệp ${Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1}/${Math.max(1, Math.ceil(b.questions.length / PK_ROUNDS_PER_TURN))} · Câu ${b.roundIdx + 1}/${b.questions.length}`, `第 ${Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1} 回合 · 第 ${b.roundIdx + 1}/${b.questions.length} 题`)}">
+                    H${Math.floor(b.roundIdx / PK_ROUNDS_PER_TURN) + 1}·${(b.roundIdx % PK_ROUNDS_PER_TURN) + 1}/10
                   </span>
                 </div>
                 <div class="col-span-5 space-y-1">
@@ -41477,12 +41566,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const b = state.battle;
         const myName = getCurrentUserName();
 
+        const totalQ = Math.max(1, b.questions.length);
         let headline = "", subline = "", boxCls = "from-amber-100 via-yellow-50 to-emerald-100 border-amber-400";
         if (b.mode === "create") {
           headline = t("📨 Đã Gửi Lời Thách Đấu Tới Bạn Bè!", "📨 战帖已发出，静候好友应战！");
           subline = t(
-            `Bạn đạt ${b.myScore} điểm (${b.myCorrect}/10 đúng · ${(b.totalTimeMs / 1000).toFixed(1)} giây). Chuông thông báo đã reo bên phía ${b.opponentName}!`,
-            `你的成绩为 ${b.myScore} 分（答对 ${b.myCorrect}/10 · 用时 ${(b.totalTimeMs / 1000).toFixed(1)} 秒），已通过通知铃铛邀请 ${b.opponentName} 迎战！`
+            `Bạn đạt ${b.myScore} điểm (${b.myCorrect}/${totalQ} đúng · ${(b.totalTimeMs / 1000).toFixed(1)} giây). Chuông thông báo đã reo bên phía ${b.opponentName}!`,
+            `你的成绩为 ${b.myScore} 分（答对 ${b.myCorrect}/${totalQ} · 用时 ${(b.totalTimeMs / 1000).toFixed(1)} 秒），已通过通知铃铛邀请 ${b.opponentName} 迎战！`
           );
         } else if (b.outcome === "win") {
           headline = t("👑 CHIẾN THẮNG LÔI ĐÀI!", "👑 擂台获胜！");
@@ -41504,6 +41594,23 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               ? `<div class="text-xs font-bold text-rose-700">⚠️ ${esc(b.saveErr)}</div>`
               : `<div class="text-xs font-bold text-emerald-700">✅ ${t("Đã lưu trận đấu và gửi chuông thông báo cho bạn bè!", "已保存对局并向好友发送通知！")}</div>`
         );
+
+        const turnCount = Math.max(1, Math.ceil(b.myRounds.length / PK_ROUNDS_PER_TURN));
+        const turnSummaryHtml = turnCount > 1
+          ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+               ${Array.from({ length: turnCount }, (_, tIdx) => {
+                 const slice = b.myRounds.slice(tIdx * PK_ROUNDS_PER_TURN, (tIdx + 1) * PK_ROUNDS_PER_TURN);
+                 const okCnt = slice.filter(r => r.ok).length;
+                 const ptsSum = slice.reduce((s, r) => s + (r.pts || 0), 0);
+                 return `
+                   <div class="p-2.5 rounded-2xl bg-paperWarm/90 border border-bambooLine flex items-center justify-between text-xs">
+                     <span class="font-black text-lanternDark">🥊 ${t(`Hiệp ${tIdx + 1}`, `第 ${tIdx + 1} 回合`)}</span>
+                     <span class="font-extrabold text-emerald-800">${okCnt}/${slice.length} · <b class="text-lanternRed">${ptsSum}${t("đ", "分")}</b></span>
+                   </div>
+                 `;
+               }).join("")}
+             </div>`
+          : "";
 
         const roundDots = b.myRounds.map((r, i) => `
           <div class="p-1.5 rounded-xl border text-center ${r.ok ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-700"}">
@@ -41550,8 +41657,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="text-xs font-black text-lanternDark">📊 ${t("Chi tiết 10 hiệp đấu của bạn:", "你的 10 回合答题详情：")}</div>
+            <div class="space-y-2">
+              <div class="text-xs font-black text-lanternDark">📊 ${t(`Chi tiết ${turnCount} Hiệp (${b.myRounds.length} câu) của bạn:`, `你的 ${turnCount} 回合（共 ${b.myRounds.length} 题）答题详情：`)}</div>
+              ${turnSummaryHtml}
               <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">${roundDots}</div>
             </div>
           </div>
@@ -41581,7 +41689,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             state.battle = null;
             state.stageEl = null;
           };
-          if (typeof updateGameHUD === "function") updateGameHUD(0, 0, "🥊 10");
+          if (typeof updateGameHUD === "function") updateGameHUD(0, 0, `🥊 ${PK_TURNS_COUNT}×${PK_ROUNDS_PER_TURN}`);
           renderShell();
           fetchPkOverview(true);
         },
@@ -41635,13 +41743,23 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
           const fair = resolveFairPvpLevel(targetLv, f);
           if (fair.adjusted && typeof showToast === "function") {
-            showToast(
-              t(
-                `⚖️ Đã tự cân đề về ${fair.level} theo trình độ của ${f.fullName} cho công bằng!`,
-                `⚖️ 已按好友 ${f.fullName} 的当前级别自动平衡为 ${fair.level}！`
-              ),
-              "lantern"
-            );
+            if (fair.mode === "cross_tier") {
+              showToast(
+                t(
+                  `⚖️ Đấu đúng hạng cân (3 hiệp × 10 câu): Bạn làm đề ${fair.myLevel}, ${f.fullName} làm đề ${fair.friendLevel}!`,
+                  `⚖️ 跨级公平对战（3回合×10题）：你答 ${fair.myLevel}，${f.fullName} 答 ${fair.friendLevel}！`
+                ),
+                "lantern"
+              );
+            } else {
+              showToast(
+                t(
+                  `⚖️ Đã tự cân đề chung về ${fair.level} theo trình độ của ${f.fullName} cho công bằng!`,
+                  `⚖️ 已按好友 ${f.fullName} 的当前级别自动平衡为 ${fair.level}！`
+                ),
+                "lantern"
+              );
+            }
           }
           startBattleSession({
             mode: "create",
@@ -41667,9 +41785,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           handleRoundAnswer(idx);
         },
         shareResultToWall(oppName, mySc, oppSc, level, outcome) {
+          const displayLv = formatPkLevelDisplay(level);
           const text = isZh()
-            ? `🥊 刚刚在小蜜蜂拳击擂台（${level}）和 ${oppName} 进行了 10 回合对决，比分 ${mySc} : ${oppSc}（${outcome === "win" ? "顺利胜出" : outcome === "draw" ? "平分秋色" : "继续加油"}）！欢迎大家互相关注一起来切磋汉语词汇哦～`
-            : `🥊 Mình vừa lên Lôi Đài Ong Quyền Anh (${level}) so tài 10 hiệp cùng ${oppName} với tỷ số ${mySc} – ${oppSc} (${outcome === "win" ? "giành chiến thắng!" : outcome === "draw" ? "hòa kịch tính!" : "trận đấu rất vui!"})! Mọi người cùng theo dõi lẫn nhau để lên đài ôn từ vựng nhé!`;
+            ? `🥊 刚刚在小蜜蜂拳击擂台（${displayLv}）和 ${oppName} 进行了 3 回合（30 题）对决，比分 ${mySc} : ${oppSc}（${outcome === "win" ? "顺利胜出" : outcome === "draw" ? "平分秋色" : "继续加油"}）！欢迎大家互相关注一起来切磋汉语词汇哦～`
+            : `🥊 Mình vừa lên Lôi Đài Ong Quyền Anh (${displayLv}) so tài 3 Hiệp (30 câu) cùng ${oppName} với tỷ số ${mySc} – ${oppSc} (${outcome === "win" ? "giành chiến thắng!" : outcome === "draw" ? "hòa kịch tính!" : "trận đấu rất vui!"})! Mọi người cùng theo dõi lẫn nhau để lên đài ôn từ vựng nhé!`;
           if (typeof selectLearningTrack === "function") selectLearningTrack("community");
           setTimeout(() => {
             const ta = document.getElementById("comm-post-content");
