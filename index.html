@@ -7308,6 +7308,28 @@
     }
 
     // ==================== CHỌN CẤP ĐỘ HSK TRONG KHUNG GỖ LUYỆN TẬP & GAME ====================
+    function getUnlockedHskLevelsList() {
+      const allLevels = ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+      if (isCurrentUserAdmin()) return allLevels;
+      return allLevels.filter(lv => getHskLevelUnlockStatus(lv).unlocked);
+    }
+
+    function getUnlockedAllVocab() {
+      if (isCurrentUserAdmin()) return allVocab;
+      const unlockedSet = new Set(getUnlockedHskLevelsList());
+      return allVocab.filter(w => unlockedSet.has(w.level));
+    }
+
+    function formatUnlockedLevelsRangeLabel(zh) {
+      const unlocked = getUnlockedHskLevelsList();
+      if (unlocked.length === 0) return zh ? "已解锁级别" : "Đã mở khóa";
+      if (unlocked.length >= 7) return zh ? "全部级别" : "Tất cả cấp độ";
+      const first = unlocked[0];
+      const last = unlocked[unlocked.length - 1];
+      const shortRange = first === last ? first : `${first}–${last.replace(/^HSK\s*/i, "")}`;
+      return zh ? `已解锁 (${shortRange})` : `Đã mở (${shortRange})`;
+    }
+
     function renderGamesHubLevelPills() {
       const wrap = document.getElementById("games-hub-level-pills");
       const badge = document.getElementById("games-hub-active-level-badge");
@@ -7315,13 +7337,15 @@
       const zh = isUiZhNow();
       const isAdmin = isCurrentUserAdmin();
       const levels = ["ALL", "HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+      const unlockedRangeText = formatUnlockedLevelsRangeLabel(zh);
 
       wrap.innerHTML = levels.map(lvl => {
         const active = currentLevel === lvl;
         const locked = !isAdmin && lvl !== "ALL" && !getHskLevelUnlockStatus(lvl).unlocked;
         const label = lvl === "ALL" ? (zh ? "全部" : "Tất cả") : `${locked ? "🔒 " : ""}${lvl}`;
+        const titleAttr = lvl === "ALL" ? ` title="${unlockedRangeText}"` : "";
         return `
-          <button type="button" onclick="selectGamesHubLevel('${lvl}')" data-keep-vi="true"
+          <button type="button" onclick="selectGamesHubLevel('${lvl}')" data-keep-vi="true"${titleAttr}
             class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition border cursor-pointer ${
               locked
                 ? "bg-black/20 text-amber-100/50 border-amber-200/20 hover:border-amber-300/60 hover:text-amber-100 font-bold"
@@ -7335,8 +7359,8 @@
       }).join("");
 
       if (badge) {
-        const curLbl = currentLevel === "ALL" ? (zh ? "全部级别" : "Tất cả cấp độ") : currentLevel;
-        const count = (currentLevel === "ALL" ? allVocab : allVocab.filter(w => w.level === currentLevel)).length;
+        const curLbl = currentLevel === "ALL" ? unlockedRangeText : currentLevel;
+        const count = (currentLevel === "ALL" ? getUnlockedAllVocab() : allVocab.filter(w => w.level === currentLevel)).length;
         badge.textContent = zh
           ? `🎯 当前级别：${curLbl}（${count.toLocaleString()} 词）`
           : `🎯 Đang chọn: ${curLbl} (${count.toLocaleString()} từ)`;
@@ -7375,8 +7399,9 @@
       if (container) {
         container.classList.add("hidden");
         container.classList.remove("flex");
+        const unlockedAllCount = getUnlockedAllVocab().length;
         container.innerHTML = levels.map(lvl => {
-          const count = lvl === "ALL" ? allVocab.length : allVocab.filter(w => w.level === lvl).length;
+          const count = lvl === "ALL" ? unlockedAllCount : allVocab.filter(w => w.level === lvl).length;
           const active = currentLevel === lvl;
           const locked = !isAdmin && lvl !== "ALL" && !getHskLevelUnlockStatus(lvl).unlocked;
           const label = lvl === "ALL"
@@ -7448,7 +7473,7 @@
     }
 
     function updateUnitDropdown() {
-      const levelList = currentLevel === "ALL" ? allVocab : allVocab.filter(w => w.level === currentLevel);
+      const levelList = currentLevel === "ALL" ? getUnlockedAllVocab() : allVocab.filter(w => w.level === currentLevel);
       const unitSelect = document.getElementById("global-unit-filter");
       let html = `<option value="ALL">Toàn bộ nhóm (${levelList.length} từ)</option>`;
       for (let i = 0; i < levelList.length; i += 50) {
@@ -7474,7 +7499,11 @@
       const query = document.getElementById("global-search").value.trim().toLowerCase();
       const posFilter = document.getElementById("global-pos-filter").value;
 
-      let baseList = currentLevel === "ALL" ? allVocab : allVocab.filter(w => w.level === currentLevel);
+      let baseList = currentLevel === "ALL"
+        ? getUnlockedAllVocab()
+        : (!isCurrentUserAdmin() && !getHskLevelUnlockStatus(currentLevel).unlocked)
+          ? getUnlockedAllVocab()
+          : allVocab.filter(w => w.level === currentLevel);
 
       if (currentUnitRange !== "ALL") {
         const [start, end] = currentUnitRange.split("-").map(Number);
@@ -7505,7 +7534,8 @@
     }
 
     function getGameWordPool() {
-      return filteredVocab.length >= 4 ? filteredVocab : allVocab;
+      const unlockedPool = getUnlockedAllVocab();
+      return filteredVocab.length >= 4 ? filteredVocab : (unlockedPool.length >= 4 ? unlockedPool : allVocab);
     }
 
     function changeVocabPage(delta) {
@@ -40120,15 +40150,137 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         return String((w && (w.primaryHanzi || w.hanzi || w.word)) || "").trim();
       }
 
+      const PK_HSK_ORDER = ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+
+      function normalizePkLevelIdx(rawLvl) {
+        const s = String(rawLvl || "").trim().toUpperCase().replace(/^HSK\s*/i, "");
+        if (s === "1") return 0;
+        if (s === "2") return 1;
+        if (s === "3") return 2;
+        if (s === "4") return 3;
+        if (s === "5") return 4;
+        if (s === "6") return 5;
+        if (s === "7-9" || s === "7–9" || s === "79" || s === "7" || s === "8" || s === "9") return 6;
+        return 0;
+      }
+
+      function getMyMaxUnlockedLevelIdx() {
+        if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) return 6;
+        const unlocked = typeof getUnlockedHskLevelsList === "function" ? getUnlockedHskLevelsList() : ["HSK 1", "HSK 2", "HSK 3"];
+        let maxIdx = 0;
+        unlocked.forEach(lv => {
+          const i = normalizePkLevelIdx(lv);
+          if (i > maxIdx) maxIdx = i;
+        });
+        return maxIdx;
+      }
+
+      // Luật trần chung công bằng cho PvP: lấy cấp thấp hơn giữa mình và bạn đấu (min(myMax, friendLevel))
+      function resolveFairPvpLevel(rawChoice, friendObj) {
+        const choice = String(rawChoice || "MIX").trim();
+        const myMaxIdx = getMyMaxUnlockedLevelIdx();
+        const friendMaxIdx = normalizePkLevelIdx((friendObj && friendObj.currentLevel) || "HSK 1");
+        const commonCapIdx = Math.min(myMaxIdx, friendMaxIdx);
+        const commonCapLevel = PK_HSK_ORDER[commonCapIdx];
+
+        if (choice === "MIX" || /^MIX\(/i.test(choice)) {
+          if (commonCapIdx >= 6) {
+            return { level: "MIX", adjusted: false, capLevel: "HSK 7-9" };
+          }
+          const fairMix = commonCapIdx === 0
+            ? "HSK 1"
+            : `MIX(HSK 1–${commonCapLevel.replace(/^HSK\s*/i, "")})`;
+          return {
+            level: fairMix,
+            adjusted: myMaxIdx > friendMaxIdx,
+            capLevel: commonCapLevel
+          };
+        }
+
+        const chosenIdx = normalizePkLevelIdx(choice);
+        if (chosenIdx > commonCapIdx) {
+          return {
+            level: commonCapLevel,
+            adjusted: true,
+            capLevel: commonCapLevel,
+            originalLevel: PK_HSK_ORDER[chosenIdx]
+          };
+        }
+        return {
+          level: PK_HSK_ORDER[chosenIdx],
+          adjusted: false,
+          capLevel: commonCapLevel
+        };
+      }
+
+      function isPkLevelLockedForMe(lv) {
+        if (!lv || lv === "MIX" || /^MIX\(/i.test(lv)) return false;
+        if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) return false;
+        if (typeof getHskLevelUnlockStatus === "function") {
+          return !getHskLevelUnlockStatus(lv).unlocked;
+        }
+        return false;
+      }
+
+      function resolvePkOutboundLevel(lv) {
+        const clean = String(lv || "MIX").trim();
+        if (clean === "MIX") {
+          const unlocked = typeof getUnlockedHskLevelsList === "function" ? getUnlockedHskLevelsList() : [];
+          if (unlocked.length > 0 && unlocked.length < 7) {
+            const first = unlocked[0];
+            const last = unlocked[unlocked.length - 1];
+            const range = first === last ? first : `${first}–${last.replace(/^HSK\s*/i, "")}`;
+            return `MIX(${range})`;
+          }
+          return "MIX";
+        }
+        return clean;
+      }
+
+      function getPkPoolForLevelKey(levelKey, validSource) {
+        const key = String(levelKey || "MIX").trim();
+        // Hỗ trợ MIX(HSK 1–4) để cả 2 đối thủ PvP tạo ra cùng 10 câu hỏi trong đúng dải cấp độ đã mở
+        const mixRangeMatch = key.match(/^MIX\((.+)\)$/i);
+        if (mixRangeMatch) {
+          const allOrder = ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"];
+          const rawRange = mixRangeMatch[1].trim();
+          const parts = rawRange.split(/[–-]/).map(s => s.trim()).filter(Boolean);
+          const normLv = (s) => {
+            const u = s.toUpperCase().replace(/^HSK\s*/i, "");
+            if (u === "7" || u === "9" || u === "7-9" || u === "7–9") return "HSK 7-9";
+            return "HSK " + u;
+          };
+          const startIdx = Math.max(0, allOrder.indexOf(normLv(parts[0] || "HSK 1")));
+          const endRaw = parts.length >= 2 ? parts.slice(1).join("-") : parts[0];
+          const endIdx = Math.max(startIdx, allOrder.indexOf(normLv(endRaw || "HSK 1")));
+          const allowed = new Set(allOrder.slice(startIdx, endIdx + 1));
+          const sub = validSource.filter(w => allowed.has(String(w.level || "").trim()));
+          return sub.length >= 10 ? sub : validSource.slice();
+        }
+        if (key === "MIX") {
+          const unlocked = typeof getUnlockedHskLevelsList === "function" ? getUnlockedHskLevelsList() : null;
+          if (Array.isArray(unlocked) && unlocked.length > 0 && unlocked.length < 7) {
+            const set = new Set(unlocked);
+            const sub = validSource.filter(w => set.has(String(w.level || "").trim()));
+            return sub.length >= 10 ? sub : validSource.slice();
+          }
+          return validSource.slice();
+        }
+        return validSource.filter(w => String(w.level || "").toUpperCase() === key.toUpperCase());
+      }
+
       // Tạo bộ 10 hiệp đa dạng 6 kiểu đề theo seed chuẩn
       function buildSeededPkQuestions(levelKey, seedStr) {
         const rng = createSeededRng(seedStr + "|" + levelKey);
         const rawSource = Array.isArray(allVocab) ? allVocab : [];
         const source = rawSource.filter(w => getVocabHanzi(w) && String(w.meaning || "").trim());
-        let pool = levelKey === "MIX"
-          ? source.slice()
-          : source.filter(w => String(w.level || "").toUpperCase() === String(levelKey || "HSK 1").toUpperCase());
-        if (pool.length < 16) pool = source.slice();
+        let pool = getPkPoolForLevelKey(levelKey, source);
+        if (pool.length < 16) {
+          const fallbackUnlocked = typeof getUnlockedAllVocab === "function"
+            ? getUnlockedAllVocab().filter(w => getVocabHanzi(w) && String(w.meaning || "").trim())
+            : source;
+          pool = fallbackUnlocked.length >= 16 ? fallbackUnlocked : source.slice();
+        }
         const picked = shuffleSeeded(pool, rng).slice(0, 10);
 
         const formatPattern = [
@@ -40479,13 +40631,27 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       function renderLobbyContent() {
         const me = getCurrentUserEmail();
+        if (isPkLevelLockedForMe(state.selectedLevel)) {
+          state.selectedLevel = "MIX";
+        }
+        const unlockedRangeLbl = typeof formatUnlockedLevelsRangeLabel === "function"
+          ? formatUnlockedLevelsRangeLabel(isZh())
+          : t("Đã mở khóa", "已解锁级别");
         const levelPills = PK_LEVEL_OPTIONS.map(lv => {
-          const on = state.selectedLevel === lv;
-          const lbl = lv === "MIX" ? t("🎲 Hỗn hợp", "🎲 综合随机") : lv;
+          const locked = isPkLevelLockedForMe(lv);
+          const on = !locked && state.selectedLevel === lv;
+          const lbl = lv === "MIX"
+            ? t(`🎲 Hỗn hợp`, `🎲 综合随机`)
+            : `${locked ? "🔒 " : ""}${lv}`;
+          const titleAttr = lv === "MIX" ? ` title="${esc(unlockedRangeLbl)}"` : "";
           return `
-            <button type="button" onclick="window.BeePkArena.setLevel('${lv}')"
+            <button type="button" onclick="window.BeePkArena.setLevel('${lv}')"${titleAttr}
               class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                on ? "bg-[#059669] text-white border-[#059669] shadow-xs" : "bg-white hover:bg-amber-50 text-inkCharcoal border-bambooLine"
+                locked
+                  ? "bg-stone-100 text-stone-400 border-stone-200 hover:border-amber-400 hover:text-amber-700"
+                  : on
+                    ? "bg-[#059669] text-white border-[#059669] shadow-xs"
+                    : "bg-white hover:bg-amber-50 text-inkCharcoal border-bambooLine"
               }">${lbl}</button>
           `;
         }).join("");
@@ -40534,8 +40700,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               ${state.mutualFriends.map(f => {
                 const h2h = f.h2h || { wins: 0, losses: 0, draws: 0 };
                 const initChar = typeof getAvatarInitialText === "function" ? getAvatarInitialText(f.fullName) : (f.fullName || "?").charAt(0);
+                const fairInfo = resolveFairPvpLevel(state.selectedLevel, f);
+                const fairNoteHtml = fairInfo.adjusted
+                  ? `<div class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-[10.5px] font-bold text-sky-900 leading-snug">
+                       ⚖️ ${t(`Tự cân đề về <b>${esc(fairInfo.level)}</b> theo trình độ bạn đấu cho công bằng`, `已按好友级别自动平衡为 <b>${esc(fairInfo.level)}</b>，确保公平对战`)}
+                     </div>`
+                  : "";
                 return `
-                  <div class="p-3.5 rounded-2xl bg-white border-2 border-amber-200/90 shadow-2xs flex flex-col justify-between gap-3">
+                  <div class="p-3.5 rounded-2xl bg-white border-2 border-amber-200/90 shadow-2xs flex flex-col justify-between gap-2.5">
                     <div class="flex items-start justify-between gap-2.5">
                       <div class="flex items-center gap-2.5 min-w-0">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-sm flex items-center justify-center border-2 border-amber-200 shrink-0">
@@ -40554,6 +40726,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                         ${t(`Đối đầu ${h2h.wins}T - ${h2h.losses}B`, `交锋 ${h2h.wins}胜 ${h2h.losses}负`)}
                       </span>
                     </div>
+                    ${fairNoteHtml}
                     <div class="flex items-center gap-2">
                       <button type="button" onclick="window.BeePkArena.startChallengeFriend('${esc(f.email)}')"
                         class="flex-1 py-2 px-3 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
@@ -40595,7 +40768,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
             <!-- Chọn cấp độ đề -->
             <div class="p-3.5 rounded-2xl bg-white border border-bambooLine space-y-2">
-              <div class="text-xs font-extrabold text-lanternDark">🎯 ${t("1. Chọn cấp độ đề thi đấu:", "1. 选择对战词库级别：")}</div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="text-xs font-extrabold text-lanternDark">🎯 ${t("1. Chọn cấp độ đề thi đấu:", "1. 选择对战词库级别：")}</div>
+                ${state.selectedLevel === "MIX" ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-extrabold text-emerald-800">${esc(unlockedRangeLbl)}</span>` : ""}
+              </div>
               <div class="flex flex-wrap gap-1.5">${levelPills}</div>
             </div>
 
@@ -41419,6 +41595,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           fetchPkOverview(true);
         },
         setLevel(lv) {
+          if (isPkLevelLockedForMe(lv)) {
+            if (typeof openHskUnlockModal === "function") openHskUnlockModal(lv);
+            return;
+          }
           state.selectedLevel = lv;
           renderShell();
         },
@@ -41432,9 +41612,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           renderShell();
         },
         startBotBattle() {
+          if (isPkLevelLockedForMe(state.selectedLevel)) {
+            if (typeof openHskUnlockModal === "function") openHskUnlockModal(state.selectedLevel);
+            return;
+          }
           startBattleSession({
             mode: "bot",
-            level: state.selectedLevel,
+            level: resolvePkOutboundLevel(state.selectedLevel),
             opponentName: t("Ong Diệu Diệu", "耀耀小蜜蜂")
           });
         },
@@ -41444,9 +41628,24 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             if (typeof showToast === "function") showToast(t("Chỉ có thể thách đấu bạn bè đã theo dõi lẫn nhau!", "仅可向互关好友发起挑战！"), "dark");
             return;
           }
+          const targetLv = customLevel || state.selectedLevel;
+          if (isPkLevelLockedForMe(targetLv)) {
+            if (typeof openHskUnlockModal === "function") openHskUnlockModal(targetLv);
+            return;
+          }
+          const fair = resolveFairPvpLevel(targetLv, f);
+          if (fair.adjusted && typeof showToast === "function") {
+            showToast(
+              t(
+                `⚖️ Đã tự cân đề về ${fair.level} theo trình độ của ${f.fullName} cho công bằng!`,
+                `⚖️ 已按好友 ${f.fullName} 的当前级别自动平衡为 ${fair.level}！`
+              ),
+              "lantern"
+            );
+          }
           startBattleSession({
             mode: "create",
-            level: customLevel || state.selectedLevel,
+            level: fair.level,
             opponentEmail: f.email,
             opponentName: f.fullName
           });
