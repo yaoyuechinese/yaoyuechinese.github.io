@@ -23,6 +23,8 @@
   </script>
   <script src="./exams/hsk1_02.js"></script>
   <script src="./exams/hsk1_03.js"></script>
+  <script src="./exams/hsk2_02.js"></script>
+  <script src="./exams/hsk2_03.js"></script>
   <script src="./exams/hsk4_01.js"></script>
   <script src="./exams/hsk5_01.js"></script>
   <script src="./exams/hsk6_01.js"></script>
@@ -306,6 +308,25 @@
       box-shadow: 0 2px 0 #592c0b;
       z-index: 5;
       pointer-events: none;
+    }
+
+    .scroll-card.overflow-hidden {
+      overflow: visible !important;
+    }
+
+    .scroll-card.overflow-hidden > :first-child {
+      border-top-left-radius: 21px;
+      border-top-right-radius: 21px;
+    }
+
+    .scroll-card.overflow-hidden > :last-child {
+      border-bottom-left-radius: 21px;
+      border-bottom-right-radius: 21px;
+    }
+
+    #exam-room-wrapper .scroll-card::before {
+      top: -14px;
+      right: 14px;
     }
 
     .scroll-card:hover {
@@ -2355,11 +2376,11 @@
         </div>
 
         <!-- BỐ CỤC 3 CỘT CHUẨN IBT -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start pt-2">
 
           <!-- CỘT TRÁI (3/12): CÂY ĐIỀU HƯỚNG KỸ NĂNG & CỤM CÂU HỎI -->
           <aside class="lg:col-span-3 scroll-card rounded-2xl overflow-hidden border border-bambooLine">
-            <div class="bg-paperWarm px-3.5 py-2.5 border-b border-bambooLine flex items-center justify-between">
+            <div class="bg-paperWarm px-3.5 pt-3.5 pb-2.5 border-b border-bambooLine flex items-center justify-between">
               <span class="font-extrabold text-xs text-lanternDark tracking-wide">试卷结构</span>
               <span id="exam-phase-pill" class="px-2 py-0.5 rounded-md bg-lanternRed text-white text-[10px] font-extrabold">第一阶段</span>
             </div>
@@ -2371,7 +2392,7 @@
           <!-- CỘT GIỮA (6/12): KHU VỰC ĐỀ BÀI, AUDIO, BÀI ĐỌC & CÂU HỎI -->
           <div class="lg:col-span-6 scroll-card rounded-2xl border-2 border-amber-300 overflow-hidden flex flex-col min-h-[620px]">
             <!-- Header cụm câu hỏi + Đồng hồ đếm ngược -->
-            <div class="bg-paperWarm/95 px-4 py-3 border-b border-bambooLine flex flex-wrap items-center justify-between gap-2">
+            <div class="bg-paperWarm/95 px-4 pt-4 pb-3 border-b border-bambooLine flex flex-wrap items-center justify-between gap-2">
               <div id="exam-cluster-instruction" class="text-xs sm:text-sm font-bold text-inkCharcoal flex-1">
                 正在加载考试说明...
               </div>
@@ -3668,6 +3689,20 @@
         <button type="button" onclick="window.AccessCtrl && window.AccessCtrl.closeMuteModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <div id="admin-mute-modal-body" class="p-5 space-y-3.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL MỞ KHÓA ĐỀ THI LẺ THEO PHÍ TRÀ SỮA (ADMIN) ==================== -->
+  <div id="admin-exam-unlock-modal" class="hidden fixed inset-0 z-[66] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) window.AccessCtrl && window.AccessCtrl.closeExamUnlockModal()">
+    <div class="bg-paper border-2 border-amber-300 rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+      <div class="bg-gradient-to-r from-lanternDark to-lanternRed text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="font-extrabold text-sm flex items-center gap-2">
+          <span>🧋</span>
+          <span>Mở khóa từng đề thi thử (Phí trà sữa)</span>
+        </div>
+        <button type="button" onclick="window.AccessCtrl && window.AccessCtrl.closeExamUnlockModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="admin-exam-unlock-modal-body" class="p-5 space-y-3.5 text-xs overflow-y-auto"></div>
     </div>
   </div>
 
@@ -16921,6 +16956,18 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
+    function getEmbeddedHsk2Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK2_MOCK_02)
+        ? window.EMBEDDED_HSK2_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk2Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK2_MOCK_03)
+        ? window.EMBEDDED_HSK2_MOCK_03.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk4Sample01() {
       return Array.isArray(window.EMBEDDED_HSK4_SAMPLE_01)
         ? window.EMBEDDED_HSK4_SAMPLE_01.map(normalizeExamRowAssets)
@@ -16945,7 +16992,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17056,6 +17103,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           "714802146",
           "162403973",
           "476992470",
+          "927736343",  // HSK1_MOCK_02
+          "1653851554", // HSK1_MOCK_03
+          "667261999",  // HSK2_MOCK_02
+          "1788073680", // HSK2_MOCK_03
           "1184621703", // HSK4_SAMPLE_01
           "1529345542", // HSK5_SAMPLE_01
           "1739808538", // HSK6_SAMPLE_01
@@ -17097,7 +17148,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                     else if (/^HSK6/i.test(eid)) obj.Level = "6";
                   }
                   if (obj.Exam_ID && obj.Question_No) {
-                    const rowKey = `${obj.Exam_ID}::${obj.Question_No}`;
+                    const isExRowKey = String(obj.Question_Type || "").trim().toUpperCase() === "EXAMPLE" || String(obj.Question_No || "").trim() === "例如";
+                    const rowKey = isExRowKey
+                      ? `${obj.Exam_ID}::${obj.Skill || ""}::${obj.Part || ""}::${obj.Question_No}`
+                      : `${obj.Exam_ID}::${obj.Question_No}`;
                     if (seenRowKeys.has(rowKey)) continue;
                     seenRowKeys.add(rowKey);
                     obj._rowOrder = collectedFromGids.length;
@@ -17112,7 +17166,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
 
         if (collectedFromGids.length > 0) {
-          const hasHsk2InSheet = collectedFromGids.some(q => String(q.Level || "").trim() === "2" || /^HSK2/i.test(String(q.Exam_ID || "")));
+          const hasHsk2SampleInSheet = collectedFromGids.some(q =>
+            (String(q.Level || "").trim() === "2" || /^HSK2/i.test(String(q.Exam_ID || ""))) &&
+            extractExamSlotNum(q.Exam_ID) === 1
+          );
           const hsk3SheetRows = collectedFromGids.filter(q => String(q.Level || "").trim() === "3" || /^HSK3/i.test(String(q.Exam_ID || "")));
           const hasHsk3InSheet = hsk3SheetRows.length > 0;
           const hsk3SheetHasNoi = hsk3SheetRows.some(q => String(q.Skill || "").trim() === "Nói");
@@ -17121,7 +17178,11 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             ...(!seenExamIds.has("HSK1_MOCK_02") ? getEmbeddedHsk1Mock02() : []),
             ...(!seenExamIds.has("HSK1_MOCK_03") ? getEmbeddedHsk1Mock03() : [])
           ];
-          const fallbackHsk2 = !hasHsk2InSheet ? EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets) : [];
+          const fallbackHsk2 = [
+            ...(!hasHsk2SampleInSheet ? EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets) : []),
+            ...(!seenExamIds.has("HSK2_MOCK_02") ? getEmbeddedHsk2Mock02() : []),
+            ...(!seenExamIds.has("HSK2_MOCK_03") ? getEmbeddedHsk2Mock03() : [])
+          ];
           const fallbackHsk4 = !seenExamIds.has("HSK4_SAMPLE_01") ? getEmbeddedHsk4Sample01() : [];
           const fallbackHsk5 = !seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : [];
           const fallbackHsk6 = [
@@ -17151,7 +17212,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17188,6 +17249,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
     const EXAM_ALL_LOCKED_LEVELS = new Set([]);
     const EXAM_EXTRA_UNLOCKED_SLOTS = {
       "1": new Set([1, 2, 3]),
+      "2": new Set([1, 2, 3]),
       "6": new Set([1, 2])
     };
 
@@ -17230,6 +17292,39 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       }
       return halls;
     }
+
+    function getPaidUploadedExamCatalog() {
+      const levels = ["1", "2", "3", "4", "5", "6", "7-9"];
+      const examMap = new Map();
+      (allExamQuestions || []).forEach(q => {
+        if (!q || !q.Exam_ID) return;
+        if (!examMap.has(q.Exam_ID)) examMap.set(q.Exam_ID, []);
+        examMap.get(q.Exam_ID).push(q);
+      });
+      const out = [];
+      levels.forEach(lvl => {
+        const levelRealEntries = Array.from(examMap.entries()).filter(([, qs]) => String(qs[0]?.Level || "7-9").trim() === lvl);
+        const halls = getExamHallCatalog(lvl);
+        halls.forEach(hall => {
+          if (hall.slotNum <= 1 || !hall.unlocked) return;
+          const matchedEntry = levelRealEntries.find(([eid]) => extractExamSlotNum(eid) === hall.slotNum) || null;
+          const realExamId = matchedEntry ? matchedEntry[0] : hall.examId;
+          const qs = matchedEntry ? matchedEntry[1] : [];
+          const realCount = qs.filter(q => !isExamExampleRow(q)).length;
+          out.push({
+            examId: realExamId,
+            permKey: `exam:${String(realExamId).trim().toUpperCase()}`,
+            level: lvl,
+            slotNum: hall.slotNum,
+            title: hall.title,
+            shortLabel: `HSK ${lvl} (#${hall.slotNum})`,
+            realCount
+          });
+        });
+      });
+      return out;
+    }
+    window.getPaidUploadedExamCatalog = getPaidUploadedExamCatalog;
 
     function openExamLevelFromIndex(lvl) {
       selectedExamLevelFilter = lvl;
@@ -17359,37 +17454,77 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const lastAttempt = latestByExamId.get(realExamId) || null;
 
           if (hall.unlocked) {
-            cards.push(`
-              <div class="scroll-card rounded-3xl p-5 flex flex-col justify-between space-y-4 border-2 border-amber-300">
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">HSK ${escapeHtml(lvl)} • #${hall.slotNum}</span>
-                    <span class="text-xs font-bold text-goldDark">${realCount > 0 ? `${realCount} câu hỏi` : "Đang mở"}</span>
-                  </div>
-                  <h3 class="font-extrabold text-base text-inkCharcoal">${escapeHtml(title)}</h3>
-                  <p class="text-xs text-stone-600 leading-relaxed">
-                    Kỹ năng: <b>${skills.join(" • ")}</b>.
-                  </p>
-                  ${lastAttempt ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-800">
-                      <span>🏆 Gần nhất: ${escapeHtml(String(lastAttempt.objCorrect))}/${escapeHtml(String(lastAttempt.objTotal))} (${escapeHtml(String(lastAttempt.pct))}%)</span>
+            const canAccessThisExam = (window.AccessCtrl && typeof window.AccessCtrl.canAccessExam === "function")
+              ? window.AccessCtrl.canAccessExam(realExamId, lvl, hall.slotNum)
+              : (hall.slotNum <= 1 || isCurrentUserAdmin());
+            const isGuestIndividuallyUnlocked = canAccessThisExam && hall.slotNum >= 2 &&
+              window.AccessCtrl && typeof window.AccessCtrl.isPaidExamIndividuallyUnlocked === "function" &&
+              window.AccessCtrl.isPaidExamIndividuallyUnlocked(realExamId, lvl, hall.slotNum);
+
+            if (!canAccessThisExam) {
+              const safeTitleJs = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              cards.push(`
+                <div class="scroll-card rounded-3xl p-5 flex flex-col justify-between space-y-4 border-2 border-amber-300/90 bg-gradient-to-br from-amber-50/75 via-paper to-paperWarm">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold">HSK ${escapeHtml(lvl)} • #${hall.slotNum}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-950 text-[11px] font-extrabold">🧋 Phí trà sữa</span>
                     </div>
-                  ` : ""}
+                    <h3 class="font-extrabold text-base text-inkCharcoal">${escapeHtml(title)}</h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                      ${realCount > 0 ? `<b>${realCount} câu hỏi</b> • ` : ""}Kỹ năng: <b>${skills.join(" • ")}</b>.
+                    </p>
+                    <div class="p-2 rounded-xl bg-amber-100/70 border border-amber-300/80 text-[11px] text-amber-950 font-semibold leading-snug">
+                      🐝 Người ngoài miễn phí <b>1 đề mẫu (#1)</b> mỗi cấp độ. Mời thầy <b>1 ly trà sữa 🧋</b> để mở khóa lẻ đề này nhé!
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-amber-800">🔒 Mở khóa theo từng đề</span>
+                    <button type="button" onclick="window.openExamLockModal('${escapeHtml(realExamId)}', '${escapeHtml(lvl)}', ${hall.slotNum}, '${safeTitleJs}')"
+                      class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">
+                      🧋 Mời trà sữa mở đề
+                    </button>
+                  </div>
                 </div>
-                <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
-                  ${lastAttempt
-                    ? `<button type="button" onclick="openSavedExamReview('${escapeHtml(lastAttempt.attemptId)}')"
-                        class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
-                        📖 Xem lại bài
-                      </button>`
-                    : (isCurrentUserAdmin() ? '<span class="text-[11px] font-bold text-emerald-700">🔓 Đang mở</span>' : '<span class="text-[11px] font-bold text-stone-500">⏱️ Chuẩn thời gian thi</span>')}
-                  <button onclick="startExamSession('${escapeHtml(realExamId)}')"
-                    class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
-                    ${lastAttempt ? "🔄 Thi lại" : "🏮 Vào phòng thi"}
-                  </button>
+              `);
+            } else {
+              cards.push(`
+                <div class="scroll-card rounded-3xl p-5 flex flex-col justify-between space-y-4 border-2 border-amber-300">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">HSK ${escapeHtml(lvl)} • #${hall.slotNum}</span>
+                      <span class="text-xs font-bold text-goldDark">${realCount > 0 ? `${realCount} câu hỏi` : "Đang mở"}</span>
+                    </div>
+                    <h3 class="font-extrabold text-base text-inkCharcoal">${escapeHtml(title)}</h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                      Kỹ năng: <b>${skills.join(" • ")}</b>.
+                    </p>
+                    ${isGuestIndividuallyUnlocked ? `
+                      <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-[10px] font-extrabold text-emerald-800">
+                        <span>🧋</span><span>Đã mở khóa đề lẻ</span>
+                      </div>
+                    ` : ""}
+                    ${lastAttempt ? `
+                      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-800">
+                        <span>🏆 Gần nhất: ${escapeHtml(String(lastAttempt.objCorrect))}/${escapeHtml(String(lastAttempt.objTotal))} (${escapeHtml(String(lastAttempt.pct))}%)</span>
+                      </div>
+                    ` : ""}
+                  </div>
+                  <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
+                    ${lastAttempt
+                      ? `<button type="button" onclick="openSavedExamReview('${escapeHtml(lastAttempt.attemptId)}')"
+                          class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
+                          📖 Xem lại bài
+                        </button>`
+                      : (isCurrentUserAdmin() ? '<span class="text-[11px] font-bold text-emerald-700">🔓 Đang mở</span>' : '<span class="text-[11px] font-bold text-stone-500">⏱️ Chuẩn thời gian thi</span>')}
+                    <button onclick="startExamSession('${escapeHtml(realExamId)}')"
+                      class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+                      ${lastAttempt ? "🔄 Thi lại" : "🏮 Vào phòng thi"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            `);
+              `);
+            }
           } else {
             cards.push(`
               <div class="scroll-card rounded-3xl p-5 flex flex-col justify-between space-y-4 border-2 border-stone-300/80 opacity-75">
@@ -18262,6 +18397,22 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           return;
         }
       }
+      const qsPreview = allExamQuestions.filter(q => q.Exam_ID === examId);
+      const lvlCheck = String((qsPreview[0] && qsPreview[0].Level) || (hallMatch ? hallMatch[1].replace("_", "-") : (idStr.match(/^HSK(79|[1-6])/i)?.[1] === "79" ? "7-9" : (idStr.match(/^HSK([1-6])/i)?.[1] || "")))).trim();
+      const slotCheck = extractExamSlotNum(idStr);
+      if (slotCheck >= 2) {
+        const allowed = (window.AccessCtrl && typeof window.AccessCtrl.canAccessExam === "function")
+          ? window.AccessCtrl.canAccessExam(idStr, lvlCheck, slotCheck)
+          : isCurrentUserAdmin();
+        if (!allowed) {
+          if (typeof window.openExamLockModal === "function") {
+            window.openExamLockModal(idStr, lvlCheck, slotCheck, formatExamDisplayTitle(idStr, lvlCheck));
+          } else {
+            showToast("🧋 Đề thi này cần mở khóa phí trà sữa cho tài khoản tự học.", "gold");
+          }
+          return;
+        }
+      }
       clearExamTimers();
       clearCurrentClusterSpeakDrafts();
       stopSpeakQuestionTimerAndRecorder();
@@ -18665,14 +18816,30 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           : isHsk2Exam
             ? [
                 ...dynamicListenList,
-                "audio/hsk2_sample01.mp3",
-                "hsk2_sample01.mp3",
-                "audio/hsk2sample01/hsk2_sample01.mp3",
-                "hsk2sample01/hsk2_sample01.mp3",
-                "audio/hsk2_sample01.m4a",
-                "hsk2_sample01.m4a",
-                "audio/hsk2sample01/hsk2_sample01.m4a",
-                "hsk2sample01/hsk2_sample01.m4a"
+                ...(extractExamSlotNum(curExamId) === 2
+                  ? [
+                      "audio/hsk2_mock02.mp3",
+                      "hsk2_mock02.mp3",
+                      "audio/hsk2_02.mp3",
+                      "hsk2_02.mp3"
+                    ]
+                  : extractExamSlotNum(curExamId) === 3
+                    ? [
+                        "audio/hsk2_mock03.mp3",
+                        "hsk2_mock03.mp3",
+                        "audio/hsk2_03.mp3",
+                        "hsk2_03.mp3"
+                      ]
+                    : [
+                        "audio/hsk2_sample01.mp3",
+                        "hsk2_sample01.mp3",
+                        "audio/hsk2sample01/hsk2_sample01.mp3",
+                        "hsk2sample01/hsk2_sample01.mp3",
+                        "audio/hsk2_sample01.m4a",
+                        "hsk2_sample01.m4a",
+                        "audio/hsk2sample01/hsk2_sample01.m4a",
+                        "hsk2sample01/hsk2_sample01.m4a"
+                      ])
               ]
             : isHsk3Exam
               ? [
@@ -35766,6 +35933,42 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const FEATURE_ORDER = ["modern_china", "specialized", "ai_chat", "post_wall"];
       const LEVEL4_GATED_FEATURES = new Set(["modern_china"]);
 
+      function isExamPermKey(k) {
+        return /^exam:[A-Za-z0-9_-]{3,48}$/.test(String(k || "").trim());
+      }
+
+      function normalizePermKey(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        if (FEATURE_ORDER.includes(s)) return s;
+        if (isExamPermKey(s)) return "exam:" + s.slice(5).toUpperCase();
+        return "";
+      }
+
+      function makeExamPermKey(examId) {
+        const clean = String(examId || "").trim().toUpperCase();
+        return clean ? `exam:${clean}` : "";
+      }
+
+      function getPaidExamCatalogSafe() {
+        return (typeof window.getPaidUploadedExamCatalog === "function")
+          ? window.getPaidUploadedExamCatalog()
+          : [];
+      }
+
+      function formatExamPermShort(permKey) {
+        const eid = String(permKey || "").replace(/^exam:/i, "").trim().toUpperCase();
+        const cat = getPaidExamCatalogSafe();
+        const hit = cat.find(x => String(x.examId || "").toUpperCase() === eid);
+        if (hit) return hit.shortLabel;
+        const m = eid.match(/^HSK_?(79|7_9|[1-6])_(?:SAMPLE|MOCK|TEST|DE|HALL)_0*(\d+)$/i);
+        if (m) {
+          const lv = (m[1] === "79" || m[1] === "7_9") ? "7-9" : m[1];
+          return `HSK ${lv} (#${parseInt(m[2], 10)})`;
+        }
+        return eid;
+      }
+
       const state = {
         myAccess: {
           tier: "GUEST",
@@ -35781,6 +35984,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         loadedForEmail: "",
         classes: DEFAULT_CLASSES.slice(),
         currentLockFeature: "",
+        currentLockMeta: null,
         admin: {
           activeTab: "access",
           members: [],
@@ -35794,7 +35998,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           pageSize: 15,
           codeFilter: "ALL",
           freshCodes: [],
-          muteTargetEmail: ""
+          muteTargetEmail: "",
+          examUnlockTargetEmail: ""
         }
       };
 
@@ -35849,7 +36054,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const r = rec && typeof rec === "object" ? rec : {};
         const tierRaw = String(r.tier || "GUEST").trim().toUpperCase();
         const tier = (tierRaw === "STUDENT" || tierRaw === "PENDING_STUDENT") ? tierRaw : "GUEST";
-        const perms = Array.isArray(r.perms) ? r.perms.filter(p => FEATURE_ORDER.includes(p)) : [];
+        const perms = Array.isArray(r.perms)
+          ? Array.from(new Set(r.perms.map(normalizePermKey).filter(Boolean)))
+          : [];
         const muteUntil = String(r.muteUntil || "").trim();
         let isMuted = false;
         if (muteUntil === "PERMANENT") {
@@ -36209,7 +36416,49 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       }
 
       function hasAccess(featureKey) {
+        if (isExamPermKey(featureKey)) {
+          return canAccessExam(String(featureKey).slice(5));
+        }
         return hasPermissionOnly(featureKey) && !needsHsk4Gate(featureKey);
+      }
+
+      function getExamCandidatePermKeys(examId, level, slotNum) {
+        const keys = new Set();
+        const pk = makeExamPermKey(examId);
+        if (pk) keys.add(pk);
+        const lvl = String(level || "").trim();
+        const slot = Number(slotNum) || (typeof extractExamSlotNum === "function" ? extractExamSlotNum(examId) : 1);
+        if (lvl && slot >= 2) {
+          const pad = String(slot).padStart(2, "0");
+          const lvlCompact = lvl.replace("-", "");
+          const lvlUnder = lvl.replace("-", "_");
+          keys.add(`exam:HSK${lvlCompact}_MOCK_${pad}`);
+          keys.add(`exam:HSK_${lvlUnder}_HALL_${pad}`);
+        }
+        return Array.from(keys);
+      }
+
+      function isPaidExamIndividuallyUnlocked(examId, level, slotNum) {
+        const slot = Number(slotNum) || (typeof extractExamSlotNum === "function" ? extractExamSlotNum(examId) : 1);
+        if (slot <= 1) return false;
+        if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) return false;
+        if (state.myAccess.tier === "ADMIN" || state.myAccess.tier === "STUDENT") return false;
+        const perms = Array.isArray(state.myAccess.perms) ? state.myAccess.perms : [];
+        const candidates = getExamCandidatePermKeys(examId, level, slot);
+        return candidates.some(k => perms.includes(k));
+      }
+
+      function canAccessExam(examId, level, slotNum) {
+        const slot = Number(slotNum) || (typeof extractExamSlotNum === "function" ? extractExamSlotNum(examId) : 1);
+        // Đề mẫu #1 ở TẤT CẢ các cấp độ luôn mở miễn phí cho mọi người
+        if (slot <= 1) return true;
+        // Admin & Học sinh lớp thầy Toàn được mở tất cả các đề đã up
+        if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) return true;
+        if (state.myAccess.tier === "ADMIN" || state.myAccess.tier === "STUDENT") return true;
+        // Người ngoài chỉ mở những đề đã được Admin mở khóa riêng theo từng đề (phí trà sữa)
+        const perms = Array.isArray(state.myAccess.perms) ? state.myAccess.perms : [];
+        const candidates = getExamCandidatePermKeys(examId, level, slot);
+        return candidates.some(k => perms.includes(k));
       }
 
       function syncFeatureLockBadges() {
@@ -36324,10 +36573,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             : `Đã gửi yêu cầu xác nhận lớp <b>${escapeHtml(acc.pendingClass || "1:1")}</b> tới thầy Toàn. Nếu đã có mã kích hoạt 1 lần, bạn có thể nhập bên dưới để mở VIP ngay 24/7!`;
         } else {
           statusBadge = `<span class="px-2 py-0.5 rounded-full bg-stone-600 text-white text-[10px] font-black">🌱 ${zh ? "自学账号" : "TÀI KHOẢN TỰ HỌC"}</span>`;
-          const unlockedNames = (acc.perms || []).map(k => FEATURE_META[k] ? `${FEATURE_META[k].icon} ${zh ? FEATURE_META[k].shortZh : FEATURE_META[k].shortVi}` : "").filter(Boolean);
+          const unlockedNames = (acc.perms || []).map(k => {
+            if (FEATURE_META[k]) return `${FEATURE_META[k].icon} ${zh ? FEATURE_META[k].shortZh : FEATURE_META[k].shortVi}`;
+            if (isExamPermKey(k)) return `🧋 ${formatExamPermShort(k)}`;
+            return "";
+          }).filter(Boolean);
           statusDesc = unlockedNames.length > 0
-            ? (zh ? `已单独解锁栏目：<b>${unlockedNames.join(" • ")}</b>` : `Các hạng mục đã mở thêm: <b>${unlockedNames.join(" • ")}</b>`)
-            : (zh ? "正在使用免费开放栏目。如需解锁更多专栏，可联系全老师直接开通。" : "Đang sử dụng các mục mở công khai. Nhắn thầy Toàn kèm Email tài khoản nếu bạn muốn mở thêm hạng mục nhé.");
+            ? (zh ? `已单独解锁栏目 / 模拟卷：<b>${unlockedNames.join(" • ")}</b>` : `Các mục &amp; đề thi đã mở lẻ: <b>${unlockedNames.join(" • ")}</b>`)
+            : (zh ? "正在使用免费开放栏目（各级别第 1 套样卷免费）。如需解锁更多专栏或模拟卷，可联系全老师直接开通。" : "Đang sử dụng các mục mở công khai (miễn phí đề mẫu #1 mỗi cấp độ). Nhắn thầy Toàn kèm Email tài khoản nếu bạn muốn mở thêm mục hoặc đề thi lẻ nhé.");
         }
 
         const showRedeem = acc.tier !== "STUDENT";
@@ -36458,6 +36711,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         syncFeatureLockBadges();
         syncCommunityComposerUI();
         renderMemberProfileAccessBox();
+        if (typeof renderExamLobby === "function") renderExamLobby();
+        if (typeof renderExamIndexGrid === "function") renderExamIndexGrid();
       }
 
       async function loadMyAccess(force = false) {
@@ -36496,6 +36751,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         state.myAccess = normalizeAccessRecord(null, "");
         syncFeatureLockBadges();
         syncCommunityComposerUI();
+        if (typeof renderExamLobby === "function") renderExamLobby();
+        if (typeof renderExamIndexGrid === "function") renderExamIndexGrid();
       }
 
       function onRegModeChange() {
@@ -36619,7 +36876,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               setTimeout(() => {
                 if (hasAccess(featureToOpen)) {
                   closeAccessLockModal();
-                  if (featureToOpen === "specialized") selectLearningTrack("specialized", "specialized_index");
+                  if (isExamPermKey(featureToOpen)) {
+                    const eid = String(featureToOpen).slice(5);
+                    if (typeof renderExamLobby === "function") renderExamLobby();
+                    if (typeof startExamSession === "function" && eid) startExamSession(eid);
+                  } else if (featureToOpen === "specialized") selectLearningTrack("specialized", "specialized_index");
                   else if (featureToOpen === "post_wall") {
                     syncCommunityComposerUI();
                     const ta = document.getElementById("comm-post-content");
@@ -36627,8 +36888,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   } else {
                     selectLearningTrack("hsk", featureToOpen);
                   }
-                } else if (hasPermissionOnly(featureToOpen) && needsHsk4Gate(featureToOpen)) {
-                  window.openAccessLockModal(featureToOpen);
+                } else if (!isExamPermKey(featureToOpen) && hasPermissionOnly(featureToOpen) && needsHsk4Gate(featureToOpen)) {
+                  window.openAccessLockModal(featureToOpen, state.currentLockMeta);
                 } else {
                   closeAccessLockModal();
                 }
@@ -36642,18 +36903,41 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
       }
 
-      // ==================== POP-UP DIỆU DIỆU 🐝 KHÓA HẠNG MỤC & MỐC HSK 4+ ====================
-      window.openAccessLockModal = function (featureKey) {
+      // ==================== POP-UP DIỆU DIỆU 🐝 KHÓA HẠNG MỤC, ĐỀ THI TRÀ SỮA & MỐC HSK 4+ ====================
+      window.openExamLockModal = function (examId, level, slotNum, title) {
+        const permKey = makeExamPermKey(examId);
+        window.openAccessLockModal(permKey, {
+          isExam: true,
+          examId: String(examId || "").trim(),
+          level: String(level || "").trim(),
+          slotNum: Number(slotNum) || 2,
+          title: String(title || "").trim() || formatExamPermShort(permKey)
+        });
+      };
+
+      window.openAccessLockModal = function (featureKey, extraMeta = null) {
         const modal = document.getElementById("access-lock-modal");
         const card = document.getElementById("access-lock-card");
         if (!modal || !card) return;
         state.currentLockFeature = featureKey || "modern_china";
-        const meta = FEATURE_META[state.currentLockFeature] || FEATURE_META.modern_china;
+        state.currentLockMeta = extraMeta || null;
+        const isExamLock = isExamPermKey(state.currentLockFeature);
+        const examMeta = isExamLock
+          ? {
+              key: state.currentLockFeature,
+              icon: "🧋",
+              vi: (extraMeta && extraMeta.title) || formatExamPermShort(state.currentLockFeature),
+              zh: (extraMeta && extraMeta.title) || formatExamPermShort(state.currentLockFeature),
+              level: (extraMeta && extraMeta.level) || "",
+              slotNum: (extraMeta && extraMeta.slotNum) || 2
+            }
+          : null;
+        const meta = examMeta || FEATURE_META[state.currentLockFeature] || FEATURE_META.modern_china;
         const zh = isZh();
         const featName = zh ? meta.zh : meta.vi;
         const currentLvl = getCurrentHskLevelStr();
-        const hasPerm = hasPermissionOnly(state.currentLockFeature);
-        const hsk4Gated = needsHsk4Gate(state.currentLockFeature);
+        const hasPerm = isExamLock ? false : hasPermissionOnly(state.currentLockFeature);
+        const hsk4Gated = isExamLock ? false : needsHsk4Gate(state.currentLockFeature);
 
         // NHÁNH 1: ĐÃ CÓ QUYỀN TÀI KHOẢN (HS VIP hoặc đã mở mục lẻ), NHƯNG CHƯA ĐẠT MỐC HSK 4+
         if (hasPerm && hsk4Gated) {
@@ -36748,13 +37032,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
              </span>`;
 
         const myEmailDisplay = (currentAuthUser && currentAuthUser.email) ? String(currentAuthUser.email).trim() : "";
+        const copyExamRequestMsg = isExamLock
+          ? (zh
+              ? `老师您好，我的账号邮箱是 ${myEmailDisplay || "[请填写注册邮箱]"}，想请老师喝杯奶茶解锁模拟卷：${featName} 🧋`
+              : `Em chào thầy Toàn ạ! Email tài khoản của em là ${myEmailDisplay || "[nhập Email tài khoản]"}, em muốn mời thầy ly trà sữa để mở đề: ${featName} 🧋`)
+          : "";
         const mainMessage = isPending
           ? (zh
-              ? `小耀耀已经把你的班级 <b>${escapeHtml(state.myAccess.pendingClass || "")}</b> 认证申请发给全老师啦！老师确认后就会立刻为你开启 <b>${escapeHtml(featName)}</b> 以及全站 VIP 功能哦～`
-              : `Diệu Diệu đã gửi yêu cầu xác nhận lớp <b>${escapeHtml(state.myAccess.pendingClass || "")}</b> tới thầy Toàn rồi nè! Ngay khi thầy duyệt, tài khoản của bạn sẽ tự động mở <b>${escapeHtml(featName)}</b> và toàn bộ kho VIP luôn~`)
-          : (zh
-              ? `哎呀！<b>${escapeHtml(featName)}</b> 目前仅对全老师班内学员及已解锁账号开放～<br>如果你想解锁这一栏目，欢迎联系全老师请老师喝一杯奶茶 🧋，顺便发一下你的注册邮箱，老师核对后就会为你直接开启哦！`
-              : `Oops! Tài khoản của bạn hiện đang tạm khóa mục <b>${escapeHtml(featName)}</b> do chưa phải học viên lớp thầy Toàn nè~<br>Bạn có thể nhắn cho thầy Toàn để <b>mời thầy 1 ly trà sữa 🧋</b> và gửi kèm Email đăng ký để thầy bật mở trực tiếp hạng mục này cho bạn nha!`);
+              ? `小耀耀已经把你的班级 <b>${escapeHtml(state.myAccess.pendingClass || "")}</b> 认证申请发给全老师啦！老师确认后就会立刻为你开启 <b>${escapeHtml(featName)}</b> 以及全站 VIP（含所有已上传模拟卷）哦～`
+              : `Diệu Diệu đã gửi yêu cầu xác nhận lớp <b>${escapeHtml(state.myAccess.pendingClass || "")}</b> tới thầy Toàn rồi nè! Ngay khi thầy duyệt, tài khoản của bạn sẽ tự động mở <b>${escapeHtml(featName)}</b> cùng toàn bộ kho đề thi &amp; VIP luôn~`)
+          : isExamLock
+            ? (zh
+                ? `哎呀！自学账号（非全老师班内学员）在所有 HSK 级别中都免费开放 <b>第 1 套样卷（#1）</b> 哦～<br>其余已上传的扩展模拟卷如 <b>${escapeHtml(featName)}</b> 将按<b>单套一杯奶茶费 🧋</b>单独解锁！联系全老师发一下注册邮箱，老师核对后就会立刻在后台为你点开这套考场哒！`
+                : `Oops! Với tài khoản tự học (chưa phải học viên lớp thầy Toàn), mỗi cấp độ HSK đều mở miễn phí sẵn <b>1 đề mẫu đầu tiên (#1)</b> nha~<br>Các đề mở rộng đã cập nhật như <b>${escapeHtml(featName)}</b> sẽ mở lẻ từng đề với <b>phí 1 ly trà sữa 🧋</b>! Bạn nhắn cho thầy Toàn kèm Email tài khoản, sau khi mời trà sữa thầy sẽ bấm mở ngay đề này cho bạn vào thi luôn nè!`)
+            : (zh
+                ? `哎呀！<b>${escapeHtml(featName)}</b> 目前仅对全老师班内学员及已解锁账号开放～<br>如果你想解锁这一栏目，欢迎联系全老师请老师喝一杯奶茶 🧋，顺便发一下你的注册邮箱，老师核对后就会为你直接开启哦！`
+                : `Oops! Tài khoản của bạn hiện đang tạm khóa mục <b>${escapeHtml(featName)}</b> do chưa phải học viên lớp thầy Toàn nè~<br>Bạn có thể nhắn cho thầy Toàn để <b>mời thầy 1 ly trà sữa 🧋</b> và gửi kèm Email đăng ký để thầy bật mở trực tiếp hạng mục này cho bạn nha!`);
 
         const hsk4GentleNoteHtml = hsk4Gated
           ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-[11px] leading-relaxed">
@@ -36783,7 +37076,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             <div class="mb-2">${timePillHtml}</div>
             ${renderDieuDieuMascotSvg(vnClock.isSupportHours)}
             <h3 class="font-black text-lg sm:text-xl ${titleColor} mt-1">
-              ${zh ? "哎呀！该栏目暂未解锁 🐝" : "Oops! Hạng mục này đang tạm khóa 🐝"}
+              ${isExamLock
+                ? (zh ? "哎呀！本套考场需奶茶费解锁 🧋🐝" : "Oops! Đề thi này mở bằng phí trà sữa 🧋🐝")
+                : (zh ? "哎呀！该栏目暂未解锁 🐝" : "Oops! Hạng mục này đang tạm khóa 🐝")
+              }
             </h3>
             <div class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-400/70 ${vnClock.isSupportHours ? "text-amber-950" : "text-amber-200"} text-xs font-extrabold">
               <span>${meta.icon}</span>
@@ -36823,12 +37119,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   <span>Facebook: Đặng Việt Toàn</span>
                 </a>
               </div>
-              <div class="grid grid-cols-1 ${myEmailDisplay ? "sm:grid-cols-2" : ""} gap-1.5">
+              <div class="grid grid-cols-1 ${myEmailDisplay || isExamLock ? "sm:grid-cols-2" : ""} gap-1.5">
                 <button type="button" onclick="window.AccessCtrl.copyText('0796041585', '${zh ? "已复制老师 Zalo 号码：0796041585" : "Đã copy SĐT Zalo thầy Toàn: 0796041585"}')"
                   class="w-full py-1.5 px-2.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-lanternDark cursor-pointer transition">
                   📋 ${zh ? "复制老师 Zalo (0796041585)" : "Copy Zalo thầy (0796041585)"}
                 </button>
-                ${myEmailDisplay ? `
+                ${isExamLock && myEmailDisplay ? `
+                  <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(copyExamRequestMsg).replace(/'/g, "\\'")}', '${zh ? "已复制解锁申请（含邮箱与试卷名），直接发给老师即可！" : "Đã copy tin nhắn kèm Email & tên đề thi để gửi cho thầy!"}')"
+                    class="w-full py-1.5 px-2.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-emerald-800 cursor-pointer transition truncate">
+                    🧋 ${zh ? "复制邮箱 + 试卷名发给老师" : "Copy Email + Tên đề gửi thầy"}
+                  </button>
+                ` : isExamLock && !myEmailDisplay ? `
+                  <button type="button" onclick="closeAccessLockModal(); if (typeof openAuthModal === 'function') openAuthModal();"
+                    class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer transition">
+                    🔑 ${zh ? "先登录/注册账号方便老师开通" : "Đăng nhập / Đăng ký để thầy mở đề"}
+                  </button>
+                ` : myEmailDisplay ? `
                   <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(myEmailDisplay)}', '${zh ? "已复制你的邮箱，方便直接发给老师！" : "Đã copy Email của bạn để gửi cho thầy!"}')"
                     class="w-full py-1.5 px-2.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-emerald-800 cursor-pointer transition truncate">
                     📧 ${zh ? "复制我的邮箱发给老师" : "Copy Email của mình"}
@@ -37095,7 +37401,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 <tr class="bg-paperWarm text-lanternDark border-b-2 border-amber-200 text-[11px] uppercase tracking-wide">
                   <th class="p-3 text-left min-w-[235px]">${zh ? "成员与信息" : "Thành viên &amp; Thông tin"}</th>
                   <th class="p-3 text-left min-w-[210px]">${zh ? "等级与班级" : "Hạng &amp; Lớp học"}</th>
-                  <th class="p-3 text-left min-w-[390px]">${zh ? "5 项权限独立开关" : "5 Công Tắc Mở Mục Lẻ"}</th>
+                  <th class="p-3 text-left min-w-[390px]">${zh ? "权限独立开关 & 单套模拟卷" : "Mở Mục Lẻ &amp; Đề Thi Trà Sữa"}</th>
                   <th class="p-3 text-center min-w-[165px]">${zh ? "社区与账号" : "Cộng đồng &amp; Tài khoản"}</th>
                 </tr>
               </thead>
@@ -37132,27 +37438,47 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                     </div>
                   ` : "";
 
+                  const paidExamCatalog = getPaidExamCatalogSafe();
+                  const memberExamPerms = Array.isArray(m.perms) ? m.perms.filter(isExamPermKey) : [];
+                  const unlockedPaidExams = paidExamCatalog.filter(ex => memberExamPerms.includes(ex.permKey));
+
                   const permsCellHtml = isAdm
                     ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[11px]">👑 ${zh ? "管理员全部权限" : "Toàn quyền Quản trị viên"}</span>`
                     : isStu
                       ? `<div class="space-y-1">
                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-100 to-amber-100 border border-emerald-400 text-emerald-900 font-black text-[11px]">
-                             ✨ ${zh ? "FULL VIP — 自动解锁全部 4/4 项" : "FULL VIP — Tự động mở cả 4/4 hạng mục"}
+                             ✨ ${zh ? "FULL VIP — 自动解锁全站栏目与全部模拟卷" : "FULL VIP — Tự động mở toàn bộ mục &amp; tất cả đề thi"}
                            </span>
-                           <div class="text-[10px] text-stone-500">${zh ? "如需单独开关权限，请切换为自学用户。" : "Chuyển về Người ngoài nếu muốn bật/tắt lẻ từng mục."}</div>
+                           <div class="text-[10px] text-stone-500">${zh ? "如需单独开关权限或单套考场，请切换为自学用户。" : "Chuyển về Người ngoài nếu muốn bật/tắt lẻ từng mục hoặc từng đề thi."}</div>
                          </div>`
-                      : `<div class="flex flex-wrap gap-1.5">
-                           ${FEATURE_ORDER.map(fk => {
-                             const fm = FEATURE_META[fk];
-                             const isOn = Array.isArray(m.perms) && m.perms.includes(fk);
-                             return `
-                               <button type="button" onclick="window.AccessCtrl.adminTogglePerm('${em}', '${fk}')"
-                                 class="yg-perm-switch ${isOn ? "is-on" : ""}" title="${zh ? `点击开关权限：${escapeHtml(fm.zh)}` : `Bấm để bật/tắt quyền ${escapeHtml(fm.vi)}`}">
-                                 <span>${fm.icon} ${escapeHtml(zh ? fm.shortZh : fm.shortVi)}</span>
-                                 <span class="yg-sw-track"><span class="yg-sw-knob"></span></span>
-                               </button>
-                             `;
-                           }).join("")}
+                      : `<div class="space-y-2">
+                           <div class="flex flex-wrap gap-1.5">
+                             ${FEATURE_ORDER.map(fk => {
+                               const fm = FEATURE_META[fk];
+                               const isOn = Array.isArray(m.perms) && m.perms.includes(fk);
+                               return `
+                                 <button type="button" onclick="window.AccessCtrl.adminTogglePerm('${em}', '${fk}')"
+                                   class="yg-perm-switch ${isOn ? "is-on" : ""}" title="${zh ? `点击开关权限：${escapeHtml(fm.zh)}` : `Bấm để bật/tắt quyền ${escapeHtml(fm.vi)}`}">
+                                   <span>${fm.icon} ${escapeHtml(zh ? fm.shortZh : fm.shortVi)}</span>
+                                   <span class="yg-sw-track"><span class="yg-sw-knob"></span></span>
+                                 </button>
+                               `;
+                             }).join("")}
+                           </div>
+                           <div class="pt-1.5 border-t border-dashed border-bambooLine/80 flex flex-wrap items-center gap-1.5">
+                             <button type="button" onclick="window.AccessCtrl.openExamUnlockModal('${em}')"
+                               class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold cursor-pointer transition inline-flex items-center gap-1.5 ${
+                                 unlockedPaidExams.length > 0
+                                   ? "bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-950"
+                                   : "bg-paperWarm hover:bg-amber-50 border-bambooLine text-lanternDark"
+                               }">
+                               <span>🧋</span>
+                               <span>${zh ? `单套考场解锁 (${unlockedPaidExams.length}/${paidExamCatalog.length})` : `Mở đề thi lẻ (${unlockedPaidExams.length}/${paidExamCatalog.length})`}</span>
+                             </button>
+                             ${unlockedPaidExams.map(ex => `
+                               <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold">✓ ${escapeHtml(ex.shortLabel)}</span>
+                             `).join("")}
+                           </div>
                          </div>`;
 
                   const muteUntilStr = formatMuteRemaining(m.muteUntil);
@@ -37356,6 +37682,161 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         renderAdminMembersTable();
         const fm = FEATURE_META[featureKey];
         await adminSaveMemberPatch(email, { perms: cur, notifyUnlock: turningOn }, `${turningOn ? "🔓 Đã mở" : "🔒 Đã khóa"} ${fm ? fm.shortVi : featureKey} cho ${m.fullName || email}`);
+      }
+
+      // ==================== MODAL MỞ KHÓA TỪNG ĐỀ THI LẺ (PHÍ TRÀ SỮA) CHO ADMIN ====================
+      function openExamUnlockModal(email) {
+        const modal = document.getElementById("admin-exam-unlock-modal");
+        const body = document.getElementById("admin-exam-unlock-modal-body");
+        const m = state.admin.members.find(x => x.email === email);
+        if (!modal || !body || !m) return;
+        const zh = isZh();
+        state.admin.examUnlockTargetEmail = email;
+        const em = escapeHtml(email);
+        const catalog = getPaidExamCatalogSafe();
+        const curPerms = Array.isArray(m.perms) ? m.perms : [];
+        const unlockedCount = catalog.filter(ex => curPerms.includes(ex.permKey)).length;
+
+        const grouped = new Map();
+        catalog.forEach(ex => {
+          if (!grouped.has(ex.level)) grouped.set(ex.level, []);
+          grouped.get(ex.level).push(ex);
+        });
+
+        const groupsHtml = catalog.length === 0
+          ? `<div class="p-4 rounded-2xl bg-paperWarm border border-bambooLine text-center text-stone-500 font-bold">
+               ${zh ? "目前尚无已上传的第 2 套及以上扩展模拟卷。" : "Hiện chưa có đề thi mở rộng nào (từ đề #2 trở đi) được tải lên."}
+             </div>`
+          : Array.from(grouped.entries()).map(([lvl, list]) => {
+              const lvlUnlocked = list.filter(ex => curPerms.includes(ex.permKey)).length;
+              return `
+                <div class="p-3 rounded-2xl bg-white border border-bambooLine space-y-2">
+                  <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-bambooLine/60">
+                    <span class="font-black text-lanternDark text-xs">
+                      🏮 HSK ${escapeHtml(lvl)}
+                      <span class="ml-1 text-[10px] font-bold text-stone-500">(${lvlUnlocked}/${list.length} ${zh ? "已开" : "đã mở"})</span>
+                    </span>
+                    <span class="text-[10px] font-bold text-emerald-700">${zh ? "第 1 套样卷默认免费" : "Đề mẫu #1 luôn miễn phí"}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${list.map(ex => {
+                      const isOn = curPerms.includes(ex.permKey);
+                      return `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${isOn ? "bg-emerald-50/80 border-emerald-300" : "bg-paperWarm/50 border-bambooLine/70"}">
+                          <div class="min-w-0">
+                            <div class="font-extrabold text-inkCharcoal text-xs truncate">${escapeHtml(ex.title)}</div>
+                            <div class="text-[10px] text-stone-500 font-mono">${escapeHtml(ex.examId)}${ex.realCount > 0 ? ` • ${ex.realCount} câu` : ""}</div>
+                          </div>
+                          <button type="button" onclick="window.AccessCtrl.adminToggleExamPerm('${em}', '${escapeHtml(ex.examId)}')"
+                            class="yg-perm-switch shrink-0 ${isOn ? "is-on" : ""}">
+                            <span>${isOn ? (zh ? "🔓 已开放" : "🔓 Đã mở") : (zh ? "🧋 已锁定" : "🧋 Đang khóa")}</span>
+                            <span class="yg-sw-track"><span class="yg-sw-knob"></span></span>
+                          </button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+        body.innerHTML = `
+          <div class="p-3 rounded-2xl bg-paperWarm border border-bambooLine flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-inkCharcoal text-sm truncate" data-keep-vi="true">${escapeHtml(m.fullName || email)}</div>
+              <div class="text-[11px] text-stone-500 font-mono break-all">${em}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-950 text-[11px] font-black shrink-0">
+              🧋 ${zh ? `已开 ${unlockedCount} / ${catalog.length} 套` : `Đã mở ${unlockedCount} / ${catalog.length} đề`}
+            </span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
+            💡 ${zh
+              ? "自学用户每级别仅免费做第 1 套样卷。收到奶茶费后，老师直接点下方对应试卷开关即可即时开通，系统会自动保存并发送铃铛通知给对方！"
+              : "Người ngoài mỗi cấp độ chỉ miễn phí <b>đề mẫu #1</b>. Sau khi bạn ấy gửi phí trà sữa, thầy chỉ cần gạt công tắc từng đề bên dưới là mở ngay lập tức và báo chuông tự động cho bạn ấy!"
+            }
+          </div>
+
+          ${catalog.length > 0 ? `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="window.AccessCtrl.adminBulkExamPerms('${em}', 'unlock_all')"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] cursor-pointer transition">
+                🔓 ${zh ? "一键全开已上传模拟卷" : "Mở tất cả đề đã up"}
+              </button>
+              <button type="button" onclick="window.AccessCtrl.adminBulkExamPerms('${em}', 'lock_all')"
+                class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-extrabold text-[11px] cursor-pointer transition">
+                🔒 ${zh ? "关闭所有单套考场" : "Khóa lại tất cả đề lẻ"}
+              </button>
+            </div>
+          ` : ""}
+
+          <div class="space-y-2.5">${groupsHtml}</div>
+
+          <div class="flex justify-end pt-2 border-t border-bambooLine">
+            <button type="button" onclick="window.AccessCtrl.closeExamUnlockModal()"
+              class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs cursor-pointer transition">
+              ${zh ? "完成关闭" : "Xong"}
+            </button>
+          </div>
+        `;
+        modal.classList.remove("hidden");
+      }
+
+      function closeExamUnlockModal() {
+        const modal = document.getElementById("admin-exam-unlock-modal");
+        if (modal) modal.classList.add("hidden");
+        state.admin.examUnlockTargetEmail = "";
+      }
+
+      async function adminToggleExamPerm(email, examId) {
+        const m = state.admin.members.find(x => x.email === email);
+        if (!m || m.tier === "STUDENT" || m.tier === "ADMIN") return;
+        const permKey = makeExamPermKey(examId);
+        if (!permKey) return;
+        const cur = Array.isArray(m.perms) ? m.perms.slice() : [];
+        const idx = cur.indexOf(permKey);
+        const turningOn = idx === -1;
+        if (turningOn) cur.push(permKey);
+        else cur.splice(idx, 1);
+        m.perms = cur;
+        renderAdminMembersTable();
+        if (state.admin.examUnlockTargetEmail === email) openExamUnlockModal(email);
+        const label = formatExamPermShort(permKey);
+        const ok = await adminSaveMemberPatch(
+          email,
+          {
+            perms: cur,
+            notifyUnlock: turningOn,
+            notifyText: turningOn ? `Thầy Toàn vừa mở khóa đề thi ${label} cho tài khoản của bạn! Chúc bạn làm bài thật tốt nhé 🧋` : ""
+          },
+          `${turningOn ? "🔓 Đã mở đề" : "🔒 Đã khóa đề"} ${label} cho ${m.fullName || email}`
+        );
+        if (ok && state.admin.examUnlockTargetEmail === email) openExamUnlockModal(email);
+      }
+
+      async function adminBulkExamPerms(email, mode) {
+        const m = state.admin.members.find(x => x.email === email);
+        if (!m || m.tier === "STUDENT" || m.tier === "ADMIN") return;
+        const catalog = getPaidExamCatalogSafe();
+        const baseFeaturePerms = (Array.isArray(m.perms) ? m.perms : []).filter(p => !isExamPermKey(p));
+        const nextPerms = mode === "unlock_all"
+          ? Array.from(new Set([...baseFeaturePerms, ...catalog.map(ex => ex.permKey)]))
+          : baseFeaturePerms;
+        m.perms = nextPerms;
+        renderAdminMembersTable();
+        if (state.admin.examUnlockTargetEmail === email) openExamUnlockModal(email);
+        const turningOn = mode === "unlock_all";
+        const ok = await adminSaveMemberPatch(
+          email,
+          {
+            perms: nextPerms,
+            notifyUnlock: turningOn,
+            notifyText: turningOn ? "Thầy Toàn vừa mở khóa toàn bộ các đề thi thử đã cập nhật cho tài khoản của bạn! Chúc bạn ôn thi thật tốt nhé 🧋" : ""
+          },
+          turningOn ? `🔓 Đã mở toàn bộ ${catalog.length} đề thi lẻ cho ${m.fullName || email}!` : `🔒 Đã khóa lại toàn bộ đề thi lẻ của ${m.fullName || email}.`
+        );
+        if (ok && state.admin.examUnlockTargetEmail === email) openExamUnlockModal(email);
       }
 
       // ==================== MODAL CẤM ĐĂNG BÀI (MUTE) ====================
@@ -37737,9 +38218,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (muteModal && !muteModal.classList.contains("hidden") && state.admin.muteTargetEmail) {
           openMuteModal(state.admin.muteTargetEmail);
         }
+        const examUnlockModal = document.getElementById("admin-exam-unlock-modal");
+        if (examUnlockModal && !examUnlockModal.classList.contains("hidden") && state.admin.examUnlockTargetEmail) {
+          openExamUnlockModal(state.admin.examUnlockTargetEmail);
+        }
         const lockModal = document.getElementById("access-lock-modal");
         if (lockModal && !lockModal.classList.contains("hidden") && state.currentLockFeature) {
-          window.openAccessLockModal(state.currentLockFeature);
+          window.openAccessLockModal(state.currentLockFeature, state.currentLockMeta);
         }
       }
 
@@ -37760,6 +38245,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         getState: () => state.myAccess,
         tabToFeature,
         hasAccess,
+        canAccessExam,
+        isPaidExamIndividuallyUnlocked,
         hasPermissionOnly,
         needsHsk4Gate,
         meetsHsk4Requirement,
@@ -37787,6 +38274,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         adminResetMemberPassword,
         adminEditNote,
         adminTogglePerm,
+        openExamUnlockModal,
+        closeExamUnlockModal,
+        adminToggleExamPerm,
+        adminBulkExamPerms,
         openMuteModal,
         closeMuteModal,
         submitMuteAction,
