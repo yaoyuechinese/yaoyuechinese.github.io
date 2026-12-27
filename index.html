@@ -1313,6 +1313,151 @@
       border-top: 1px solid rgba(253, 230, 138, 0.28);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.24);
     }
+
+    /* ===== Ô ĐIỀN TỰ (田字格) DẠNG BÀI CHỌN NÉT / BỘ THỦ CÒN THIẾU (HSK 3.0) ===== */
+    .tzg-word {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: nowrap;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #2F7A9C;
+      background: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .tzg-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      border-right: 1.5px solid #2F7A9C;
+    }
+    .tzg-cell:last-child { border-right: none; }
+    .tzg-py {
+      height: 22px;
+      line-height: 21px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E3A5F;
+      background: #F0F9FF;
+      border-bottom: 1.5px solid #2F7A9C;
+      padding: 0 4px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .tzg-sm .tzg-py { height: 19px; line-height: 18px; font-size: 10.5px; }
+    .tzg-lg .tzg-py { height: 25px; line-height: 24px; font-size: 13.5px; }
+    .tzg-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      overflow: hidden;
+    }
+    .tzg-sm .tzg-box { width: 52px; height: 52px; }
+    .tzg-lg .tzg-box { width: 82px; height: 82px; }
+    .tzg-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(59, 130, 166, 0.28) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(59, 130, 166, 0.28) 50%, transparent calc(50% + 0.5px));
+    }
+    .tzg-char {
+      position: relative;
+      z-index: 2;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "Songti SC", serif;
+      font-size: 46px;
+      line-height: 1;
+      font-weight: 600;
+      color: #1F2937;
+    }
+    .tzg-sm .tzg-char { font-size: 35px; }
+    .tzg-lg .tzg-char { font-size: 56px; }
+    .tzg-cell-target .tzg-box { background: #FFFDF5; }
+    .tzg-cell-solved .tzg-box { background: #ECFDF5; }
+    .tzg-cell-solved .tzg-char { color: #047857; animation: tzgPop 0.34s ease-out; }
+    @keyframes tzgPop {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .tzg-part {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "Songti SC", serif;
+      color: #1F2937;
+      line-height: 1;
+      font-weight: 600;
+    }
+    .tzg-slot {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.8px dashed #D97706;
+      background: rgba(254, 243, 199, 0.65);
+      border-radius: 6px;
+      color: #B45309;
+      font-weight: 900;
+      font-size: 13px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+    .tzg-sm .tzg-slot { font-size: 11px; border-width: 1.5px; border-radius: 5px; }
+    .tzg-lg .tzg-slot { font-size: 15px; }
+    /* Layout R: giữ trái, thiếu phải (vd: 什 = 亻 + ?) */
+    .tzg-lay-R .tzg-part { left: 2%; top: 8%; width: 46%; height: 84%; font-size: 40px; transform: scaleX(0.84); }
+    .tzg-lay-R .tzg-slot { right: 7%; top: 14%; width: 44%; height: 72%; }
+    .tzg-sm .tzg-lay-R .tzg-part { font-size: 31px; }
+    .tzg-lg .tzg-lay-R .tzg-part { font-size: 48px; }
+    /* Layout L: thiếu trái, giữ phải (vd: 没 = ? + 殳) */
+    .tzg-lay-L .tzg-slot { left: 7%; top: 14%; width: 38%; height: 72%; }
+    .tzg-lay-L .tzg-part { right: 3%; top: 8%; width: 54%; height: 84%; font-size: 39px; transform: scaleX(0.88); }
+    .tzg-sm .tzg-lay-L .tzg-part { font-size: 30px; }
+    .tzg-lg .tzg-lay-L .tzg-part { font-size: 47px; }
+    /* Layout B: giữ trên, thiếu dưới (vd: 字 = 宀 + ?) */
+    .tzg-lay-B .tzg-part { left: 6%; top: 2%; width: 88%; height: 42%; font-size: 36px; transform: scaleY(0.84); }
+    .tzg-lay-B .tzg-slot { left: 16%; bottom: 8%; width: 68%; height: 46%; }
+    .tzg-sm .tzg-lay-B .tzg-part { font-size: 27px; }
+    .tzg-lg .tzg-lay-B .tzg-part { font-size: 44px; }
+    /* Layout T: thiếu trên, giữ dưới (vd: 草 = ? + 早) */
+    .tzg-lay-T .tzg-slot { left: 16%; top: 7%; width: 68%; height: 36%; }
+    .tzg-lay-T .tzg-part { left: 8%; bottom: 5%; width: 84%; height: 50%; font-size: 34px; transform: scaleY(0.86); }
+    .tzg-sm .tzg-lay-T .tzg-part { font-size: 26px; }
+    .tzg-lg .tzg-lay-T .tzg-part { font-size: 42px; }
+    /* Layout E_MEN: giữ khung 门, thiếu ruột bên trong (vd: 间 = 门 + 日) */
+    .tzg-lay-E_MEN .tzg-part { inset: 0; font-size: 50px; }
+    .tzg-lay-E_MEN .tzg-slot { left: 28%; top: 34%; width: 44%; height: 46%; }
+    .tzg-sm .tzg-lay-E_MEN .tzg-part { font-size: 38px; }
+    .tzg-lg .tzg-lay-E_MEN .tzg-part { font-size: 60px; }
+    /* Layout E_ZOU: giữ 辶 dưới-trái, thiếu phần trên-phải (vd: 这 = 辶 + 文) */
+    .tzg-lay-E_ZOU .tzg-part { left: 2%; bottom: 2%; width: 92%; height: 92%; font-size: 50px; justify-content: flex-start; align-items: flex-end; padding-left: 3px; }
+    .tzg-lay-E_ZOU .tzg-slot { right: 10%; top: 12%; width: 48%; height: 50%; }
+    .tzg-sm .tzg-lay-E_ZOU .tzg-part { font-size: 38px; }
+    .tzg-lg .tzg-lay-E_ZOU .tzg-part { font-size: 60px; }
+    /* Layout E_GUANG: giữ 广 / 户 / 疒 trên-trái, thiếu góc dưới-phải (vd: 店 / 房 / 病) */
+    .tzg-lay-E_GUANG .tzg-part { inset: 0; font-size: 50px; }
+    .tzg-lay-E_GUANG .tzg-slot { right: 11%; bottom: 10%; width: 48%; height: 50%; }
+    .tzg-sm .tzg-lay-E_GUANG .tzg-part { font-size: 38px; }
+    .tzg-lg .tzg-lay-E_GUANG .tzg-part { font-size: 60px; }
+    /* Layout E_KOU: giữ 囗 bao ngoài, thiếu bên trong (vd: 国 = 囗 + 玉) */
+    .tzg-lay-E_KOU .tzg-part { inset: 0; font-size: 54px; }
+    .tzg-lay-E_KOU .tzg-slot { left: 24%; top: 24%; width: 52%; height: 52%; }
+    .tzg-sm .tzg-lay-E_KOU .tzg-part { font-size: 41px; }
+    .tzg-lg .tzg-lay-E_KOU .tzg-part { font-size: 64px; }
   </style>
   <canvas id="vn-holiday-canvas" class="hidden" aria-hidden="true"></canvas>
   <div id="vn-holiday-frame" class="hidden" aria-hidden="true"></div>
@@ -1654,8 +1799,8 @@
                   <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'ai_chat'))"
                     class="flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
                     <span class="flex items-center gap-2 min-w-0">
-                      <span class="text-base leading-none">🤖</span>
-                      <span class="truncate">Trò Chuyện AI</span>
+                      <span class="text-base leading-none">🐝</span>
+                      <span class="truncate">Trò Chuyện Diệu Diệu</span>
                     </span>
                     <span data-lock-badge="ai_chat" class="hidden text-[10px] shrink-0">🔒</span>
                   </button>
@@ -1871,8 +2016,8 @@
       </button>
       <button onclick="switchMainTab('ai_chat')" id="tab-btn-ai_chat"
         class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
-        <i class="fa-solid fa-robot text-lanternRed"></i>
-        <span>Trò Chuyện AI</span>
+        <span class="text-sm leading-none">🐝</span>
+        <span>Chat Diệu Diệu</span>
         <span data-lock-badge="ai_chat" class="hidden text-[10px]">🔒</span>
       </button>
       <button onclick="switchMainTab('progress')" id="tab-btn-progress"
@@ -1937,7 +2082,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-white"><span>📚 Mục Lục Chương Trình Học HSK 1 – HSK 7-9</span></h2>
-            <p class="text-xs text-emerald-50 mt-1"><span>HSK 1–3 mở tự do; từ HSK 4 trở lên cần học đều mỗi ngày &amp; ôn nhớ cấp trước (hoặc vượt bài đánh giá năng lực 6 kỹ năng) để mở khóa.</span></p>
+            <p class="text-xs text-emerald-50 mt-1"><span>HSK 1–3 mở tự do; từ HSK 4 trở lên cần giữ chuỗi học &amp; ôn nhớ cấp trước (hoặc vượt bài đánh giá năng lực 7 kỹ năng) để mở khóa.</span></p>
           </div>
           <button type="button" onclick="openDailyShareToWall()" class="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition cursor-pointer shrink-0">
             <span>📤 Chia sẻ tiến trình hôm nay</span>
@@ -1999,7 +2144,7 @@
         <button onclick="switchMainTab('practice')" class="scroll-card rounded-3xl p-6 text-left hover:scale-[1.01] transition space-y-2 border-2 border-amber-300">
           <div class="text-3xl">✍️</div>
           <div class="text-lg font-extrabold text-inkCharcoal"><span>Góc Luyện Tập Đa Chế Độ</span></div>
-          <p class="text-xs text-stone-600">Flashcard 3D, Trắc nghiệm, Ghép cặp, Điền câu, Nghe chép chính tả, Thanh điệu, Dịch Việt–Trung, Từ loại, Sổ tay từ hay sai, Thi 60s.</p>
+          <p class="text-xs text-stone-600">Flashcard 3D, Trắc nghiệm, Chọn nét còn thiếu (HSK 3.0), Ghép cặp, Điền câu, Nghe chép chính tả, Thanh điệu, Dịch Việt–Trung, Từ loại, Sổ tay từ hay sai, Thi 60s.</p>
         </button>
         <button onclick="switchMainTab('games')" class="scroll-card rounded-3xl p-6 text-left hover:scale-[1.01] transition space-y-2 border-2 border-amber-300">
           <div class="text-3xl">🏮</div>
@@ -2071,8 +2216,8 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="practice-mode-grid">
-        <!-- 10 Mode Cards rendered by JS -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2" id="practice-mode-grid">
+        <!-- 11 Mode Cards rendered by JS -->
       </div>
 
       <div id="practice-arena" class="scroll-card rounded-3xl p-4 sm:p-8 min-h-[410px] flex flex-col justify-center">
@@ -2370,19 +2515,19 @@
       <div class="farm-wood-panel text-paper p-5 sm:p-6 rounded-3xl flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1 max-w-2xl">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300 text-amber-200 text-[11px] font-extrabold">AI 中文口语陪练 • HSK 1–9</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300 text-amber-200 text-[11px] font-extrabold">Luyện Giao Tiếp Cùng Ong Diệu Diệu • HSK 1–9</span>
             <span id="yg-ai-mode-badge" class="px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-200/50 text-amber-100 text-[11px] font-bold">Chế độ Demo</span>
           </div>
-          <h2 class="text-lg sm:text-2xl font-black text-white">🤖 Trò Chuyện Với AI Bằng Tiếng Trung</h2>
+          <h2 class="text-lg sm:text-2xl font-black text-white">🐝 Trò Chuyện Với Diệu Diệu Bằng Tiếng Trung</h2>
           <p class="text-xs sm:text-sm text-amber-50/95 leading-relaxed">
-            Luyện phản xạ giao tiếp tiếng Trung theo đúng trình độ HSK 1–9, tự động sửa lỗi ngữ pháp – gợi ý cách nói địa phương và chấm vận dụng từ vựng mục tiêu.
+            Luyện phản xạ giao tiếp tiếng Trung cùng bé ong Diệu Diệu theo đúng trình độ HSK 1–9, tùy chọn 3 phong cách đồng hành, chủ động bật tắt gợi ý sửa lỗi và chấm vận dụng từ vựng mục tiêu.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="toggleYgAiKeyPanel()" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-black/50 text-amber-200 border border-amber-300/50 text-xs font-extrabold transition">
+          <button type="button" onclick="toggleYgAiKeyPanel()" class="px-3.5 py-2 rounded-xl bg-black/35 hover:bg-black/50 text-amber-200 border border-amber-300/50 text-xs font-extrabold transition cursor-pointer">
             ⚙️ Cấu hình API Key
           </button>
-          <button type="button" onclick="resetYgAiConversation()" class="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">
+          <button type="button" onclick="resetYgAiConversation()" class="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition cursor-pointer">
             🔄 Hội thoại mới
           </button>
         </div>
@@ -2391,8 +2536,8 @@
       <!-- Khung cấu hình API Key thu gọn -->
       <div id="yg-ai-key-panel" class="hidden scroll-card rounded-2xl p-4 border-2 border-amber-300 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-extrabold text-xs sm:text-sm text-lanternDark">🔑 Nhập Gemini API Key để bật AI hội thoại trực tuyến</span>
-          <button type="button" onclick="toggleYgAiKeyPanel()" class="text-xs font-bold text-stone-500 hover:text-inkCharcoal">Đóng ✕</button>
+          <span class="font-extrabold text-xs sm:text-sm text-lanternDark">🔑 Nhập Gemini API Key để bật Diệu Diệu hội thoại trực tuyến</span>
+          <button type="button" onclick="toggleYgAiKeyPanel()" class="text-xs font-bold text-stone-500 hover:text-inkCharcoal cursor-pointer">Đóng ✕</button>
         </div>
         <p class="text-xs text-stone-600">
           Key được lưu cục bộ trên trình duyệt của bạn (dùng chung với mục Quản trị nếu đã nhập). Để trống nếu bạn chỉ muốn dùng thử chế độ Demo.
@@ -2400,8 +2545,8 @@
         <div class="flex flex-wrap gap-2">
           <input id="yg-ai-apikey-input" type="password" placeholder="Dán Gemini API Key (AIzaSy...)..."
             class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs font-mono focus:outline-none focus:border-lanternRed" />
-          <button type="button" onclick="saveYgAiApiKey()" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow">
-            Lưu & Kích hoạt AI
+          <button type="button" onclick="saveYgAiApiKey()" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow cursor-pointer">
+            Lưu &amp; Kích hoạt
           </button>
         </div>
       </div>
@@ -2434,33 +2579,37 @@
               <option value="Du lịch, sân bay & hỏi đường (旅游与问路)">✈️ Du lịch & Hỏi đường (旅游与问路)</option>
               <option value="Luyện phỏng vấn & thi nói HSKK (HSKK口语模拟)">🎙️ Mô phỏng thi nói HSKK (口语模拟)</option>
               <option value="Công sở & đàm phán thương mại (职场与商务)">💼 Công sở & Thương mại (职场与商务)</option>
-              <option value="Thảo luận xã hội, văn hóa & AI (热点与学术讨论)">📰 Thảo luận xã hội & Học thuật (深度讨论)</option>
+              <option value="Thảo luận xã hội, văn hóa & công nghệ (热点与学术讨论)">📰 Thảo luận xã hội & Học thuật (深度讨论)</option>
             </select>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-xs font-extrabold text-lanternDark block">🧑‍🏫 Phong cách phản hồi của AI</label>
+            <label class="text-xs font-extrabold text-lanternDark block">🐝 Phong cách của Diệu Diệu</label>
             <select id="yg-ai-persona" onchange="onYgAiConfigChange()"
               class="w-full px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs sm:text-sm font-bold text-inkCharcoal focus:outline-none focus:border-lanternRed">
-              <option value="tutor">🧑‍🏫 Gia sư thân thiện (Sửa lỗi nhẹ nhàng, khích lệ)</option>
-              <option value="examiner">📝 Giám khảo HSKK (Chấm điểm & nhận xét sát đề)</option>
-              <option value="native">🗣️ Bạn bản xứ (Khẩu ngữ tự nhiên, gợi ý 地道表达)</option>
+              <option value="tutor">🐝 Gia sư Diệu Diệu (Sửa lỗi nhẹ nhàng, khích lệ)</option>
+              <option value="examiner">🎓 Giám khảo Diệu Diệu (Chấm HSKK &amp; nhận xét sát đề)</option>
+              <option value="native">🧋 Diệu Diệu bản xứ (Khẩu ngữ tự nhiên, lối nói địa phương)</option>
             </select>
           </div>
 
-          <!-- Tùy chọn hiển thị -->
-          <div class="p-3 rounded-2xl bg-paperWarm/80 border border-bambooLine space-y-2 text-xs font-bold text-inkCharcoal">
-            <label class="flex items-center justify-between cursor-pointer">
-              <span>Hiện phiên âm (Pinyin)</span>
-              <input id="yg-ai-opt-pinyin" type="checkbox" checked onchange="toggleYgAiDisplay('pinyin', this.checked)" class="accent-lanternRed w-4 h-4" />
+          <!-- Tùy chọn hiển thị (mặc định TẮT để học viên chủ động bật khi cần) -->
+          <div class="px-3.5 py-2 rounded-2xl bg-paperWarm/80 border border-bambooLine divide-y divide-dashed divide-bambooLine/70 text-xs font-bold text-inkCharcoal">
+            <label class="flex items-center justify-between gap-2.5 py-2 min-h-[34px] leading-none cursor-pointer">
+              <span class="leading-snug">Hiện phiên âm (Pinyin)</span>
+              <input id="yg-ai-opt-pinyin" type="checkbox" onchange="toggleYgAiDisplay('pinyin', this.checked)" class="accent-lanternRed w-4 h-4 shrink-0 cursor-pointer" />
             </label>
-            <label class="flex items-center justify-between cursor-pointer">
-              <span>Hiện bản dịch tiếng Việt</span>
-              <input id="yg-ai-opt-vi" type="checkbox" checked onchange="toggleYgAiDisplay('vi', this.checked)" class="accent-lanternRed w-4 h-4" />
+            <label class="flex items-center justify-between gap-2.5 py-2 min-h-[34px] leading-none cursor-pointer">
+              <span class="leading-snug">Hiện bản dịch tiếng Việt</span>
+              <input id="yg-ai-opt-vi" type="checkbox" onchange="toggleYgAiDisplay('vi', this.checked)" class="accent-lanternRed w-4 h-4 shrink-0 cursor-pointer" />
             </label>
-            <label class="flex items-center justify-between cursor-pointer">
-              <span>Tự động đọc câu AI trả lời 🔊</span>
-              <input id="yg-ai-opt-autospeak" type="checkbox" checked class="accent-lanternRed w-4 h-4" />
+            <label class="flex items-center justify-between gap-2.5 py-2 min-h-[34px] leading-none cursor-pointer">
+              <span class="leading-snug">Tự động đọc câu Diệu Diệu trả lời 🔊</span>
+              <input id="yg-ai-opt-autospeak" type="checkbox" class="accent-lanternRed w-4 h-4 shrink-0 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2.5 py-2 min-h-[34px] leading-none cursor-pointer">
+              <span class="leading-snug">Hiện gợi ý sửa lỗi &amp; nâng cấp 💡</span>
+              <input id="yg-ai-opt-feedback" type="checkbox" onchange="toggleYgAiDisplay('feedback', this.checked)" class="accent-lanternRed w-4 h-4 shrink-0 cursor-pointer" />
             </label>
           </div>
 
@@ -6475,10 +6624,10 @@
     // 5. BỘ LỌC, MỤC LỤC HSK 1–9 & PHÂN TRANG KHO TỪ VỰNG
     // =========================================================================
     const HSK_UNLOCK_RULES = {
-      "HSK 4":   { prev: "HSK 3", reqWords: 25, reqDays: 2 },
-      "HSK 5":   { prev: "HSK 4", reqWords: 35, reqDays: 4 },
-      "HSK 6":   { prev: "HSK 5", reqWords: 45, reqDays: 6 },
-      "HSK 7-9": { prev: "HSK 6", reqWords: 55, reqDays: 8 }
+      "HSK 4":   { prev: "HSK 3", reqWords: 120, reqDays: 14 },
+      "HSK 5":   { prev: "HSK 4", reqWords: 180, reqDays: 21 },
+      "HSK 6":   { prev: "HSK 5", reqWords: 250, reqDays: 30 },
+      "HSK 7-9": { prev: "HSK 6", reqWords: 350, reqDays: 45 }
     };
 
     function getHskLevelUnlockStatus(lvl) {
@@ -6491,16 +6640,18 @@
       const rule = HSK_UNLOCK_RULES[lvl];
       if (!rule) return { unlocked: true, reason: "open" };
       const prevMastered = allVocab.filter(w => w.level === rule.prev && userProgress.masteredIds.includes(w.id)).length;
-      const totalStudyDays = getTotalCompletedStudyDays();
-      if (prevMastered >= rule.reqWords && totalStudyDays >= rule.reqDays) {
+      const curStreak = Number((userProgress.streak && userProgress.streak.current) || 0);
+      const bestStreak = Number((userProgress.streak && userProgress.streak.longest) || 0);
+      const streakDays = Math.max(curStreak, bestStreak);
+      if (prevMastered >= rule.reqWords && streakDays >= rule.reqDays) {
         if (!Array.isArray(userProgress.unlockedHskLevels)) userProgress.unlockedHskLevels = ["HSK 1", "HSK 2", "HSK 3"];
         if (!userProgress.unlockedHskLevels.includes(lvl)) {
           userProgress.unlockedHskLevels.push(lvl);
           saveProgress();
         }
-        return { unlocked: true, reason: "earned", ...rule, prevMastered, totalStudyDays };
+        return { unlocked: true, reason: "earned", ...rule, prevMastered, totalStudyDays: streakDays, streakDays };
       }
-      return { unlocked: false, ...rule, prevMastered, totalStudyDays };
+      return { unlocked: false, ...rule, prevMastered, totalStudyDays: streakDays, streakDays };
     }
 
     let currentHskIndexGroup = "root"; // "root" (2 khung lớn) | "1_6" | "7_9"
@@ -10017,19 +10168,658 @@
     }
 
     // =========================================================================
-    // 7. HỆ THỐNG 10 CHẾ ĐỘ LUYỆN TẬP TOÀN DIỆN
+    // 6.9 HỆ THỐNG CHỌN NÉT / BỘ THỦ CÒN THIẾU CHUẨN HSK 3.0 (DÙNG TOÀN WEB)
+    // =========================================================================
+    window.MissingStrokeEngine = (function () {
+      // [keep, miss, layout] — 250+ chữ Hán HSK 1–9 đã kiểm chứng cấu trúc bộ thủ
+      // layout: R(giữ trái, thiếu phải), L(thiếu trái, giữ phải), B(giữ trên, thiếu dưới),
+      //         T(thiếu trên, giữ dưới), E_MEN(门+ruột), E_ZOU(辶+phần trên-phải),
+      //         E_GUANG(广/户/疒+phần dưới-phải), E_KOU(囗+ruột)
+      const CHAR_PARTS = {
+        // Kinh điển HSK 3.0 & HSK 1–2
+        "什": ["亻", "十", "R"], "字": ["宀", "子", "B"], "这": ["辶", "文", "E_ZOU"],
+        "间": ["门", "日", "E_MEN"], "时": ["日", "寸", "R"], "没": ["殳", "氵", "L"],
+        "好": ["女", "子", "R"], "妈": ["女", "马", "R"], "妹": ["女", "未", "R"],
+        "姐": ["女", "且", "R"], "她": ["也", "女", "L"], "他": ["也", "亻", "L"],
+        "们": ["亻", "门", "R"], "你": ["亻", "尔", "R"], "住": ["亻", "主", "R"],
+        "作": ["亻", "乍", "R"], "休": ["亻", "木", "R"], "体": ["亻", "本", "R"],
+        "件": ["亻", "牛", "R"], "位": ["亻", "立", "R"], "但": ["亻", "旦", "R"],
+        "低": ["亻", "氐", "R"], "便": ["亻", "更", "R"], "信": ["亻", "言", "R"],
+        "像": ["亻", "象", "R"], "保": ["亻", "呆", "R"], "借": ["亻", "昔", "R"],
+        "停": ["亻", "亭", "R"], "价": ["亻", "介", "R"], "份": ["亻", "分", "R"],
+        "传": ["亻", "专", "R"], "任": ["亻", "壬", "R"], "优": ["亻", "尤", "R"],
+        "值": ["亻", "直", "R"], "明": ["日", "月", "R"], "晴": ["青", "日", "L"],
+        "晚": ["日", "免", "R"], "昨": ["日", "乍", "R"], "暖": ["日", "爰", "R"],
+        "暗": ["日", "音", "R"], "映": ["日", "央", "R"], "早": ["日", "十", "B"],
+        "星": ["日", "生", "B"], "请": ["青", "讠", "L"], "清": ["青", "氵", "L"],
+        "情": ["青", "忄", "L"], "精": ["青", "米", "L"], "静": ["青", "争", "R"],
+        "话": ["讠", "舌", "R"], "语": ["讠", "吾", "R"], "读": ["讠", "卖", "R"],
+        "说": ["讠", "兑", "R"], "谢": ["讠", "射", "R"], "认": ["讠", "人", "R"],
+        "识": ["讠", "只", "R"], "记": ["讠", "己", "R"], "讲": ["讠", "井", "R"],
+        "让": ["讠", "上", "R"], "课": ["讠", "果", "R"], "试": ["讠", "式", "R"],
+        "词": ["讠", "司", "R"], "论": ["讠", "仑", "R"], "议": ["讠", "义", "R"],
+        "访": ["讠", "方", "R"], "证": ["讠", "正", "R"], "评": ["讠", "平", "R"],
+        "许": ["讠", "午", "R"], "计": ["讠", "十", "R"], "订": ["讠", "丁", "R"],
+        "设": ["讠", "殳", "R"], "诚": ["讠", "成", "R"], "详": ["讠", "羊", "R"],
+        "调": ["讠", "周", "R"], "谈": ["讠", "炎", "R"], "诉": ["讠", "斥", "R"],
+        "误": ["讠", "吴", "R"], "汉": ["氵", "又", "R"], "河": ["氵", "可", "R"],
+        "海": ["氵", "每", "R"], "洗": ["氵", "先", "R"], "活": ["舌", "氵", "L"],
+        "法": ["氵", "去", "R"], "洋": ["氵", "羊", "R"], "汽": ["氵", "气", "R"],
+        "油": ["氵", "由", "R"], "泪": ["氵", "目", "R"], "泳": ["氵", "永", "R"],
+        "浪": ["氵", "良", "R"], "江": ["氵", "工", "R"], "湖": ["氵", "胡", "R"],
+        "注": ["氵", "主", "R"], "治": ["氵", "台", "R"], "济": ["氵", "齐", "R"],
+        "消": ["氵", "肖", "R"], "演": ["氵", "寅", "R"], "淡": ["氵", "炎", "R"],
+        "测": ["氵", "则", "R"], "泡": ["氵", "包", "R"], "汁": ["氵", "十", "R"],
+        "汗": ["氵", "干", "R"], "沙": ["氵", "少", "R"], "润": ["氵", "闰", "R"],
+        "潮": ["氵", "朝", "R"], "源": ["氵", "原", "R"], "渐": ["氵", "斩", "R"],
+        "打": ["扌", "丁", "R"], "找": ["扌", "戈", "R"], "把": ["扌", "巴", "R"],
+        "拉": ["扌", "立", "R"], "拍": ["扌", "白", "R"], "抱": ["扌", "包", "R"],
+        "推": ["扌", "隹", "R"], "接": ["扌", "妾", "R"], "换": ["扌", "奂", "R"],
+        "排": ["扌", "非", "R"], "提": ["扌", "是", "R"], "招": ["扌", "召", "R"],
+        "指": ["扌", "旨", "R"], "按": ["扌", "安", "R"], "护": ["扌", "户", "R"],
+        "抗": ["扌", "亢", "R"], "技": ["扌", "支", "R"], "批": ["扌", "比", "R"],
+        "折": ["扌", "斤", "R"], "抓": ["扌", "爪", "R"], "投": ["扌", "殳", "R"],
+        "抽": ["扌", "由", "R"], "担": ["扌", "旦", "R"], "拾": ["扌", "合", "R"],
+        "持": ["扌", "寺", "R"], "授": ["扌", "受", "R"], "控": ["扌", "空", "R"],
+        "挥": ["扌", "军", "R"], "挺": ["扌", "廷", "R"], "振": ["扌", "辰", "R"],
+        "损": ["扌", "员", "R"], "吃": ["口", "乞", "R"], "吧": ["口", "巴", "R"],
+        "吗": ["口", "马", "R"], "呢": ["口", "尼", "R"], "听": ["口", "斤", "R"],
+        "味": ["口", "未", "R"], "和": ["口", "禾", "L"], "唱": ["口", "昌", "R"],
+        "响": ["口", "向", "R"], "员": ["口", "贝", "B"], "叶": ["口", "十", "R"],
+        "吸": ["口", "及", "R"], "吹": ["口", "欠", "R"], "呼": ["口", "乎", "R"],
+        "咬": ["口", "交", "R"], "咱": ["口", "自", "R"], "叹": ["口", "又", "R"],
+        "吵": ["口", "少", "R"], "林": ["木", "木", "R"], "杯": ["木", "不", "R"],
+        "校": ["木", "交", "R"], "样": ["木", "羊", "R"], "椅": ["木", "奇", "R"],
+        "机": ["木", "几", "R"], "村": ["木", "寸", "R"], "材": ["木", "才", "R"],
+        "松": ["木", "公", "R"], "板": ["木", "反", "R"], "极": ["木", "及", "R"],
+        "枝": ["木", "支", "R"], "架": ["加", "木", "B"], "格": ["木", "各", "R"],
+        "根": ["木", "艮", "R"], "桥": ["木", "乔", "R"], "梅": ["木", "每", "R"],
+        "植": ["木", "直", "R"], "楼": ["木", "娄", "R"], "概": ["木", "既", "R"],
+        "模": ["木", "莫", "R"], "横": ["木", "黄", "R"], "标": ["木", "示", "R"],
+        "柱": ["木", "主", "R"], "案": ["安", "木", "B"], "李": ["木", "子", "B"],
+        // Trên - Dưới (T / B)
+        "安": ["宀", "女", "B"], "它": ["宀", "匕", "B"], "室": ["宀", "至", "B"],
+        "客": ["宀", "各", "B"], "完": ["宀", "元", "B"], "实": ["宀", "头", "B"],
+        "宝": ["宀", "玉", "B"], "宜": ["宀", "且", "B"], "宣": ["宀", "亘", "B"],
+        "寄": ["宀", "奇", "B"], "容": ["宀", "谷", "B"], "家": ["宀", "豕", "B"],
+        "守": ["宀", "寸", "B"], "宇": ["宀", "于", "B"], "宁": ["宀", "丁", "B"],
+        "宗": ["宀", "示", "B"], "草": ["早", "艹", "T"], "花": ["艹", "化", "B"],
+        "菜": ["艹", "采", "B"], "药": ["艹", "约", "B"], "苗": ["艹", "田", "B"],
+        "苦": ["艹", "古", "B"], "英": ["艹", "央", "B"], "艺": ["艹", "乙", "B"],
+        "若": ["艹", "右", "B"], "芳": ["艹", "方", "B"], "苹": ["艹", "平", "B"],
+        "蓝": ["艹", "监", "B"], "著": ["艹", "者", "B"], "落": ["艹", "洛", "B"],
+        "想": ["相", "心", "B"], "思": ["田", "心", "B"], "忘": ["亡", "心", "B"],
+        "意": ["音", "心", "B"], "念": ["今", "心", "B"], "您": ["你", "心", "B"],
+        "感": ["咸", "心", "B"], "志": ["士", "心", "B"], "忠": ["中", "心", "B"],
+        "怒": ["奴", "心", "B"], "恐": ["巩", "心", "B"], "态": ["太", "心", "B"],
+        "恋": ["亦", "心", "B"], "恩": ["因", "心", "B"], "息": ["自", "心", "B"],
+        "恶": ["亚", "心", "B"], "悲": ["非", "心", "B"], "患": ["串", "心", "B"],
+        "笔": ["⺮", "毛", "B"], "笑": ["⺮", "夭", "B"], "等": ["⺮", "寺", "B"],
+        "简": ["⺮", "间", "B"], "答": ["⺮", "合", "B"], "笨": ["⺮", "本", "B"],
+        "箱": ["⺮", "相", "B"], "篇": ["⺮", "扁", "B"], "男": ["田", "力", "B"],
+        "音": ["立", "日", "B"], "爸": ["父", "巴", "B"], "分": ["八", "刀", "B"],
+        "空": ["穴", "工", "B"], "究": ["穴", "九", "B"], "穿": ["穴", "牙", "B"],
+        "突": ["穴", "犬", "B"], "雷": ["雨", "田", "B"], "零": ["雨", "令", "B"],
+        "需": ["雨", "而", "B"], "雾": ["雨", "务", "B"], "露": ["雨", "路", "B"],
+        "卖": ["买", "十", "T"], "贺": ["加", "贝", "B"], "贫": ["分", "贝", "B"],
+        "货": ["化", "贝", "B"], "费": ["弗", "贝", "B"], "资": ["次", "贝", "B"],
+        "贸": ["卯", "贝", "B"], "全": ["人", "王", "B"], "会": ["人", "云", "B"],
+        "企": ["人", "止", "B"], "尖": ["小", "大", "B"], "尘": ["小", "土", "B"],
+        "拿": ["合", "手", "B"], "掌": ["尚", "手", "B"], "点": ["占", "灬", "B"],
+        "热": ["执", "灬", "B"], "照": ["昭", "灬", "B"], "熟": ["孰", "灬", "B"],
+        "烈": ["列", "灬", "B"], "煮": ["者", "灬", "B"], "熊": ["能", "灬", "B"],
+        // Bao quanh (E_MEN / E_GUANG / E_ZOU / E_KOU)
+        "问": ["门", "口", "E_MEN"], "闲": ["门", "木", "E_MEN"], "闪": ["门", "人", "E_MEN"],
+        "闭": ["门", "才", "E_MEN"], "闻": ["门", "耳", "E_MEN"], "闹": ["门", "市", "E_MEN"],
+        "阅": ["门", "兑", "E_MEN"], "闷": ["门", "心", "E_MEN"], "闯": ["门", "马", "E_MEN"],
+        "店": ["广", "占", "E_GUANG"], "座": ["广", "坐", "E_GUANG"], "床": ["广", "木", "E_GUANG"],
+        "底": ["广", "氐", "E_GUANG"], "府": ["广", "付", "E_GUANG"], "库": ["广", "车", "E_GUANG"],
+        "序": ["广", "予", "E_GUANG"], "庄": ["广", "土", "E_GUANG"], "庆": ["广", "大", "E_GUANG"],
+        "废": ["广", "发", "E_GUANG"], "庭": ["广", "廷", "E_GUANG"], "房": ["户", "方", "E_GUANG"],
+        "扇": ["户", "羽", "E_GUANG"], "肩": ["户", "月", "E_GUANG"], "病": ["疒", "丙", "E_GUANG"],
+        "痛": ["疒", "甬", "E_GUANG"], "疲": ["疒", "皮", "E_GUANG"], "疗": ["疒", "了", "E_GUANG"],
+        "近": ["辶", "斤", "E_ZOU"], "进": ["辶", "井", "E_ZOU"], "远": ["辶", "元", "E_ZOU"],
+        "还": ["辶", "不", "E_ZOU"], "送": ["辶", "关", "E_ZOU"], "过": ["辶", "寸", "E_ZOU"],
+        "边": ["辶", "力", "E_ZOU"], "达": ["辶", "大", "E_ZOU"], "运": ["辶", "云", "E_ZOU"],
+        "连": ["辶", "车", "E_ZOU"], "选": ["辶", "先", "E_ZOU"], "通": ["辶", "甬", "E_ZOU"],
+        "道": ["辶", "首", "E_ZOU"], "适": ["辶", "舌", "E_ZOU"], "迟": ["辶", "尺", "E_ZOU"],
+        "退": ["辶", "艮", "E_ZOU"], "逃": ["辶", "兆", "E_ZOU"], "透": ["辶", "秀", "E_ZOU"],
+        "速": ["辶", "束", "E_ZOU"], "造": ["辶", "告", "E_ZOU"], "迷": ["辶", "米", "E_ZOU"],
+        "遵": ["辶", "尊", "E_ZOU"], "避": ["辶", "辟", "E_ZOU"], "迁": ["辶", "千", "E_ZOU"],
+        "违": ["辶", "韦", "E_ZOU"], "返": ["辶", "反", "E_ZOU"], "述": ["辶", "术", "E_ZOU"],
+        "迫": ["辶", "白", "E_ZOU"], "递": ["辶", "弟", "E_ZOU"],
+        "国": ["囗", "玉", "E_KOU"], "园": ["囗", "元", "E_KOU"], "回": ["囗", "口", "E_KOU"],
+        "因": ["囗", "大", "E_KOU"], "困": ["囗", "木", "E_KOU"], "图": ["囗", "冬", "E_KOU"],
+        "团": ["囗", "才", "E_KOU"], "围": ["囗", "韦", "E_KOU"], "固": ["囗", "古", "E_KOU"],
+        "圈": ["囗", "卷", "E_KOU"],
+        // Bộ thủ thông dụng HSK 3–9 khác
+        "现": ["王", "见", "R"], "玩": ["王", "元", "R"], "球": ["王", "求", "R"],
+        "理": ["王", "里", "R"], "环": ["王", "不", "R"], "珠": ["王", "朱", "R"],
+        "钟": ["钅", "中", "R"], "铁": ["钅", "失", "R"], "银": ["钅", "艮", "R"],
+        "错": ["钅", "昔", "R"], "镜": ["钅", "竟", "R"], "针": ["钅", "十", "R"],
+        "钢": ["钅", "冈", "R"], "链": ["钅", "连", "R"], "销": ["钅", "肖", "R"],
+        "镇": ["钅", "真", "R"], "红": ["纟", "工", "R"], "绿": ["纟", "录", "R"],
+        "给": ["纟", "合", "R"], "结": ["纟", "吉", "R"], "级": ["纟", "及", "R"],
+        "纸": ["纟", "氏", "R"], "组": ["纟", "且", "R"], "约": ["纟", "勺", "R"],
+        "纪": ["纟", "己", "R"], "纯": ["纟", "屯", "R"], "纳": ["纟", "内", "R"],
+        "纷": ["纟", "分", "R"], "终": ["纟", "冬", "R"], "细": ["纟", "田", "R"],
+        "织": ["纟", "只", "R"], "绘": ["纟", "会", "R"], "绝": ["纟", "色", "R"],
+        "统": ["纟", "充", "R"], "绩": ["纟", "责", "R"], "绪": ["纟", "者", "R"],
+        "续": ["纟", "卖", "R"], "维": ["纟", "隹", "R"], "综": ["纟", "宗", "R"],
+        "编": ["纟", "扁", "R"], "缓": ["纟", "爰", "R"], "缩": ["纟", "宿", "R"],
+        "饭": ["饣", "反", "R"], "饮": ["饣", "欠", "R"], "馆": ["饣", "官", "R"],
+        "饿": ["饣", "我", "R"], "饱": ["饣", "包", "R"], "饼": ["饣", "并", "R"],
+        "忙": ["忄", "亡", "R"], "怕": ["忄", "白", "R"], "性": ["忄", "生", "R"],
+        "怪": ["忄", "圣", "R"], "怀": ["忄", "不", "R"], "怜": ["忄", "令", "R"],
+        "恰": ["忄", "合", "R"], "悔": ["忄", "每", "R"], "惜": ["忄", "昔", "R"],
+        "惯": ["忄", "贯", "R"], "愉": ["忄", "俞", "R"], "慢": ["忄", "曼", "R"],
+        "懂": ["忄", "董", "R"], "忆": ["忄", "乙", "R"], "忧": ["忄", "尤", "R"],
+        "悦": ["忄", "兑", "R"], "惊": ["忄", "京", "R"], "惨": ["忄", "参", "R"],
+        "慌": ["忄", "荒", "R"], "地": ["也", "土", "L"], "城": ["土", "成", "R"],
+        "坏": ["土", "不", "R"], "均": ["土", "匀", "R"], "址": ["土", "止", "R"],
+        "坡": ["土", "皮", "R"], "坦": ["土", "旦", "R"], "域": ["土", "或", "R"],
+        "堆": ["土", "隹", "R"], "填": ["土", "真", "R"], "境": ["土", "竟", "R"],
+        "增": ["土", "曾", "R"], "埋": ["土", "里", "R"], "烧": ["火", "尧", "R"],
+        "灯": ["火", "丁", "R"], "炒": ["火", "少", "R"], "烤": ["火", "考", "R"],
+        "烦": ["火", "页", "R"], "烟": ["火", "因", "R"], "煤": ["火", "某", "R"],
+        "爆": ["火", "暴", "R"], "眼": ["目", "艮", "R"], "睛": ["青", "目", "L"],
+        "睡": ["目", "垂", "R"], "盼": ["目", "分", "R"], "盯": ["目", "丁", "R"],
+        "睁": ["目", "争", "R"], "相": ["木", "目", "R"], "秋": ["禾", "火", "R"],
+        "种": ["禾", "中", "R"], "科": ["禾", "斗", "R"], "秒": ["禾", "少", "R"],
+        "租": ["禾", "且", "R"], "积": ["禾", "只", "R"], "称": ["禾", "尔", "R"],
+        "移": ["禾", "多", "R"], "程": ["禾", "呈", "R"], "税": ["禾", "兑", "R"],
+        "稳": ["禾", "急", "R"], "稿": ["禾", "高", "R"], "知": ["矢", "口", "R"],
+        "短": ["矢", "豆", "R"], "社": ["礻", "土", "R"], "祝": ["礻", "兄", "R"],
+        "神": ["礻", "申", "R"], "祖": ["礻", "且", "R"], "视": ["礻", "见", "R"],
+        "祥": ["礻", "羊", "R"], "衬": ["衤", "寸", "R"], "补": ["衤", "卜", "R"],
+        "初": ["衤", "刀", "R"], "被": ["衤", "皮", "R"], "袖": ["衤", "由", "R"],
+        "裙": ["衤", "君", "R"], "裤": ["衤", "库", "R"], "跑": ["⻊", "包", "R"],
+        "跳": ["⻊", "兆", "R"], "路": ["⻊", "各", "R"], "踢": ["⻊", "易", "R"],
+        "距": ["⻊", "巨", "R"], "跟": ["⻊", "艮", "R"], "跨": ["⻊", "夸", "R"],
+        "踩": ["⻊", "采", "R"], "宗": ["宀", "示", "B"], "较": ["车", "交", "R"],
+        "辆": ["车", "两", "R"], "软": ["车", "欠", "R"], "转": ["车", "专", "R"],
+        "轮": ["车", "仑", "R"], "对": ["又", "寸", "R"], "欢": ["又", "欠", "R"],
+        "观": ["又", "见", "R"], "权": ["木", "又", "R"], "难": ["又", "隹", "R"],
+        "鸡": ["又", "鸟", "R"], "猫": ["犭", "苗", "R"], "狗": ["犭", "句", "R"],
+        "猪": ["犭", "者", "R"], "独": ["犭", "虫", "R"], "猜": ["犭", "青", "R"],
+        "朋": ["月", "月", "R"], "期": ["其", "月", "R"], "肚": ["月", "土", "R"],
+        "肥": ["月", "巴", "R"], "胖": ["月", "半", "R"], "胜": ["月", "生", "R"],
+        "胞": ["月", "包", "R"], "胡": ["古", "月", "R"], "脚": ["月", "却", "R"],
+        "脱": ["月", "兑", "R"], "腰": ["月", "要", "R"], "腿": ["月", "退", "R"],
+        "新": ["亲", "斤", "R"], "所": ["户", "斤", "R"], "到": ["至", "刂", "R"],
+        "别": ["另", "刂", "R"], "利": ["禾", "刂", "R"], "刚": ["冈", "刂", "R"],
+        "刻": ["亥", "刂", "R"], "划": ["戈", "刂", "R"], "列": ["歹", "刂", "R"],
+        "则": ["贝", "刂", "R"], "创": ["仓", "刂", "R"], "判": ["半", "刂", "R"],
+        "剧": ["居", "刂", "R"], "剩": ["乘", "刂", "R"], "动": ["云", "力", "R"],
+        "助": ["且", "力", "R"], "加": ["力", "口", "R"], "功": ["工", "力", "R"],
+        "励": ["厉", "力", "R"], "劝": ["又", "力", "R"], "努": ["奴", "力", "B"],
+        "勇": ["甬", "力", "B"], "院": ["阝", "完", "R"], "阳": ["阝", "日", "R"],
+        "阴": ["阝", "月", "R"], "队": ["阝", "人", "R"], "防": ["阝", "方", "R"],
+        "际": ["阝", "示", "R"], "限": ["阝", "艮", "R"], "除": ["阝", "余", "R"],
+        "障": ["阝", "章", "R"], "阵": ["阝", "车", "R"], "附": ["阝", "付", "R"],
+        "陈": ["阝", "东", "R"], "阶": ["阝", "介", "R"], "阻": ["阝", "且", "R"],
+        "都": ["者", "阝", "R"], "邻": ["令", "阝", "R"], "邮": ["由", "阝", "R"],
+        "码": ["石", "马", "R"], "破": ["石", "皮", "R"], "研": ["石", "开", "R"],
+        "硬": ["石", "更", "R"], "碗": ["石", "宛", "R"], "确": ["石", "角", "R"],
+        "矿": ["石", "广", "R"], "砖": ["石", "专", "R"], "冷": ["冫", "令", "R"],
+        "冰": ["冫", "水", "R"], "凉": ["冫", "京", "R"], "准": ["冫", "隹", "R"],
+        "冻": ["冫", "东", "R"], "净": ["冫", "争", "R"], "减": ["冫", "咸", "R"],
+        "冲": ["冫", "中", "R"], "次": ["冫", "欠", "R"], "教": ["孝", "攵", "R"],
+        "放": ["方", "攵", "R"], "故": ["古", "攵", "R"], "政": ["正", "攵", "R"],
+        "改": ["己", "攵", "R"], "效": ["交", "攵", "R"], "救": ["求", "攵", "R"],
+        "敬": ["苟", "攵", "R"], "数": ["娄", "攵", "R"], "敌": ["舌", "攵", "R"],
+        "攻": ["工", "攵", "R"], "敏": ["每", "攵", "R"], "致": ["至", "攵", "R"],
+        "题": ["是", "页", "R"], "颜": ["彦", "页", "R"], "顺": ["川", "页", "R"],
+        "领": ["令", "页", "R"], "顶": ["丁", "页", "R"], "项": ["工", "页", "R"],
+        "预": ["予", "页", "R"], "须": ["彡", "页", "R"], "顿": ["屯", "页", "R"],
+        "额": ["客", "页", "R"], "颗": ["果", "页", "R"], "频": ["步", "页", "R"]
+      };
+
+      const PART_NAMES = {
+        "氵": { vi: "bộ Chấm thủy", zh: "三点水" },
+        "亻": { vi: "bộ Nhân đứng", zh: "单人旁" },
+        "讠": { vi: "bộ Ngôn", zh: "言字旁" },
+        "扌": { vi: "bộ Tài gẩy", zh: "提手旁" },
+        "忄": { vi: "bộ Tâm đứng", zh: "竖心旁" },
+        "心": { vi: "bộ Tâm", zh: "心字底" },
+        "艹": { vi: "bộ Thảo đầu", zh: "草字头" },
+        "宀": { vi: "bộ Miên (mái nhà)", zh: "宝盖头" },
+        "辶": { vi: "bộ Sước (đi)", zh: "走之底" },
+        "门": { vi: "bộ Môn (cửa)", zh: "门字框" },
+        "囗": { vi: "bộ Vi (bao quanh)", zh: "国字框" },
+        "日": { vi: "bộ Nhật", zh: "日字旁" },
+        "月": { vi: "bộ Nguyệt", zh: "月字旁" },
+        "木": { vi: "bộ Mộc", zh: "木字旁" },
+        "口": { vi: "bộ Khẩu", zh: "口字旁" },
+        "女": { vi: "bộ Nữ", zh: "女字旁" },
+        "子": { vi: "bộ Tử", zh: "子字" },
+        "寸": { vi: "bộ Thốn", zh: "寸字" },
+        "十": { vi: "bộ Thập", zh: "十字" },
+        "文": { vi: "bộ Văn", zh: "文字" },
+        "土": { vi: "bộ Thổ", zh: "提土旁" },
+        "火": { vi: "bộ Hỏa", zh: "火字旁" },
+        "灬": { vi: "bộ Hỏa (4 chấm)", zh: "四点底" },
+        "钅": { vi: "bộ Kim", zh: "金字旁" },
+        "纟": { vi: "bộ Mịch", zh: "绞丝旁" },
+        "贝": { vi: "bộ Bối", zh: "贝字底" },
+        "目": { vi: "bộ Mục", zh: "目字旁" },
+        "禾": { vi: "bộ Hòa", zh: "禾木旁" },
+        "米": { vi: "bộ Mễ", zh: "米字旁" },
+        "⺮": { vi: "bộ Trúc", zh: "竹字头" },
+        "雨": { vi: "bộ Vũ", zh: "雨字头" },
+        "刂": { vi: "bộ Đao đứng", zh: "立刀旁" },
+        "力": { vi: "bộ Lực", zh: "力字旁" },
+        "阝": { vi: "bộ Phụ / Ấp", zh: "双耳旁" },
+        "攵": { vi: "bộ Phộc", zh: "反文旁" },
+        "页": { vi: "bộ Hiệt", zh: "页字旁" },
+        "见": { vi: "bộ Kiến", zh: "见字" },
+        "鸟": { vi: "bộ Điểu", zh: "鸟字旁" },
+        "欠": { vi: "bộ Khiếm", zh: "欠字旁" },
+        "斤": { vi: "bộ Cân", zh: "斤字旁" },
+        "又": { vi: "bộ Hựu", zh: "又字" },
+        "马": { vi: "bộ Mã", zh: "马字" },
+        "车": { vi: "bộ Xa", zh: "车字" },
+        "王": { vi: "bộ Vương / Ngọc", zh: "王字旁" },
+        "玉": { vi: "bộ Ngọc", zh: "玉字" },
+        "石": { vi: "bộ Thạch", zh: "石字旁" },
+        "冫": { vi: "bộ Băng", zh: "两点水" },
+        "广": { vi: "bộ Nghiễm", zh: "广字头" },
+        "疒": { vi: "bộ Nạch", zh: "病字头" },
+        "户": { vi: "bộ Hộ", zh: "户字头" },
+        "穴": { vi: "bộ Huyệt", zh: "穴宝盖" }
+      };
+
+      // Kho từ mẫu chuẩn HSK 1–9 (bao gồm các ví dụ kinh điển HSK 3.0) dùng làm bổ trợ khi kho Sheet chưa tải đủ
+      const CURATED_WORDS = [
+        { hanzi: "什么", pinyin: "shén me", meaning: "cái gì", level: "HSK 1", charIdx: 0 },
+        { hanzi: "写字", pinyin: "xiě zì", meaning: "viết chữ", level: "HSK 1", charIdx: 1 },
+        { hanzi: "这样", pinyin: "zhè yàng", meaning: "như vậy, thế này", level: "HSK 1", charIdx: 0 },
+        { hanzi: "房间", pinyin: "fáng jiān", meaning: "căn phòng", level: "HSK 1", charIdx: 1 },
+        { hanzi: "小时", pinyin: "xiǎo shí", meaning: "tiếng đồng hồ, giờ", level: "HSK 1", charIdx: 1 },
+        { hanzi: "没有", pinyin: "méi yǒu", meaning: "không có", level: "HSK 1", charIdx: 0 },
+        { hanzi: "朋友", pinyin: "péng you", meaning: "bạn bè", level: "HSK 1", charIdx: 0 },
+        { hanzi: "说话", pinyin: "shuō huà", meaning: "nói chuyện", level: "HSK 1", charIdx: 1 },
+        { hanzi: "明天", pinyin: "míng tiān", meaning: "ngày mai", level: "HSK 1", charIdx: 0 },
+        { hanzi: "学校", pinyin: "xué xiào", meaning: "trường học", level: "HSK 1", charIdx: 1 },
+        { hanzi: "中国", pinyin: "Zhōng guó", meaning: "Trung Quốc", level: "HSK 1", charIdx: 1 },
+        { hanzi: "汉语", pinyin: "Hàn yǔ", meaning: "tiếng Hán", level: "HSK 1", charIdx: 0 },
+        { hanzi: "请问", pinyin: "qǐng wèn", meaning: "xin hỏi", level: "HSK 1", charIdx: 1 },
+        { hanzi: "休息", pinyin: "xiū xi", meaning: "nghỉ ngơi", level: "HSK 2", charIdx: 0 },
+        { hanzi: "问题", pinyin: "wèn tí", meaning: "câu hỏi, vấn đề", level: "HSK 2", charIdx: 1 },
+        { hanzi: "清楚", pinyin: "qīng chu", meaning: "rõ ràng", level: "HSK 2", charIdx: 0 },
+        { hanzi: "晴天", pinyin: "qíng tiān", meaning: "trời nắng", level: "HSK 2", charIdx: 0 },
+        { hanzi: "商店", pinyin: "shāng diàn", meaning: "cửa hàng", level: "HSK 2", charIdx: 1 },
+        { hanzi: "生病", pinyin: "shēng bìng", meaning: "bị ốm", level: "HSK 2", charIdx: 1 },
+        { hanzi: "公园", pinyin: "gōng yuán", meaning: "công viên", level: "HSK 2", charIdx: 1 },
+        { hanzi: "意思", pinyin: "yì si", meaning: "ý nghĩa", level: "HSK 2", charIdx: 1 },
+        { hanzi: "办法", pinyin: "bàn fǎ", meaning: "cách làm, biện pháp", level: "HSK 3", charIdx: 1 },
+        { hanzi: "关心", pinyin: "guān xīn", meaning: "quan tâm", level: "HSK 3", charIdx: 1 },
+        { hanzi: "简单", pinyin: "jiǎn dān", meaning: "đơn giản", level: "HSK 3", charIdx: 0 },
+        { hanzi: "银行", pinyin: "yín háng", meaning: "ngân hàng", level: "HSK 3", charIdx: 0 },
+        { hanzi: "习惯", pinyin: "xí guàn", meaning: "thói quen", level: "HSK 3", charIdx: 1 },
+        { hanzi: "城市", pinyin: "chéng shì", meaning: "thành phố", level: "HSK 3", charIdx: 0 },
+        { hanzi: "选择", pinyin: "xuǎn zé", meaning: "lựa chọn", level: "HSK 3", charIdx: 0 },
+        { hanzi: "需要", pinyin: "xū yào", meaning: "cần thiết", level: "HSK 3", charIdx: 0 },
+        { hanzi: "安全", pinyin: "ān quán", meaning: "an toàn", level: "HSK 4", charIdx: 0 },
+        { hanzi: "证明", pinyin: "zhèng míng", meaning: "chứng minh", level: "HSK 4", charIdx: 0 },
+        { hanzi: "鼓励", pinyin: "gǔ lì", meaning: "khích lệ", level: "HSK 4", charIdx: 1 },
+        { hanzi: "顺利", pinyin: "shùn lì", meaning: "thuận lợi", level: "HSK 4", charIdx: 0 },
+        { hanzi: "社会", pinyin: "shè huì", meaning: "xã hội", level: "HSK 4", charIdx: 0 },
+        { hanzi: "讨论", pinyin: "tǎo lùn", meaning: "thảo luận", level: "HSK 4", charIdx: 1 },
+        { hanzi: "科技", pinyin: "kē jì", meaning: "khoa học kỹ thuật", level: "HSK 4", charIdx: 0 },
+        { hanzi: "负责", pinyin: "fù zé", meaning: "phụ trách", level: "HSK 4", charIdx: 0 },
+        { hanzi: "坚持", pinyin: "jiān chí", meaning: "kiên trì", level: "HSK 4", charIdx: 1 },
+        { hanzi: "尊重", pinyin: "zūn zhòng", meaning: "tôn trọng", level: "HSK 4", charIdx: 0 },
+        { hanzi: "研究", pinyin: "yán jiū", meaning: "nghiên cứu", level: "HSK 5", charIdx: 0 },
+        { hanzi: "效率", pinyin: "xiào lǜ", meaning: "hiệu suất", level: "HSK 5", charIdx: 0 },
+        { hanzi: "体会", pinyin: "tǐ huì", meaning: "cảm nhận, lĩnh hội", level: "HSK 5", charIdx: 0 },
+        { hanzi: "建设", pinyin: "jiàn shè", meaning: "xây dựng", level: "HSK 5", charIdx: 1 },
+        { hanzi: "避免", pinyin: "bì miǎn", meaning: "tránh khỏi", level: "HSK 5", charIdx: 0 },
+        { hanzi: "缓解", pinyin: "huǎn jiě", meaning: "làm dịu, giảm nhẹ", level: "HSK 5", charIdx: 0 },
+        { hanzi: "保持", pinyin: "bǎo chí", meaning: "duy trì", level: "HSK 5", charIdx: 1 },
+        { hanzi: "珍惜", pinyin: "zhēn xī", meaning: "trân trọng", level: "HSK 5", charIdx: 1 },
+        { hanzi: "领域", pinyin: "lǐng yù", meaning: "lĩnh vực", level: "HSK 6", charIdx: 1 },
+        { hanzi: "趋势", pinyin: "qū shì", meaning: "xu hướng", level: "HSK 6", charIdx: 0 },
+        { hanzi: "遵循", pinyin: "zūn xún", meaning: "tuân theo", level: "HSK 6", charIdx: 0 },
+        { hanzi: "综合", pinyin: "zōng hé", meaning: "tổng hợp", level: "HSK 6", charIdx: 0 },
+        { hanzi: "保障", pinyin: "bǎo zhàng", meaning: "bảo đảm", level: "HSK 6", charIdx: 1 },
+        { hanzi: "阐述", pinyin: "chǎn shù", meaning: "trình bày rõ", level: "HSK 7-9", charIdx: 1 },
+        { hanzi: "剖析", pinyin: "pōu xī", meaning: "phân tích sâu", level: "HSK 7-9", charIdx: 0 },
+        { hanzi: "润泽", pinyin: "rùn zé", meaning: "nhuần nhuyễn, tươi tốt", level: "HSK 7-9", charIdx: 0 },
+        { hanzi: "敏捷", pinyin: "mǐn jié", meaning: "nhanh nhẹn, nhạy bén", level: "HSK 7-9", charIdx: 0 },
+        { hanzi: "辉煌", pinyin: "huī huáng", meaning: "huy hoàng", level: "HSK 7-9", charIdx: 0 },
+        { hanzi: "凝聚", pinyin: "níng jù", meaning: "ngưng tụ, gắn kết", level: "HSK 7-9", charIdx: 0 }
+      ];
+
+      // Nhóm bộ thủ nhiễu đẹp mắt theo loại (giúp 4 đáp án cân xứng như đề thi thật)
+      const RADICAL_POOL_SIDE = ["氵", "亻", "讠", "扌", "忄", "日", "月", "木", "口", "女", "土", "火", "钅", "纟", "目", "禾", "米", "阝", "刂", "力", "攵", "页", "欠", "斤", "又", "见", "鸟", "马", "车", "石", "冫", "王"];
+      const RADICAL_POOL_COMP = ["十", "子", "文", "日", "寸", "月", "木", "心", "口", "女", "马", "门", "贝", "王", "玉", "元", "工", "方", "古", "青", "羊", "可", "主", "白", "立", "包", "交", "且", "占", "昔", "寺", "分", "令", "兑", "乍", "舌", "音", "己", "也", "井", "丙", "关", "少", "不", "大", "丁", "干", "化", "田", "生", "由", "巴", "及", "各", "先", "正", "平", "成", "直", "真", "云", "力"];
+      const RADICAL_POOL_TOP = ["艹", "宀", "⺮", "雨", "穴", "十", "人", "小", "日", "口", "木", "田", "山", "立"];
+
+      function isZhUi() {
+        try { if (localStorage.getItem("yaoguang_site_lang_v1") === "zh") return true; } catch (e) {}
+        return document.documentElement.getAttribute("data-site-lang") === "zh";
+      }
+
+      // Tách Pinyin theo đúng số chữ Hán của từ (hỗ trợ cả dạng có dấu cách và viết liền như "fángjiān")
+      function splitPinyinSyllables(pinyin, charCount) {
+        const clean = String(pinyin || "").split("|")[0].split("/")[0].replace(/[（(][^）)]*[）)]/g, "").trim();
+        if (!clean) return Array(charCount).fill("");
+        const spaceParts = clean.split(/[\s'’·-]+/).filter(Boolean);
+        if (spaceParts.length === charCount) return spaceParts;
+        if (charCount === 1) return [clean];
+
+        // Tách âm tiết viết liền theo nguyên tắc Pinyin chuẩn
+        const normV = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
+        const sylRegex = new RegExp(
+          "(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?" +
+          "(?:iang|iong|uang|uang|ueng|ang|eng|ing|ong|iao|iou|uai|uei|ian|uan|üan|van|ai|ei|ao|ou|an|en|in|un|ün|ia|ie|ua|uo|üe|ve|er|[" + normV + "])" +
+          "(?:(?=[bpmfdtnlgkhjqxrzcsyw]|$)|(?=['’]))",
+          "gi"
+        );
+        // Nếu tách đơn giản hơn bằng bộ âm tiết chuẩn không dấu + map lại vị trí gốc
+        const stripMap = {
+          "ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
+          "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
+          "ū":"u","ú":"u","ǔ":"u","ù":"u","ǖ":"v","ǘ":"v","ǚ":"v","ǜ":"v","ü":"v"
+        };
+        const rawChars = Array.from(clean.replace(/[\s'’·-]+/g, ""));
+        const ascii = rawChars.map(ch => stripMap[ch.toLowerCase()] || ch.toLowerCase()).join("");
+        const VALID_SYLS = new Set([
+          "a","o","e","er","ai","ei","ao","ou","an","en","ang","eng",
+          "ba","bo","bai","bei","bao","ban","ben","bang","beng","bi","bie","biao","bian","bin","bing","bu",
+          "pa","po","pai","pei","pao","pou","pan","pen","pang","peng","pi","pie","piao","pian","pin","ping","pu",
+          "ma","mo","me","mai","mei","mao","mou","man","men","mang","meng","mi","mie","miao","miu","mian","min","ming","mu",
+          "fa","fo","fei","fou","fan","fen","fang","feng","fu",
+          "da","de","dai","dei","dao","dou","dan","den","dang","deng","dong","di","die","diao","diu","dian","ding","du","duo","dui","duan","dun",
+          "ta","te","tai","tei","tao","tou","tan","tang","teng","tong","ti","tie","tiao","tian","ting","tu","tuo","tui","tuan","tun",
+          "na","ne","nai","nei","nao","nou","nan","nen","nang","neng","nong","ni","nie","niao","niu","nian","nin","niang","ning","nu","nuo","nuan","nv","nve",
+          "la","le","lai","lei","lao","lou","lan","lang","leng","long","li","lia","lie","liao","liu","lian","lin","liang","ling","lu","luo","luan","lun","lv","lve",
+          "ga","ge","gai","gei","gao","gou","gan","gen","gang","geng","gong","gu","gua","guo","guai","gui","guan","gun","guang",
+          "ka","ke","kai","kei","kao","kou","kan","ken","kang","keng","kong","ku","kua","kuo","kuai","kui","kuan","kun","kuang",
+          "ha","he","hai","hei","hao","hou","han","hen","hang","heng","hong","hu","hua","huo","huai","hui","huan","hun","huang",
+          "ji","jia","jie","jiao","jiu","jian","jin","jiang","jing","jiong","ju","jue","juan","jun",
+          "qi","qia","qie","qiao","qiu","qian","qin","qiang","qing","qiong","qu","que","quan","qun",
+          "xi","xia","xie","xiao","xiu","xian","xin","xiang","xing","xiong","xu","xue","xuan","xun",
+          "zha","zhe","zhi","zhai","zhei","zhao","zhou","zhan","zhen","zhang","zheng","zhong","zhu","zhua","zhuo","zhuai","zhui","zhuan","zhun","zhuang",
+          "cha","che","chi","chai","chao","chou","chan","chen","chang","cheng","chong","chu","chua","chuo","chuai","chui","chuan","chun","chuang",
+          "sha","she","shi","shai","shei","shao","shou","shan","shen","shang","sheng","shu","shua","shuo","shuai","shui","shuan","shun","shuang",
+          "re","ri","rao","rou","ran","ren","rang","reng","rong","ru","rua","ruo","rui","ruan","run",
+          "za","ze","zi","zai","zei","zao","zou","zan","zen","zang","zeng","zong","zu","zuo","zui","zuan","zun",
+          "ca","ce","ci","cai","cao","cou","can","cen","cang","ceng","cong","cu","cuo","cui","cuan","cun",
+          "sa","se","si","sai","sao","sou","san","sen","sang","seng","song","su","suo","sui","suan","sun",
+          "ya","yo","ye","yai","yao","you","yan","yin","yang","ying","yong","yu","yue","yuan","yun",
+          "wa","wo","wai","wei","wan","wen","wang","weng","wu"
+        ]);
+
+        // DP tách đúng charCount âm tiết hợp lệ
+        const n = ascii.length;
+        const memo = {};
+        function dp(pos, rem) {
+          const key = pos + ":" + rem;
+          if (key in memo) return memo[key];
+          if (rem === 0) return pos === n ? [] : null;
+          if (pos >= n) return null;
+          for (let len = Math.min(6, n - pos); len >= 1; len--) {
+            const sub = ascii.slice(pos, pos + len);
+            if (VALID_SYLS.has(sub)) {
+              const rest = dp(pos + len, rem - 1);
+              if (rest !== null) {
+                memo[key] = [rawChars.slice(pos, pos + len).join(""), ...rest];
+                return memo[key];
+              }
+            }
+          }
+          memo[key] = null;
+          return null;
+        }
+        const splitRes = dp(0, charCount);
+        if (splitRes && splitRes.length === charCount) return splitRes;
+        // Fallback nếu không tách đều được: trả mảng có chuỗi ở giữa
+        const fb = Array(charCount).fill("");
+        fb[0] = clean;
+        return fb;
+      }
+
+      function pickDistractorParts(entry, rng, count = 3) {
+        const [keep, miss, layout] = entry;
+        const rand = typeof rng === "function" ? rng : Math.random;
+        const basePool = (layout === "L")
+          ? RADICAL_POOL_SIDE
+          : (layout === "T")
+            ? RADICAL_POOL_TOP
+            : RADICAL_POOL_COMP;
+        const combined = [...basePool, ...RADICAL_POOL_SIDE, ...RADICAL_POOL_COMP];
+        const out = [];
+        const used = new Set([miss, keep]);
+        // Shuffle copy deterministically with rand
+        const shuffled = combined.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+        }
+        for (const p of shuffled) {
+          if (used.has(p)) continue;
+          used.add(p);
+          out.push(p);
+          if (out.length >= count) break;
+        }
+        return out;
+      }
+
+      function analyzeWord(wordObj, rng) {
+        if (!wordObj) return null;
+        const rawHz = String(wordObj.primaryHanzi || wordObj.hanzi || "").trim();
+        const chars = Array.from(rawHz).filter(c => /[\u4e00-\u9fff]/.test(c));
+        if (chars.length === 0 || chars.length > 4) return null;
+
+        let chosenIdx = -1;
+        if (typeof wordObj.charIdx === "number" && CHAR_PARTS[chars[wordObj.charIdx]]) {
+          chosenIdx = wordObj.charIdx;
+        } else {
+          const candidates = [];
+          chars.forEach((c, idx) => { if (CHAR_PARTS[c]) candidates.push(idx); });
+          if (candidates.length === 0) return null;
+          const rand = typeof rng === "function" ? rng : Math.random;
+          chosenIdx = candidates[Math.floor(rand() * candidates.length)];
+        }
+        const targetChar = chars[chosenIdx];
+        const partTuple = CHAR_PARTS[targetChar];
+        if (!partTuple) return null;
+
+        const [keep, miss, layout] = partTuple;
+        const syllables = splitPinyinSyllables(wordObj.pinyin || "", chars.length);
+        const spanAllPy = syllables.filter(Boolean).length === 1 && chars.length > 1;
+        return {
+          wordId: wordObj.id || "",
+          hanzi: chars.join(""),
+          chars,
+          syllables,
+          spanAllPy,
+          pinyin: String(wordObj.pinyin || "").split("|")[0].trim(),
+          meaning: String(wordObj.meaning || "").trim(),
+          level: wordObj.level || "HSK 1",
+          charIdx: chosenIdx,
+          targetChar,
+          keep,
+          miss,
+          layout,
+          partInfo: PART_NAMES[miss] || null,
+          item: wordObj
+        };
+      }
+
+      function getCandidatePool(vocabPool, targetLevel) {
+        const list = [];
+        const seen = new Set();
+        const pushIfValid = (w) => {
+          const hz = String((w && (w.primaryHanzi || w.hanzi)) || "").trim();
+          if (!hz || seen.has(hz)) return;
+          const chars = Array.from(hz).filter(c => /[\u4e00-\u9fff]/.test(c));
+          if (chars.length === 0 || chars.length > 4) return;
+          if (!chars.some(c => Boolean(CHAR_PARTS[c]))) return;
+          seen.add(hz);
+          list.push(w);
+        };
+        if (Array.isArray(vocabPool)) vocabPool.forEach(pushIfValid);
+        // Nếu nguồn hiện tại ít từ ghép được (< 8), bổ sung từ kho mẫu theo đúng cấp hoặc toàn kho
+        if (list.length < 8) {
+          const lvlNorm = String(targetLevel || "").toUpperCase();
+          CURATED_WORDS.forEach(cw => {
+            if (!lvlNorm || lvlNorm === "ALL" || lvlNorm === "MIX" || cw.level.toUpperCase() === lvlNorm) {
+              pushIfValid(cw);
+            }
+          });
+        }
+        if (list.length < 8) {
+          CURATED_WORDS.forEach(pushIfValid);
+        }
+        return list;
+      }
+
+      // Tạo 1 câu hỏi Chọn Nét / Bộ Thủ Còn Thiếu (hỗ trợ cả random lẫn seeded RNG cho Lôi Đài PK)
+      function buildQuestion(vocabPool, opts = {}) {
+        const rand = typeof opts.rng === "function" ? opts.rng : Math.random;
+        const excludeSet = opts.excludeWords instanceof Set ? opts.excludeWords : new Set();
+        const targetLevel = opts.level || "";
+        const candidates = getCandidatePool(vocabPool, targetLevel);
+        const fresh = candidates.filter(w => !excludeSet.has(String(w.primaryHanzi || w.hanzi || "").trim()));
+        const src = fresh.length > 0 ? fresh : candidates;
+        if (src.length === 0) return null;
+
+        const chosen = src[Math.floor(rand() * src.length)];
+        const parsed = analyzeWord(chosen, rand);
+        if (!parsed) return null;
+
+        const distractors = pickDistractorParts([parsed.keep, parsed.miss, parsed.layout], rand, 3);
+        const options = [parsed.miss, ...distractors];
+        for (let i = options.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = options[i]; options[i] = options[j]; options[j] = tmp;
+        }
+        return {
+          ...parsed,
+          options: options.map(part => ({ value: part, label: part, correct: part === parsed.miss }))
+        };
+      }
+
+      // Tạo bộ 5 câu kiểu đề HSK 3.0 (1 bảng chung 6 nét A–F, chọn ghép vào 5 từ)
+      function buildHsk30Set(vocabPool, targetLevel, count = 5) {
+        const candidates = getCandidatePool(vocabPool, targetLevel).slice().sort(() => Math.random() - 0.5);
+        const picked = [];
+        const usedMiss = new Set();
+        const usedHanzi = new Set();
+        for (const w of candidates) {
+          const hz = String(w.primaryHanzi || w.hanzi || "").trim();
+          if (usedHanzi.has(hz)) continue;
+          const parsed = analyzeWord(w);
+          if (!parsed || usedMiss.has(parsed.miss)) continue;
+          usedHanzi.add(hz);
+          usedMiss.add(parsed.miss);
+          picked.push(parsed);
+          if (picked.length >= count) break;
+        }
+        // Đảm bảo luôn đủ 5 câu với 5 đáp án phân biệt
+        if (picked.length < count) {
+          for (const cw of CURATED_WORDS.slice().sort(() => Math.random() - 0.5)) {
+            if (usedHanzi.has(cw.hanzi)) continue;
+            const parsed = analyzeWord(cw);
+            if (!parsed || usedMiss.has(parsed.miss)) continue;
+            usedHanzi.add(cw.hanzi);
+            usedMiss.add(parsed.miss);
+            picked.push(parsed);
+            if (picked.length >= count) break;
+          }
+        }
+        // Thêm 1 bộ thủ nhiễu để bảng chung có đúng 6 lựa chọn A–F như đề thi HSK 3.0
+        const extra = pickDistractorParts(["", picked[0] ? picked[0].miss : "十", "R"], Math.random, 10)
+          .find(p => !usedMiss.has(p)) || "寸";
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        const bankParts = [...picked.map(p => p.miss), extra].sort(() => Math.random() - 0.5);
+        const bank = bankParts.slice(0, 6).map((part, idx) => ({ letter: letters[idx], part }));
+        picked.forEach(item => {
+          const found = bank.find(b => b.part === item.miss);
+          item.answerLetter = found ? found.letter : "A";
+        });
+        return { bank, items: picked };
+      }
+
+      // Render ô Điền Tự (田字格) kèm Pinyin phía trên cho 1 từ
+      function renderTianzigeWord(q, options = {}) {
+        const size = options.size || "md"; // "sm" | "md" | "lg"
+        const revealed = Boolean(options.revealed);
+        const filledPart = options.filledPart || "";
+        const sizeCls = size === "sm" ? "tzg-sm" : (size === "lg" ? "tzg-lg" : "");
+
+        const cellsHtml = q.chars.map((ch, idx) => {
+          const py = q.spanAllPy ? (idx === 0 ? q.pinyin : "·") : (q.syllables[idx] || "");
+          const isTarget = idx === q.charIdx;
+          if (!isTarget) {
+            return `
+              <div class="tzg-cell">
+                <div class="tzg-py">${escapeHtml(py)}</div>
+                <div class="tzg-box"><span class="tzg-char">${escapeHtml(ch)}</span></div>
+              </div>
+            `;
+          }
+          if (revealed) {
+            return `
+              <div class="tzg-cell tzg-cell-solved">
+                <div class="tzg-py">${escapeHtml(py)}</div>
+                <div class="tzg-box"><span class="tzg-char">${escapeHtml(ch)}</span></div>
+              </div>
+            `;
+          }
+          return `
+            <div class="tzg-cell tzg-cell-target">
+              <div class="tzg-py">${escapeHtml(py)}</div>
+              <div class="tzg-box tzg-lay-${q.layout}">
+                <span class="tzg-part">${escapeHtml(q.keep)}</span>
+                <span class="tzg-slot">${filledPart ? escapeHtml(filledPart) : "?"}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `<div class="tzg-word ${sizeCls}">${cellsHtml}</div>`;
+      }
+
+      function formatExplain(q) {
+        const zh = isZhUi();
+        const pName = q.partInfo ? (zh ? `（${q.partInfo.zh}）` : ` (${q.partInfo.vi})`) : "";
+        if (zh) {
+          return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} · <b>${escapeHtml(q.hanzi)}</b> (${escapeHtml(q.pinyin)})`;
+        }
+        return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} → <b>${escapeHtml(q.hanzi)}</b> (${escapeHtml(q.pinyin)}): ${escapeHtml(q.meaning)}`;
+      }
+
+      return {
+        CHAR_PARTS,
+        PART_NAMES,
+        CURATED_WORDS,
+        analyzeWord,
+        buildQuestion,
+        buildHsk30Set,
+        renderTianzigeWord,
+        formatExplain
+      };
+    })();
+
+    // =========================================================================
+    // 7. HỆ THỐNG 11 CHẾ ĐỘ LUYỆN TẬP TOÀN DIỆN
     // =========================================================================
     const PRACTICE_MODES = [
-      { id: "flashcard", icon: "🧸", title: "Lật Thẻ Nhớ Nhanh",     sub: "Lật thẻ 3D & nghe phát âm" },
-      { id: "quiz",      icon: "🎯", title: "Đố Vui Bốn Đáp Án",     sub: "Chọn nhanh nghĩa Hán ↔ Việt" },
-      { id: "matching",  icon: "🧩", title: "Nối Cặp Song Sinh",     sub: "Ghép đôi 6 cặp Hán - Việt" },
-      { id: "cloze",     icon: "✏️", title: "Điền Chữ Vào Câu",      sub: "Tìm mảnh ghép còn thiếu" },
-      { id: "dictation", icon: "🎧", title: "Luyện Tai Nghe Chép",   sub: "Nghe đọc & gõ chuẩn xác" },
-      { id: "tones",     icon: "🎶", title: "Bắt Nhịp Thanh Điệu",   sub: "Chuẩn hóa dấu thanh 1–2–3–4" },
-      { id: "translate", icon: "💬", title: "Xếp Câu Việt – Trung",  sub: "Ghép thẻ thành câu hoàn chỉnh" },
-      { id: "posdrill",  icon: "🏷️", title: "Nhận Diện Từ Loại",     sub: "Danh · Động · Tính · Thành ngữ" },
-      { id: "srs_errors",icon: "📒", title: "Góc Ôn Từ Hay Nhầm",    sub: "Ghi nhớ sâu các từ dễ sai" },
-      { id: "sprint",    icon: "🚀", title: "Thử Thách 60 Giây",     sub: "Tăng tốc phản xạ tổng hợp" }
+      { id: "flashcard",    icon: "🧸", title: "Lật Thẻ Nhớ Nhanh",     sub: "Lật thẻ 3D & nghe phát âm" },
+      { id: "quiz",         icon: "🎯", title: "Đố Vui Bốn Đáp Án",     sub: "Chọn nhanh nghĩa Hán ↔ Việt" },
+      { id: "missing_part", icon: "🖌️", title: "Chọn Nét Còn Thiếu",    sub: "Điền bộ thủ thiếu chuẩn HSK 3.0" },
+      { id: "matching",     icon: "🧩", title: "Nối Cặp Song Sinh",     sub: "Ghép đôi 6 cặp Hán - Việt" },
+      { id: "cloze",        icon: "✏️", title: "Điền Chữ Vào Câu",      sub: "Tìm mảnh ghép còn thiếu" },
+      { id: "dictation",    icon: "🎧", title: "Luyện Tai Nghe Chép",   sub: "Nghe đọc & gõ chuẩn xác" },
+      { id: "tones",        icon: "🎶", title: "Bắt Nhịp Thanh Điệu",   sub: "Chuẩn hóa dấu thanh 1–2–3–4" },
+      { id: "translate",    icon: "💬", title: "Xếp Câu Việt – Trung",  sub: "Ghép thẻ thành câu hoàn chỉnh" },
+      { id: "posdrill",     icon: "🏷️", title: "Nhận Diện Từ Loại",     sub: "Danh · Động · Tính · Thành ngữ" },
+      { id: "srs_errors",   icon: "📒", title: "Góc Ôn Từ Hay Nhầm",    sub: "Ghi nhớ sâu các từ dễ sai" },
+      { id: "sprint",       icon: "🚀", title: "Thử Thách 60 Giây",     sub: "Tăng tốc phản xạ tổng hợp" }
     ];
 
     let currentPracticeMode = "flashcard";
@@ -10083,6 +10873,7 @@
 
       if (mode === "flashcard") renderFlashcardMode(pool, arena);
       else if (mode === "quiz") renderQuizExercise(pool, arena);
+      else if (mode === "missing_part") renderMissingPartExercise(pool, arena);
       else if (mode === "matching") renderMatchingExercise(pool, arena);
       else if (mode === "cloze") renderClozeExercise(pool, arena);
       else if (mode === "dictation") renderDictationExercise(pool, arena);
@@ -10143,6 +10934,311 @@
           </div>
         </div>
       `;
+    }
+
+    let missingPartSubMode = "single"; // "single" (4 đáp án) | "sheet" (bộ 5 câu chuẩn HSK 3.0 A–F)
+    let missingPartShowMeaning = false;
+    let missingPartActiveState = null;
+
+    function renderMissingPartExercise(pool, arena) {
+      const zh = typeof isUiZhNow === "function" && isUiZhNow();
+      const eng = window.MissingStrokeEngine;
+      if (!eng) return;
+
+      const curLevel = (typeof activeLevelFilter !== "undefined" && activeLevelFilter && activeLevelFilter !== "ALL")
+        ? activeLevelFilter
+        : "";
+
+      const modeToggleHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <div class="inline-flex p-1 rounded-2xl bg-paperWarm border border-bambooLine gap-1">
+            <button type="button" onclick="missingPartSubMode='single'; initPracticeMode('missing_part')"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                missingPartSubMode === "single"
+                  ? "bg-lanternRed text-white shadow-xs"
+                  : "text-inkCharcoal hover:bg-amber-100"
+              }">
+              🖌️ ${zh ? "单题速练（4选1）" : "Luyện từng câu (4 đáp án)"}
+            </button>
+            <button type="button" onclick="missingPartSubMode='sheet'; initPracticeMode('missing_part')"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                missingPartSubMode === "sheet"
+                  ? "bg-lanternRed text-white shadow-xs"
+                  : "text-inkCharcoal hover:bg-amber-100"
+              }">
+              📄 ${zh ? "HSK 3.0 题组（5题配6部件 A–F）" : "Bộ 5 câu chuẩn HSK 3.0 (A–F)"}
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 cursor-pointer select-none px-2 py-1 rounded-xl bg-white border border-bambooLine">
+            <input type="checkbox" ${missingPartShowMeaning ? "checked" : ""}
+              onchange="missingPartShowMeaning=this.checked; initPracticeMode('missing_part')"
+              class="accent-lanternRed w-3.5 h-3.5" />
+            <span>${zh ? "显示词义提示" : "Hiện gợi ý nghĩa"}</span>
+          </label>
+        </div>
+      `;
+
+      // ===== CHẾ ĐỘ 2: BỘ 5 CÂU CHUẨN ĐỀ HSK 3.0 (BẢNG 6 BỘ THỦ A–F CHUNG) =====
+      if (missingPartSubMode === "sheet") {
+        const setData = eng.buildHsk30Set(pool, curLevel, 5);
+        missingPartActiveState = {
+          mode: "sheet",
+          bank: setData.bank,
+          items: setData.items,
+          picks: Array(setData.items.length).fill(""),
+          activeRow: 0,
+          graded: false
+        };
+        renderMissingPartSheetUI(arena, modeToggleHtml);
+        return;
+      }
+
+      // ===== CHẾ ĐỘ 1: TỪNG CÂU NHANH (4 ĐÁP ÁN A–D) =====
+      const q = eng.buildQuestion(pool, { level: curLevel });
+      if (!q) return;
+      missingPartActiveState = { mode: "single", q, locked: false };
+      const letters = ["A", "B", "C", "D"];
+
+      arena.innerHTML = `
+        <div class="max-w-xl w-full mx-auto space-y-5" data-keep-vi="true">
+          ${modeToggleHtml}
+
+          <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-[#F0F9FF] via-white to-[#FFFBEB] border-2 border-[#7CC0DC] text-center space-y-4 shadow-xs">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-xs font-extrabold">
+                🖌️ ${zh ? "选出缺失部件，补全汉字" : "Chọn nét / bộ thủ còn thiếu để hoàn thành từ"}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">${escapeHtml(q.level)}</span>
+            </div>
+
+            <div id="mp-single-word-slot" class="flex items-center justify-center py-1">
+              ${eng.renderTianzigeWord(q, { size: "lg", revealed: false })}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <button type="button" onclick="if(typeof speakChinese==='function') speakChinese('${escapeHtml(q.hanzi)}', 0.95)"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-bambooLine font-extrabold text-inkCharcoal cursor-pointer">
+                🔊 ${zh ? "听读音" : "Nghe phát âm"}
+              </button>
+              ${missingPartShowMeaning && q.meaning
+                ? `<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-950">${escapeHtml(q.meaning)}</span>`
+                : ""}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mp-single-opts">
+            ${q.options.map((opt, idx) => `
+              <button type="button" onclick="answerMissingPartSingle(${idx}, this)"
+                class="p-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-bambooLine hover:border-sky-600 transition flex flex-col items-center justify-center gap-1 shadow-2xs cursor-pointer">
+                <span class="text-[11px] font-black text-sky-700">${letters[idx]}</span>
+                <span class="font-hanzi text-3xl sm:text-4xl font-bold text-inkCharcoal leading-none">${escapeHtml(opt.label)}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div id="mp-single-fb" class="hidden"></div>
+        </div>
+      `;
+    }
+
+    function answerMissingPartSingle(optIdx, btnEl) {
+      const st = missingPartActiveState;
+      const eng = window.MissingStrokeEngine;
+      if (!st || st.mode !== "single" || st.locked || !eng) return;
+      st.locked = true;
+      const q = st.q;
+      const chosen = q.options[optIdx];
+      const ok = Boolean(chosen && chosen.correct);
+      const zh = typeof isUiZhNow === "function" && isUiZhNow();
+
+      const btns = document.querySelectorAll("#mp-single-opts button");
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (q.options[i] && q.options[i].correct) {
+          b.className = "p-4 rounded-2xl bg-emerald-600 text-white border-2 border-emerald-700 flex flex-col items-center justify-center gap-1 shadow";
+          b.querySelectorAll("span").forEach(sp => sp.classList.add("!text-white"));
+        } else if (i === optIdx && !ok) {
+          b.className = "p-4 rounded-2xl bg-rose-600 text-white border-2 border-rose-700 flex flex-col items-center justify-center gap-1 animate-shake";
+          b.querySelectorAll("span").forEach(sp => sp.classList.add("!text-white"));
+        }
+      });
+
+      const slot = document.getElementById("mp-single-word-slot");
+      if (slot) slot.innerHTML = eng.renderTianzigeWord(q, { size: "lg", revealed: true });
+
+      if (ok) {
+        addXP(12, "Chọn nét còn thiếu chính xác");
+      } else if (q.wordId && typeof recordWordMistake === "function") {
+        recordWordMistake(q.wordId);
+      }
+      if (typeof speakChinese === "function") {
+        try { speakChinese(q.hanzi, 0.95); } catch (e) {}
+      }
+
+      const fb = document.getElementById("mp-single-fb");
+      if (fb) {
+        fb.classList.remove("hidden");
+        fb.className = `p-3.5 rounded-2xl border-2 flex flex-wrap items-center justify-between gap-3 animate-pop ${
+          ok ? "bg-emerald-50 border-emerald-400 text-emerald-950" : "bg-rose-50 border-rose-300 text-rose-950"
+        }`;
+        fb.innerHTML = `
+          <div class="text-xs sm:text-sm space-y-0.5">
+            <div class="font-extrabold">${ok ? (zh ? "✅ 回答正确！+12 XP" : "✅ Chính xác! +12 XP") : (zh ? "❌ 差一点哦，记住这个部件结构：" : "❌ Chưa chính xác — ghi nhớ cấu tạo chữ nhé:")}</div>
+            <div class="text-xs text-stone-700">${eng.formatExplain(q)}</div>
+          </div>
+          <button type="button" onclick="initPracticeMode('missing_part')"
+            class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs shadow cursor-pointer shrink-0">
+            ${zh ? "下一题 →" : "Câu tiếp →"}
+          </button>
+        `;
+      }
+    }
+
+    function renderMissingPartSheetUI(arena, modeToggleHtml) {
+      const st = missingPartActiveState;
+      const eng = window.MissingStrokeEngine;
+      if (!st || st.mode !== "sheet" || !eng) return;
+      const zh = typeof isUiZhNow === "function" && isUiZhNow();
+      const usedLetters = new Set(st.picks.filter(Boolean));
+      const allPicked = st.picks.every(Boolean);
+
+      const bankHtml = st.bank.map(b => {
+        const isUsed = usedLetters.has(b.letter);
+        return `
+          <button type="button" ${st.graded ? "disabled" : ""} onclick="pickMissingPartSheetLetter('${b.letter}')"
+            class="px-3 sm:px-4 py-2 rounded-2xl border-2 transition flex items-center gap-1.5 cursor-pointer ${
+              st.graded
+                ? "bg-stone-100 border-stone-200 text-stone-500 cursor-default"
+                : isUsed
+                  ? "bg-amber-50/70 border-amber-300 text-stone-500 hover:border-sky-500"
+                  : "bg-white border-[#2F7A9C] text-inkCharcoal hover:bg-sky-50 hover:scale-105 shadow-2xs"
+            }">
+            <span class="text-xs font-black text-sky-700">${b.letter}</span>
+            <span class="font-hanzi text-2xl sm:text-3xl font-bold leading-none">${escapeHtml(b.part)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const rowsHtml = st.items.map((item, idx) => {
+        const pick = st.picks[idx];
+        const pickedObj = st.bank.find(b => b.letter === pick);
+        const isActive = !st.graded && st.activeRow === idx;
+        const ok = st.graded && pick === item.answerLetter;
+        const wrong = st.graded && pick !== item.answerLetter;
+
+        return `
+          <div onclick="if(!missingPartActiveState.graded){missingPartActiveState.activeRow=${idx}; renderMissingPartSheetUI(document.getElementById('practice-arena'), document.getElementById('mp-sheet-toggle-holder').innerHTML);}"
+            class="p-3 rounded-2xl border-2 transition flex flex-wrap items-center justify-between gap-3 ${
+              ok ? "bg-emerald-50/90 border-emerald-400"
+              : wrong ? "bg-rose-50/90 border-rose-300"
+              : isActive ? "bg-sky-50/90 border-sky-500 shadow-xs cursor-pointer"
+              : "bg-white border-bambooLine hover:border-sky-300 cursor-pointer"
+            }">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="w-7 h-7 rounded-xl ${isActive ? "bg-sky-600 text-white" : "bg-paperWarm text-inkCharcoal border border-bambooLine"} font-black text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              ${eng.renderTianzigeWord(item, {
+                size: "sm",
+                revealed: st.graded,
+                filledPart: (!st.graded && pickedObj) ? pickedObj.part : ""
+              })}
+              <div class="text-xs space-y-0.5">
+                ${missingPartShowMeaning && item.meaning ? `<div class="font-bold text-stone-700">${escapeHtml(item.meaning)}</div>` : ""}
+                ${st.graded ? `<div class="text-[11px] text-stone-600">${eng.formatExplain(item)}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              ${st.graded
+                ? (ok
+                    ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black">✓ ${item.answerLetter} (${escapeHtml(item.miss)})</span>`
+                    : `<span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">✗ ${pick || "—"} → ${item.answerLetter} (${escapeHtml(item.miss)})</span>`)
+                : `<div class="w-11 h-11 rounded-xl border-2 ${pick ? "border-sky-600 bg-sky-100 text-sky-900" : isActive ? "border-amber-500 bg-amber-50 text-amber-800" : "border-stone-300 bg-stone-50 text-stone-400"} font-black text-base flex items-center justify-center">
+                    ${pick || "?"}
+                   </div>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const gradedScore = st.graded ? st.items.filter((it, i) => st.picks[i] === it.answerLetter).length : 0;
+
+      arena.innerHTML = `
+        <div class="max-w-2xl w-full mx-auto space-y-4" data-keep-vi="true">
+          <div id="mp-sheet-toggle-holder">${modeToggleHtml}</div>
+
+          <div class="p-4 rounded-3xl bg-gradient-to-b from-[#F0F9FF] to-white border-2 border-[#7CC0DC] space-y-3">
+            <div class="text-center space-y-1">
+              <div class="text-xs sm:text-sm font-extrabold text-sky-900">
+                📄 ${zh ? "根据拼音，从上方 A–F 中选出各题缺失的部件" : "Dựa theo Pinyin, chọn bộ thủ còn thiếu (A–F) cho từng câu bên dưới"}
+              </div>
+              <div class="text-[11px] text-stone-500">
+                ${zh ? "点击任意题目行，再点上方 A–F 部件即可填入" : "Chạm vào từng câu rồi bấm chọn nét A–F phía trên để điền vào ô trống"}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${bankHtml}
+            </div>
+          </div>
+
+          <div class="space-y-2.5">${rowsHtml}</div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            ${st.graded
+              ? `<div class="text-xs sm:text-sm font-black ${gradedScore === st.items.length ? "text-emerald-700" : "text-amber-800"}">
+                  🏁 ${zh ? `得分：${gradedScore}/${st.items.length} 题正确` : `Kết quả: ${gradedScore}/${st.items.length} câu đúng`}
+                 </div>
+                 <button type="button" onclick="initPracticeMode('missing_part')"
+                   class="px-5 py-2.5 rounded-xl bg-lanternRed hover:bg-lanternDark text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+                   🔄 ${zh ? "换一组新题" : "Làm bộ 5 câu mới"}
+                 </button>`
+              : `<button type="button" onclick="missingPartActiveState.picks.fill(''); missingPartActiveState.activeRow=0; renderMissingPartSheetUI(document.getElementById('practice-arena'), document.getElementById('mp-sheet-toggle-holder').innerHTML)"
+                   class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-xs cursor-pointer">
+                   ${zh ? "清空重选" : "Chọn lại"}
+                 </button>
+                 <button type="button" ${allPicked ? "" : "disabled"} onclick="gradeMissingPartSheet()"
+                   class="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-emerald-700 disabled:opacity-45 text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+                   ✓ ${zh ? "提交批改（5题）" : "Chấm điểm bộ 5 câu"}
+                 </button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickMissingPartSheetLetter(letter) {
+      const st = missingPartActiveState;
+      if (!st || st.mode !== "sheet" || st.graded) return;
+      // Nếu chữ cái này đã gán cho hàng khác, hoán đổi gọn gàng
+      const prevRow = st.picks.indexOf(letter);
+      if (prevRow >= 0 && prevRow !== st.activeRow) st.picks[prevRow] = "";
+      st.picks[st.activeRow] = letter;
+      // Tự nhảy sang câu trống kế tiếp
+      const nextEmpty = st.picks.findIndex((p, i) => !p && i > st.activeRow);
+      const anyEmpty = st.picks.findIndex(p => !p);
+      if (nextEmpty >= 0) st.activeRow = nextEmpty;
+      else if (anyEmpty >= 0) st.activeRow = anyEmpty;
+      const holder = document.getElementById("mp-sheet-toggle-holder");
+      renderMissingPartSheetUI(document.getElementById("practice-arena"), holder ? holder.innerHTML : "");
+    }
+
+    function gradeMissingPartSheet() {
+      const st = missingPartActiveState;
+      if (!st || st.mode !== "sheet" || st.graded) return;
+      st.graded = true;
+      let okCount = 0;
+      st.items.forEach((it, idx) => {
+        if (st.picks[idx] === it.answerLetter) {
+          okCount++;
+        } else if (it.wordId && typeof recordWordMistake === "function") {
+          recordWordMistake(it.wordId);
+        }
+      });
+      if (okCount > 0) {
+        addXP(okCount * 8, `Hoàn thành bộ HSK 3.0 (${okCount}/${st.items.length})`);
+      }
+      const holder = document.getElementById("mp-sheet-toggle-holder");
+      renderMissingPartSheetUI(document.getElementById("practice-arena"), holder ? holder.innerHTML : "");
     }
 
     function renderQuizExercise(pool, arena) {
@@ -10766,7 +11862,8 @@
         meaning: { ok: 0, total: 0 },
         listening: { ok: 0, total: 0 },
         tones: { ok: 0, total: 0 },
-        cloze: { ok: 0, total: 0 }
+        cloze: { ok: 0, total: 0 },
+        missing_part: { ok: 0, total: 0 }
       };
 
       arena.innerHTML = `
@@ -10774,7 +11871,7 @@
           <div class="text-5xl">⚡</div>
           <h3 class="text-2xl font-black text-inkCharcoal">Thi Thử Tốc Độ 60 Giây (HSK Sprint)</h3>
           <p class="text-xs sm:text-sm text-stone-600">
-            Thử thách tổng hợp 4 kỹ năng liên hoàn trong 60 giây: <b>Đọc nghĩa</b> · <b>Nghe chọn chữ</b> · <b>Thanh điệu Pinyin</b> · <b>Điền khuyết ngữ cảnh</b>.
+            Thử thách tổng hợp 5 kỹ năng liên hoàn trong 60 giây: <b>Đọc nghĩa</b> · <b>Nghe chọn chữ</b> · <b>Thanh điệu Pinyin</b> · <b>Điền khuyết ngữ cảnh</b> · <b>Chọn nét còn thiếu</b>.
           </p>
           <div class="text-xs font-bold text-lanternRed">
             🏆 Kỷ lục Sprint hiện tại: ${userProgress.highScores.sprint || 0} điểm
@@ -10800,16 +11897,33 @@
 
       function nextSprintQuestion() {
         if (timeLeft <= 0 || currentPracticeMode !== "sprint") return;
-        const skillKeys = ["meaning", "listening", "tones", "cloze"];
-        const skill = skillKeys[Math.floor(Math.random() * skillKeys.length)];
+        const skillKeys = ["meaning", "listening", "tones", "cloze", "missing_part"];
+        let skill = skillKeys[Math.floor(Math.random() * skillKeys.length)];
         const target = pool[Math.floor(Math.random() * pool.length)];
         const distractors = shuffleArray(allVocab.filter(w => w.id !== target.id)).slice(0, 3);
         const options = shuffleArray([target, ...distractors]);
+        let mpQuestion = null;
+        if (skill === "missing_part" && window.MissingStrokeEngine) {
+          mpQuestion = window.MissingStrokeEngine.buildQuestion(pool, { level: target.level || "" });
+          if (!mpQuestion) skill = "meaning";
+        } else if (skill === "missing_part") {
+          skill = "meaning";
+        }
 
         let promptHtml = "";
         let optionHtml = "";
 
-        if (skill === "meaning") {
+        if (skill === "missing_part" && mpQuestion) {
+          promptHtml = `
+            <div class="text-[11px] font-bold text-lanternRed uppercase mb-2">Chọn nét còn thiếu • Hoàn thành chữ Hán</div>
+            <div class="flex justify-center my-1">${window.MissingStrokeEngine.renderTianzigeWord(mpQuestion, { size: "md", revealed: false })}</div>
+          `;
+          optionHtml = mpQuestion.options.map(o => `
+            <button data-ok="${Boolean(o.correct)}" class="p-3 rounded-xl bg-white border-2 border-bambooLine hover:border-lanternRed font-hanzi text-2xl font-black">
+              ${escapeHtml(o.label)}
+            </button>
+          `).join("");
+        } else if (skill === "meaning") {
           promptHtml = `
             <div class="text-[11px] font-bold text-lanternRed uppercase">Kỹ năng Đọc • Chọn nghĩa đúng</div>
             <div class="font-hanzi text-4xl font-black text-inkCharcoal my-1">${escapeHtml(target.primaryHanzi)}</div>
@@ -10890,7 +12004,8 @@
               stats[skill].ok++;
               score += 20;
             } else {
-              recordWordMistake(target.id);
+              const wrongId = (skill === "missing_part" && mpQuestion) ? mpQuestion.wordId : target.id;
+              if (wrongId) recordWordMistake(wrongId);
             }
             nextSprintQuestion();
           };
@@ -10908,7 +12023,8 @@
           { key: "meaning", label: "📖 Đọc hiểu nghĩa" },
           { key: "listening", label: "🎧 Nghe nhận diện" },
           { key: "tones", label: "🎵 Thanh điệu Pinyin" },
-          { key: "cloze", label: "✍️ Điền khuyết ngữ cảnh" }
+          { key: "cloze", label: "✍️ Điền khuyết ngữ cảnh" },
+          { key: "missing_part", label: "🖌️ Chọn nét còn thiếu" }
         ];
 
         arena.innerHTML = `
@@ -25187,15 +26303,42 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         "Không gian học Hán cổ chuyên sâu dành cho trình độ cao cấp: rèn tư duy văn ngôn, tích lũy thường thức văn hóa và vận dụng điển cố danh nhân vào đọc hiểu, viết luận.": "专为高阶学习者打造的古汉语精修专区：锤炼文言阅读思维，积累传统文化常识，并将中外名人典故灵活运用于高阶阅读与写作。",
         "Thông Tin Chủ Website": "网站负责人简介",
         "Giáo viên chủ chốt & người sáng lập YaoYue Chinese": "耀越中文主讲教师与创始人",
+        "Trò Chuyện Diệu Diệu": "和耀耀对话",
+        "Chat Diệu Diệu": "和耀耀对话",
+        "Luyện Giao Tiếp Cùng Ong Diệu Diệu • HSK 1–9": "与小蜜蜂耀耀练口语 • HSK 1–9",
+        "🐝 Trò Chuyện Với Diệu Diệu Bằng Tiếng Trung": "🐝 和耀耀用中文聊天",
+        "Luyện phản xạ giao tiếp tiếng Trung cùng bé ong Diệu Diệu theo đúng trình độ HSK 1–9, tùy chọn 3 phong cách đồng hành, chủ động bật tắt gợi ý sửa lỗi và chấm vận dụng từ vựng mục tiêu.": "和小蜜蜂耀耀按 HSK 1–9 级标准练习中文口语，自由切换 3 种陪练风格，按需开启纠错建议并打卡目标词汇。",
+        "🔑 Nhập Gemini API Key để bật Diệu Diệu hội thoại trực tuyến": "🔑 输入 Gemini API Key 开启耀耀在线对话",
+        "Lưu & Kích hoạt": "保存并启用",
+        "🐝 Phong cách của Diệu Diệu": "🐝 耀耀的陪练风格",
+        "🐝 Gia sư Diệu Diệu (Sửa lỗi nhẹ nhàng, khích lệ)": "🐝 耀耀家教（温柔纠错、暖心鼓励）",
+        "🎓 Giám khảo Diệu Diệu (Chấm HSKK & nhận xét sát đề)": "🎓 耀耀考官（HSKK 评分与精准点评）",
+        "🧋 Diệu Diệu bản xứ (Khẩu ngữ tự nhiên, lối nói địa phương)": "🧋 地道耀耀（自然口语、地道表达）",
+        "Tự động đọc câu Diệu Diệu trả lời 🔊": "自动朗读耀耀的回复 🔊",
+        "Hiện gợi ý sửa lỗi & nâng cấp 💡": "显示纠错与升级建议 💡",
+        "🟢 Diệu Diệu Trực Tuyến (Server lớp học)": "🟢 耀耀在线（班级服务器）",
+        "🟢 Diệu Diệu Trực Tuyến (Gemini)": "🟢 耀耀在线（Gemini）",
         "Cách 1: Tích lũy đều đặn mỗi ngày": "方式一：每日坚持积累",
         "Số ngày học hoàn thành mục tiêu": "完成每日学习目标天数",
-        "🎧 2 câu Nghe chọn chữ": "🎧 2 题听音选字",
-        "🎵 2 câu Thanh điệu": "🎵 2 题声调辨析",
-        "📖 2 câu Điền ngữ cảnh": "📖 2 题语境填空",
+        "Chuỗi ngày học liên tiếp": "连续学习打卡天数",
+        "Chọn Nét Còn Thiếu": "选出缺失部件",
+        "Điền bộ thủ thiếu chuẩn HSK 3.0": "HSK 3.0 补全汉字部件",
+        "Chọn nét / bộ thủ còn thiếu": "选出缺失汉字部件",
+        "Chọn nét thiếu": "补全部件",
+        "🖌️ Chọn nét còn thiếu": "🖌️ 补全汉字部件",
+        "Chọn nét còn thiếu • Hoàn thành chữ Hán": "补全汉字部件 • 选出缺失偏旁",
+        "Nhìn Pinyin và chọn đúng nét / bộ thủ còn thiếu để hoàn thành chữ Hán:": "根据拼音，选出缺失的汉字部件补全汉字：",
+        "🎧 3 câu Nghe chọn chữ": "🎧 3 题听音选字",
+        "🎵 3 câu Thanh điệu": "🎵 3 题声调辨析",
+        "🖌️ 3 câu Chọn nét thiếu": "🖌️ 3 题补全部件",
+        "📖 3 câu Điền ngữ cảnh": "📖 3 题语境填空",
         "🏷️ 2 câu Phân tích từ loại": "🏷️ 2 题词性分析",
-        "🧩 2 câu Xếp trật tự câu": "🧩 2 题连词成句",
-        "✍️ 2 câu Tự gõ chữ Hán": "✍️ 2 题听写汉字",
-        "📊 Phân tích điểm theo 6 kỹ năng": "📊 六项技能得分分析",
+        "🧩 3 câu Xếp trật tự câu": "🧩 3 题连词成句",
+        "✍️ 3 câu Nghe & Tự gõ chữ Hán": "✍️ 3 题听写汉字",
+        "📊 Phân tích điểm theo 7 kỹ năng": "📊 七项技能得分分析",
+        "20 câu tổng hợp": "20 道综合题",
+        "HSK 1–3 mở tự do; từ HSK 4 trở lên cần giữ chuỗi học & ôn nhớ cấp trước (hoặc vượt bài đánh giá năng lực 7 kỹ năng) để mở khóa.": "HSK 1–3 自由开放；HSK 4 及以上需连续打卡并掌握前一级词汇（或通过七项技能综合测评）方可解锁。",
+        "Flashcard 3D, Trắc nghiệm, Chọn nét còn thiếu (HSK 3.0), Ghép cặp, Điền câu, Nghe chép chính tả, Thanh điệu, Dịch Việt–Trung, Từ loại, Sổ tay từ hay sai, Thi 60s.": "3D 闪卡、四选一测验、HSK 3.0 选缺失部件、配对、语境填空、听写、声调辨析、造句、词性、易错词本与 60 秒冲刺。",
         "📤 Chia sẻ thành tích lên Tường": "📤 分享成绩到动态墙",
         "🔄 Thi lại bộ đề mới": "🔄 重新抽取新题挑战",
         "Bấm \"▶ Chạy nét\" để xem bút thuận hoặc \"✍️ Tập viết\" để tự tô bằng chuột/tay.": "点击“▶ 自动演示笔顺”观看笔画顺序，或点击“✍️ 手写描红测试”用鼠标/手指描红。",
@@ -25379,7 +26522,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         [/🔓 Mở Khóa Chương Trình\s*(HSK\s*[\d–-]+)/g, "🔓 解锁 $1 课程"],
         [/Để học sâu hơn ở\s*(HSK\s*[\d–-]+),\s*bạn cần củng cố nền tảng\s*(HSK\s*[\d–-]+)/g, "为了更深入学习 $1，请先巩固 $2 基础"],
         [/Thuộc\s*(\d+\/\d+)\s*từ\s*(HSK\s*[\d–-]+)\s*&\s*(\d+\/\d+)\s*ngày học\s*—\s*hoặc thi mở khóa nhanh\./g, "掌握 $2 词汇 $1 且学习 $3 天——或参加快速测评解锁。"],
-        [/Cách 2:\s*Bài Đánh Giá Năng Lực 6 Kỹ Năng\s*\((HSK\s*[\d–-]+)\)/g, "方式二：六项技能综合测评（$1）"],
+        [/Cách 2:\s*Bài Đánh Giá Năng Lực [67] Kỹ Năng\s*\((HSK\s*[\d–-]+)\)/g, "方式二：七项技能综合测评（$1）"],
         [/Cách 2:\s*Kiểm tra nhanh năng lực\s*(HSK\s*[\d–-]+)\s*\(mở khóa ngay\)/g, "方式二：$1 快速水平测评（立即解锁）"],
         [/⚡ Bắt đầu bài đánh giá mở khóa\s*\((\d+)\s*câu\s*·\s*([\d:]+)\)/g, "⚡ 开始解锁综合测评（$1 题 · $2）"],
         [/⚡ Đánh Giá Mở Khóa\s*(HSK\s*[\d–-]+)\s*\((HSK\s*[\d–-]+)\)/g, "⚡ 解锁测评 $1（$2）"],
@@ -25389,7 +26532,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         [/Vượt bài đánh giá mở khóa\s*(HSK\s*[\d–-]+)/g, "通过 $1 解锁综合测评"],
         [/Mở khóa thành công\s*(HSK\s*[\d–-]+)/g, "成功解锁 $1"],
         [/\(cần tối thiểu\s*(\d+\/\d+)\)\.\s*Hãy ôn lại từ vựng\s*(HSK\s*[\d–-]+)\s*rồi thử lại nhé!/g, "（至少需答对 $1）。请复习 $2 词汇后再试哦！"],
-        [/\(\+50 XP\s*·\s*Thời gian\s*([\d:]+)\)\./g, "（+50 XP · 用时 $1）。"],
+        [/\(\+(?:50|80) XP\s*·\s*Thời gian\s*([\d:]+)\)\./g, "（+80 XP · 用时 $1）。"],
         [/\(cần tối thiểu\s*(\d+\/\d+)\s*·\s*Thời gian\s*([\d:]+)\)\./g, "（至少需答对 $1 · 用时 $2）。"],
         [/📝 Câu cần ôn lại\s*\((\d+)\s*câu\s*—\s*đã thêm vào Sổ tay từ hay sai\):/g, "📝 需重点复习的错题（$1 题——已加入易错词本）："],
         [/Sắp xếp các thẻ từ thành câu tiếng Trung hoàn chỉnh\s*\(bỏ qua\s*(\d+)\s*thẻ nhiễu\):/g, "将下列词卡排列成完整的中文句子（排除 $1 个干扰项）："],
@@ -26451,8 +27594,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
       const ygAiState = {
         initialized: false,
-        showPinyin: true,
-        showVi: true,
+        showPinyin: false,
+        showVi: false,
+        showFeedback: false,
         isLoading: false,
         turns: 0,
         history: [],
@@ -26462,6 +27606,152 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         recognition: null,
         isRecording: false
       };
+
+      function isChatZh() {
+        try { if (localStorage.getItem("yaoguang_site_lang_v1") === "zh") return true; } catch (e) {}
+        return document.documentElement.getAttribute("data-site-lang") === "zh";
+      }
+
+      function getCurrentPersonaKey() {
+        const val = (document.getElementById("yg-ai-persona") || {}).value || "tutor";
+        return (val === "examiner" || val === "native") ? val : "tutor";
+      }
+
+      function getPersonaDisplayName(persona) {
+        const zh = isChatZh();
+        if (persona === "examiner") return zh ? "耀耀考官" : "Giám khảo Diệu Diệu";
+        if (persona === "native") return zh ? "地道耀耀" : "Diệu Diệu bản xứ";
+        return zh ? "耀耀家教" : "Gia sư Diệu Diệu";
+      }
+
+      // 3 Avatar SVG ong Diệu Diệu khác nhau tương ứng 3 phong cách (Gia sư / Giám khảo / Bản xứ)
+      function renderDieuDieuChatAvatar(persona) {
+        const key = (persona === "examiner" || persona === "native") ? persona : "tutor";
+        if (key === "examiner") {
+          // Giám khảo Diệu Diệu: mũ cử nhân + kính học giả + ngôi sao vàng
+          return `
+            <div class="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-emerald-100 to-amber-100 border-2 border-emerald-600 shadow-xs flex items-center justify-center overflow-hidden" title="${esc(getPersonaDisplayName(key))}">
+              <svg viewBox="0 0 64 64" class="w-9 h-9 select-none" aria-hidden="true">
+                <ellipse cx="18" cy="27" rx="8" ry="5" transform="rotate(-22 18 27)" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+                <ellipse cx="46" cy="27" rx="8" ry="5" transform="rotate(22 46 27)" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+                <ellipse cx="32" cy="37" rx="16" ry="15" fill="#FBBF24" stroke="#451A03" stroke-width="2.2"/>
+                <path d="M18 42 Q32 47 46 42" fill="none" stroke="#451A03" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M22 48 Q32 51 42 48" fill="none" stroke="#451A03" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Mũ giám khảo 🎓 -->
+                <polygon points="32,10 50,17 32,24 14,17" fill="#065F46" stroke="#064E3B" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M22 20 L22 26 Q32 29 42 26 L42 20" fill="#047857" stroke="#064E3B" stroke-width="1.6"/>
+                <path d="M47 18 Q51 22 50 28" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="50" cy="29" r="2.2" fill="#FDE047" stroke="#92400E" stroke-width="1"/>
+                <!-- Kính tròn + mắt -->
+                <circle cx="26" cy="34" r="4.6" fill="#FFFFFF" fill-opacity="0.35" stroke="#78350F" stroke-width="1.6"/>
+                <circle cx="38" cy="34" r="4.6" fill="#FFFFFF" fill-opacity="0.35" stroke="#78350F" stroke-width="1.6"/>
+                <line x1="30.6" y1="34" x2="33.4" y2="34" stroke="#78350F" stroke-width="1.6"/>
+                <circle cx="26" cy="34" r="2" fill="#29211B"/>
+                <circle cx="38" cy="34" r="2" fill="#29211B"/>
+                <path d="M29 39 Q32 41.5 35 39" fill="none" stroke="#451A03" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          `;
+        }
+        if (key === "native") {
+          // Diệu Diệu bản xứ: mũ nồi đỏ thời trang + nháy mắt thân thiện + ly trà sữa nhỏ
+          return `
+            <div class="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-rose-100 to-amber-100 border-2 border-amber-500 shadow-xs flex items-center justify-center overflow-hidden" title="${esc(getPersonaDisplayName(key))}">
+              <svg viewBox="0 0 64 64" class="w-9 h-9 select-none" aria-hidden="true">
+                <ellipse cx="17" cy="28" rx="8" ry="5" transform="rotate(-20 17 28)" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+                <ellipse cx="45" cy="28" rx="8" ry="5" transform="rotate(20 45 28)" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+                <ellipse cx="30" cy="37" rx="16" ry="15" fill="#FDE047" stroke="#451A03" stroke-width="2.2"/>
+                <path d="M16 42 Q30 47 44 42" fill="none" stroke="#451A03" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M20 48 Q30 51 40 48" fill="none" stroke="#451A03" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Mũ nồi đỏ trẻ trung -->
+                <path d="M16 25 Q28 11 45 21 Q32 23 16 25 Z" fill="#E11D48" stroke="#881337" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="31" cy="14" r="2.2" fill="#9F1239"/>
+                <!-- Mắt cười nháy siêu dễ thương -->
+                <circle cx="24" cy="34" r="2.3" fill="#29211B"/>
+                <circle cx="23.2" cy="33.1" r="0.8" fill="#FFFFFF"/>
+                <path d="M33.5 34 Q36.5 31 39.5 34" fill="none" stroke="#29211B" stroke-width="2.1" stroke-linecap="round"/>
+                <ellipse cx="19" cy="37.5" rx="2.6" ry="1.5" fill="#FB7185" fill-opacity="0.7"/>
+                <ellipse cx="40.5" cy="37.5" rx="2.6" ry="1.5" fill="#FB7185" fill-opacity="0.7"/>
+                <path d="M26.5 38 Q30 42 33.5 38" fill="none" stroke="#451A03" stroke-width="1.9" stroke-linecap="round"/>
+                <!-- Ly trà sữa mini -->
+                <rect x="45" y="34" width="11" height="14" rx="2.5" fill="#FDE68A" stroke="#92400E" stroke-width="1.6"/>
+                <line x1="50.5" y1="28" x2="51.5" y2="35" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="48.5" cy="45" r="1.2" fill="#451A03"/>
+                <circle cx="52.5" cy="45" r="1.2" fill="#451A03"/>
+              </svg>
+            </div>
+          `;
+        }
+        // Gia sư Diệu Diệu (tutor): râu ong cong + kính nhẹ + quyển sổ gia sư xanh ngọc
+        return `
+          <div class="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-amber-100 to-yellow-200 border-2 border-amber-500 shadow-xs flex items-center justify-center overflow-hidden" title="${esc(getPersonaDisplayName(key))}">
+            <svg viewBox="0 0 64 64" class="w-9 h-9 select-none" aria-hidden="true">
+              <ellipse cx="17" cy="27" rx="8" ry="5" transform="rotate(-22 17 27)" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+              <ellipse cx="45" cy="27" rx="8" ry="5" transform="rotate(22 45 27)" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+              <!-- Râu ong -->
+              <path d="M25 22 Q21 13 17 15" fill="none" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="17" cy="15" r="2.2" fill="#F59E0B" stroke="#451A03" stroke-width="1.2"/>
+              <path d="M35 22 Q39 13 43 15" fill="none" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="43" cy="15" r="2.2" fill="#F59E0B" stroke="#451A03" stroke-width="1.2"/>
+              <!-- Thân ong -->
+              <ellipse cx="30" cy="37" rx="16" ry="15" fill="#FDE047" stroke="#451A03" stroke-width="2.2"/>
+              <path d="M16 42 Q30 47 44 42" fill="none" stroke="#451A03" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M20 48 Q30 51 40 48" fill="none" stroke="#451A03" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Mắt lấp lánh + má hồng -->
+              <circle cx="24" cy="33.5" r="2.4" fill="#29211B"/>
+              <circle cx="23.2" cy="32.6" r="0.85" fill="#FFFFFF"/>
+              <circle cx="36" cy="33.5" r="2.4" fill="#29211B"/>
+              <circle cx="35.2" cy="32.6" r="0.85" fill="#FFFFFF"/>
+              <ellipse cx="19" cy="37" rx="2.6" ry="1.5" fill="#FB7185" fill-opacity="0.65"/>
+              <ellipse cx="41" cy="37" rx="2.6" ry="1.5" fill="#FB7185" fill-opacity="0.65"/>
+              <path d="M26.5 37.5 Q30 41 33.5 37.5" fill="none" stroke="#451A03" stroke-width="1.9" stroke-linecap="round"/>
+              <!-- Quyển sổ gia sư -->
+              <rect x="44" y="34" width="13" height="15" rx="2.5" fill="#059669" stroke="#064E3B" stroke-width="1.6"/>
+              <line x1="47.5" y1="38.5" x2="53.5" y2="38.5" stroke="#FEF08A" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="47.5" y1="42.5" x2="53.5" y2="42.5" stroke="#FEF08A" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      function getChatUserInitial() {
+        const raw = (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.fullName)
+          ? String(currentAuthUser.fullName).trim()
+          : "";
+        if (!raw) return isChatZh() ? "我" : "B";
+        const base = raw.includes("@") && !/\s/.test(raw) ? raw.split("@")[0] : raw;
+        const hanChars = base.match(/[\u4e00-\u9fff]/g);
+        if (hanChars && hanChars.length > 0) return hanChars[0];
+        const tokens = base.replace(/[()\[\]{}<>,.;:!?/\\|_~`"'“”‘’]+/g, " ").trim().split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) return Array.from(base)[0].toLocaleUpperCase("vi-VN");
+        if (tokens.length === 1) return Array.from(tokens[0])[0].toLocaleUpperCase("vi-VN");
+        const stripAcc = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+        const VN_SURNAMES = new Set([
+          "nguyen", "tran", "le", "pham", "hoang", "huynh", "phan", "vu", "vo",
+          "dang", "bui", "do", "ho", "ngo", "duong", "ly", "dao", "doan", "vuong",
+          "trinh", "dinh", "truong", "phung", "mai", "lam", "ta", "ton", "chau",
+          "cao", "ha", "luong", "thai", "luu", "kieu", "quach", "chu", "bach",
+          "nghiem", "than", "mac", "la", "trieu", "diep", "tong", "tu", "khong",
+          "nghia", "to", "hua", "thach", "tieu", "tang", "ong", "quang", "cu",
+          "cam", "lo", "vi", "nong", "ma", "be"
+        ]);
+        if (VN_SURNAMES.has(stripAcc(tokens[0]))) return Array.from(tokens[0])[0].toLocaleUpperCase("vi-VN");
+        if (VN_SURNAMES.has(stripAcc(tokens[tokens.length - 1]))) return Array.from(tokens[tokens.length - 1])[0].toLocaleUpperCase("vi-VN");
+        const hasVn = /[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i.test(base);
+        return Array.from(hasVn ? tokens[0] : tokens[tokens.length - 1])[0].toLocaleUpperCase("vi-VN");
+      }
+
+      function renderUserChatAvatar() {
+        const name = (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.fullName)
+          ? String(currentAuthUser.fullName).trim()
+          : (isChatZh() ? "我" : "Bạn");
+        const initial = getChatUserInitial();
+        return `
+          <div class="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-emerald-600 to-teal-700 border-2 border-amber-300 text-amber-50 font-black text-sm shadow-xs flex items-center justify-center select-none" title="${esc(name)}">
+            ${esc(initial)}
+          </div>
+        `;
+      }
 
       function esc(str) { const a = String.fromCharCode(38); return String(str || "").replace(/&/g, a+"amp;").replace(/</g, a+"lt;").replace(/>/g, a+"gt;").replace(/"/g, a+"quot;").replace(/'/g, a+"#39;"); }
 
@@ -26507,10 +27797,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         }
         if (!badge) return;
         if (serverUrl) {
-          badge.textContent = "🟢 AI Trực Tuyến (Server lớp học)";
+          badge.textContent = "🟢 Diệu Diệu Trực Tuyến (Server lớp học)";
           badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-200 text-emerald-100 text-[11px] font-extrabold";
         } else if (hasKey) {
-          badge.textContent = "🟢 AI Trực Tuyến (Gemini)";
+          badge.textContent = "🟢 Diệu Diệu Trực Tuyến (Gemini)";
           badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-200 text-emerald-100 text-[11px] font-extrabold";
         } else {
           badge.textContent = "🟡 Chế độ Demo (Chưa gắn API Key)";
@@ -26541,16 +27831,18 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const panel = document.getElementById("yg-ai-key-panel");
         if (panel) panel.classList.add("hidden");
         if (typeof showToast === "function") {
-          showToast(val ? "✅ Đã kích hoạt AI Gemini cho hội thoại!" : "ℹ️ Đã chuyển về chế độ Demo.", "lantern");
+          showToast(val ? "✅ Đã kích hoạt Diệu Diệu hội thoại trực tuyến!" : "ℹ️ Đã chuyển về chế độ Demo.", "lantern");
         }
       };
 
       window.toggleYgAiDisplay = function (type, checked) {
         if (type === "pinyin") ygAiState.showPinyin = checked;
         if (type === "vi") ygAiState.showVi = checked;
+        if (type === "feedback") ygAiState.showFeedback = checked;
         const box = document.getElementById("yg-ai-messages");
         if (!box) return;
-        box.querySelectorAll(type === "pinyin" ? ".yg-ai-py" : ".yg-ai-vi").forEach((el) => {
+        const sel = type === "pinyin" ? ".yg-ai-py" : type === "vi" ? ".yg-ai-vi" : ".yg-ai-fb";
+        box.querySelectorAll(sel).forEach((el) => {
           el.classList.toggle("yg-ai-hidden", !checked);
         });
       };
@@ -26610,15 +27902,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const box = document.getElementById("yg-ai-messages");
         if (!box) return;
         const div = document.createElement("div");
-        div.className = "flex justify-end animate-pop";
+        div.className = "flex justify-end items-start gap-2.5 animate-pop";
         const badgeHtml = matchedWords.length > 0
           ? `<div class="mt-1.5 flex flex-wrap justify-end gap-1">${matchedWords.map((w) => `<span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black">✓ +10 XP: ${esc(w)}</span>`).join("")}</div>`
           : "";
+        const userName = (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.fullName)
+          ? String(currentAuthUser.fullName).trim()
+          : (isChatZh() ? "我" : "Bạn");
         div.innerHTML = `
-          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-lanternRed text-white px-4 py-2.5 shadow-sm">
-            <div class="font-hanzi text-base font-bold leading-relaxed">${esc(text)}</div>
-            ${badgeHtml}
+          <div class="max-w-[78%] flex flex-col items-end space-y-1">
+            <span class="text-[10.5px] font-bold text-stone-500 px-1">${esc(userName)}</span>
+            <div class="rounded-2xl rounded-tr-sm bg-lanternRed text-white px-4 py-2.5 shadow-sm">
+              <div class="font-hanzi text-base font-bold leading-relaxed">${esc(text)}</div>
+              ${badgeHtml}
+            </div>
           </div>
+          ${renderUserChatAvatar()}
         `;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
@@ -26628,28 +27927,36 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const box = document.getElementById("yg-ai-messages");
         if (!box) return;
         const div = document.createElement("div");
-        div.className = "flex justify-start animate-pop";
+        div.className = "flex justify-start items-start gap-2.5 animate-pop";
         const hanzi = data.hanzi || "你好！";
         const pinyin = data.pinyin || "";
         const vi = data.vi || "";
         const feedback = (data.feedback || "").trim();
         const better = (data.better || "").trim();
+        const hasFb = Boolean(feedback || better);
+        const persona = data.persona || getCurrentPersonaKey();
+        const zh = isChatZh();
 
         div.innerHTML = `
-          <div class="max-w-[88%] rounded-2xl rounded-bl-sm bg-white border-2 border-bambooLine px-4 py-3 shadow-xs space-y-1.5">
-            <div class="font-hanzi text-base sm:text-lg font-bold text-inkCharcoal leading-relaxed">${esc(hanzi)}</div>
-            ${pinyin ? `<div class="yg-ai-py text-xs font-bold text-lanternDark ${ygAiState.showPinyin ? "" : "yg-ai-hidden"}">${esc(pinyin)}</div>` : ""}
-            ${vi ? `<div class="yg-ai-vi vi-translation text-xs text-stone-600 pt-1 border-t border-dashed border-bambooLine ${ygAiState.showVi ? "" : "yg-ai-hidden"}">${esc(vi)}</div>` : ""}
-            ${(feedback || better) ? `
-              <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border-l-4 border-imperialGold text-xs space-y-1">
-                ${feedback ? `<div class="text-amber-950"><b>💡 Góp ý:</b> ${esc(feedback)}</div>` : ""}
-                ${better ? `<div class="text-emerald-900"><b>✨ Cách nói tự nhiên hơn:</b> <span class="font-hanzi font-bold">${esc(better)}</span></div>` : ""}
+          ${renderDieuDieuChatAvatar(persona)}
+          <div class="max-w-[82%] flex flex-col items-start space-y-1">
+            <span class="text-[10.5px] font-extrabold text-amber-800 px-1">${esc(getPersonaDisplayName(persona))}</span>
+            <div class="rounded-2xl rounded-tl-sm bg-white border-2 border-bambooLine px-4 py-3 shadow-xs space-y-1.5 w-full">
+              <div class="font-hanzi text-base sm:text-lg font-bold text-inkCharcoal leading-relaxed">${esc(hanzi)}</div>
+              ${pinyin ? `<div class="yg-ai-py text-xs font-bold text-lanternDark ${ygAiState.showPinyin ? "" : "yg-ai-hidden"}">${esc(pinyin)}</div>` : ""}
+              ${vi ? `<div class="yg-ai-vi vi-translation text-xs text-stone-600 pt-1 border-t border-dashed border-bambooLine ${ygAiState.showVi ? "" : "yg-ai-hidden"}">${esc(vi)}</div>` : ""}
+              ${hasFb ? `
+                <div class="yg-ai-fb mt-2 p-2.5 rounded-xl bg-amber-50 border-l-4 border-imperialGold text-xs space-y-1 ${ygAiState.showFeedback ? "" : "yg-ai-hidden"}">
+                  ${feedback ? `<div class="text-amber-950"><b>💡 ${zh ? "耀耀纠错建议：" : "Góp ý từ Diệu Diệu:"}</b> ${esc(feedback)}</div>` : ""}
+                  ${better ? `<div class="text-emerald-900"><b>✨ ${zh ? "更地道的说法：" : "Cách nói tự nhiên hơn:"}</b> <span class="font-hanzi font-bold">${esc(better)}</span></div>` : ""}
+                </div>
+              ` : ""}
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <button type="button" class="yg-ai-btn-norm px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-inkCharcoal cursor-pointer">🔊 Nghe</button>
+                <button type="button" class="yg-ai-btn-slow px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-inkCharcoal cursor-pointer">🐢 Chậm</button>
+                <button type="button" class="yg-ai-btn-copy px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-stone-600 cursor-pointer">📋 Chép</button>
+                ${hasFb ? `<button type="button" class="yg-ai-btn-fb px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-900 cursor-pointer">💡 ${zh ? "纠错建议" : "Sửa lỗi"}</button>` : ""}
               </div>
-            ` : ""}
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <button type="button" class="yg-ai-btn-norm px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-inkCharcoal">🔊 Nghe</button>
-              <button type="button" class="yg-ai-btn-slow px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-inkCharcoal">🐢 Chậm</button>
-              <button type="button" class="yg-ai-btn-copy px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-stone-600">📋 Chép</button>
             </div>
           </div>
         `;
@@ -26659,6 +27966,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           navigator.clipboard?.writeText(hanzi);
           if (typeof showToast === "function") showToast("📋 Đã sao chép câu tiếng Trung!", "dark");
         });
+        const fbToggleBtn = div.querySelector(".yg-ai-btn-fb");
+        const fbBox = div.querySelector(".yg-ai-fb");
+        if (fbToggleBtn && fbBox) {
+          fbToggleBtn.addEventListener("click", () => {
+            fbBox.classList.toggle("yg-ai-hidden");
+          });
+        }
 
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
@@ -26667,10 +27981,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       function showTypingIndicator() {
         const box = document.getElementById("yg-ai-messages");
         if (!box) return;
+        const persona = getCurrentPersonaKey();
         const div = document.createElement("div");
         div.id = "yg-ai-typing";
-        div.className = "flex justify-start";
-        div.innerHTML = `<div class="px-4 py-2.5 rounded-2xl bg-paperWarm border border-bambooLine text-xs font-bold text-lanternDark animate-pulse">🤖 AI đang soạn câu trả lời tiếng Trung...</div>`;
+        div.className = "flex justify-start items-center gap-2.5";
+        div.innerHTML = `
+          ${renderDieuDieuChatAvatar(persona)}
+          <div class="px-4 py-2.5 rounded-2xl bg-paperWarm border border-bambooLine text-xs font-bold text-lanternDark animate-pulse">
+            🐝 ${esc(getPersonaDisplayName(persona))} ${isChatZh() ? "正在思考回复…" : "đang soạn câu trả lời..."}
+          </div>
+        `;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
       }
@@ -26690,13 +28010,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const fbLang = zhUi ? "tiếng Trung giản thể đơn giản" : "tiếng Việt";
 
         const personaGuide = persona === "examiner"
-          ? "Đóng vai giám khảo HSKK: chấm ngắn gọn mức độ đạt yêu cầu (ví dụ 8.5/10), chỉ rõ lỗi dùng từ/ngữ pháp rồi đặt câu hỏi nối tiếp."
+          ? "Đóng vai Giám khảo Diệu Diệu (耀耀考官) chấm thi nói HSKK: nghiêm túc nhưng ân cần, chấm ngắn gọn mức độ đạt yêu cầu (ví dụ 8.5/10), chỉ rõ lỗi dùng từ/ngữ pháp rồi đặt câu hỏi nối tiếp sát đề."
           : persona === "native"
-            ? "Đóng vai người bạn Trung Quốc bản xứ: trò chuyện tự nhiên, thân mật, ưu tiên khẩu ngữ thực tế."
-            : "Đóng vai gia sư tiếng Trung tận tâm cho người Việt: khích lệ, sửa lỗi rõ ràng bằng " + fbLang + ".";
+            ? "Đóng vai Diệu Diệu bản xứ (地道耀耀) — người bạn Trung Quốc thân thiết: trò chuyện tự nhiên, gần gũi, ưu tiên khẩu ngữ đời sống thực tế."
+            : "Đóng vai Gia sư Diệu Diệu (耀耀家教) tận tâm đồng hành cùng người học: khích lệ nhẹ nhàng, sửa lỗi rõ ràng bằng " + fbLang + ".";
 
         return [
-          `Bạn là đối tác luyện hội thoại tiếng Trung chuẩn New HSK.`,
+          `Bạn là chú ong linh vật Diệu Diệu (小蜜蜂耀耀) — bạn đồng hành luyện hội thoại tiếng Trung chuẩn New HSK trên YaoYue Chinese.`,
           `Cấp độ mục tiêu: ${level}. Chủ đề: ${topic}.`,
           `Phong cách: ${personaGuide}`,
           targets ? `Từ vựng mục tiêu khuyến khích học viên dùng: ${targets}.` : "",
@@ -26902,7 +28222,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           renderTargetWords();
           if (typeof addXP === "function") addXP(newlyMatched.length * 10, `Vận dụng từ mục tiêu: ${newlyMatched.join(", ")}`);
         } else if (typeof addXP === "function") {
-          addXP(5, "Luyện hội thoại AI");
+          addXP(5, "Trò chuyện cùng Diệu Diệu");
         }
 
         ygAiState.turns += 1;
@@ -26914,7 +28234,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         showTypingIndicator();
 
         try {
+          const activePersona = getCurrentPersonaKey();
           const reply = await requestAiReply(text);
+          reply.persona = activePersona;
           removeTypingIndicator();
           if (!reply._incomplete) {
             ygAiState.history.push(
@@ -26922,7 +28244,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               { role: "model", parts: [{ text: JSON.stringify(reply) }] }
             );
           }
-          ygAiState.transcript.push(`AI: ${reply.hanzi || ""}`);
+          ygAiState.transcript.push(`${getPersonaDisplayName(activePersona)}: ${reply.hanzi || ""}`);
           appendAiBubble(reply);
           renderSuggestions(reply.suggestions);
           const autoSpeak = document.getElementById("yg-ai-opt-autospeak");
@@ -26932,9 +28254,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         } catch (err) {
           removeTypingIndicator();
           appendAiBubble({
+            persona: getCurrentPersonaKey(),
             hanzi: "抱歉，网络或接口暂时出现了问题。",
             pinyin: "Bàoqiàn, wǎngluò huò jiēkǒu zànshí chūxiàn le wèntí.",
-            vi: `Không kết nối được AI (${err.message}). Hãy kiểm tra lại Gemini API Key hoặc kết nối mạng.`,
+            vi: `Diệu Diệu tạm chưa kết nối được (${err.message}). Hãy kiểm tra lại kết nối mạng hoặc API Key nhé!`,
             feedback: ""
           });
         } finally {
@@ -26955,8 +28278,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         ygAiState.transcript = [];
         ygAiState.turns = 0;
 
+        const activePersona = getCurrentPersonaKey();
         const headerInfo = document.getElementById("yg-ai-chat-header-info");
-        if (headerInfo) headerInfo.textContent = `${level} • ${topicShort}`;
+        if (headerInfo) headerInfo.textContent = `${getPersonaDisplayName(activePersona)} • ${level} • ${topicShort}`;
         const turnEl = document.getElementById("yg-ai-turn-count");
         if (turnEl) turnEl.textContent = "0 lượt nói";
 
@@ -26966,13 +28290,30 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         refreshYgAiTargetWords();
         updateModeBadge();
 
-        const greeting = {
-          hanzi: `你好！我是你的 ${level} 中文AI陪练。今天我们围绕“${topicZh}”聊一聊吧！你先介绍一下自己或者说说你的想法吧？`,
-          pinyin: `Nǐ hǎo! Wǒ shì nǐ de ${level} Zhōngwén AI péiliàn. Jīntiān wǒmen wéirào zhège huàtí liáo yì liáo ba! Nǐ xiān jièshào yíxià zìjǐ huòzhě shuōshuo nǐ de xiǎngfǎ ba?`,
-          vi: `Xin chào! Mình là bạn luyện nói AI cấp độ ${level} của bạn. Hôm nay chúng ta cùng trò chuyện về chủ đề "${topicShort}" nhé! Bạn hãy giới thiệu qua về bản thân hoặc chia sẻ suy nghĩ của bạn trước nào?`,
-          feedback: ""
-        };
-        ygAiState.transcript.push(`AI: ${greeting.hanzi}`);
+        const greeting = activePersona === "examiner"
+          ? {
+              persona: "examiner",
+              hanzi: `你好！我是 ${level} 模拟口语考官耀耀。今天考核的话题是“${topicZh}”，请放松心态，先围绕这个话题谈谈你的看法吧。`,
+              pinyin: `Nǐ hǎo! Wǒ shì ${level} mónǐ kǒuyǔ kǎoguān Yàoyao. Jīntiān kǎohé de huàtí shì zhège, qǐng fàngsōng xīntài, xiān wéirào zhège huàtí tántan nǐ de kànfǎ ba.`,
+              vi: `Xin chào! Mình là Giám khảo Diệu Diệu phụ trách mô phỏng nói ${level}. Chủ đề hôm nay là "${topicShort}", bạn cứ thoải mái trình bày quan điểm của mình trước nhé.`,
+              feedback: ""
+            }
+          : activePersona === "native"
+            ? {
+                persona: "native",
+                hanzi: `嗨！我是耀耀，你的中国小伙伴～今天咱们随便聊聊“${topicZh}”吧！你平时对这个话题有什么经历或想法呀？`,
+                pinyin: `Hāi! Wǒ shì Yàoyao, nǐ de Zhōngguó xiǎohuǒbàn~ Jīntiān zánmen suíbiàn liáoliao zhège huàtí ba! Nǐ píngshí duì zhège huàtí yǒu shénme jīnglì huò xiǎngfǎ ya?`,
+                vi: `Chào bạn! Mình là Diệu Diệu bản xứ đây~ Hôm nay tụi mình trò chuyện tự nhiên về "${topicShort}" nha! Bình thường bạn có trải nghiệm hay suy nghĩ gì về chủ đề này không?`,
+                feedback: ""
+              }
+            : {
+                persona: "tutor",
+                hanzi: `你好呀！我是你的 ${level} 家庭教师小耀耀～今天我们围绕“${topicZh}”聊一聊吧！你先介绍一下自己，或者说说你的想法吧？`,
+                pinyin: `Nǐ hǎo ya! Wǒ shì nǐ de ${level} jiātíng jiàoshī Xiǎo Yàoyao~ Jīntiān wǒmen wéirào zhège huàtí liáo yì liáo ba! Nǐ xiān jièshào yíxià zìjǐ, huòzhě shuōshuo nǐ de xiǎngfǎ ba?`,
+                vi: `Xin chào! Mình là Gia sư Diệu Diệu cấp độ ${level} của bạn đây~ Hôm nay chúng ta cùng trò chuyện về chủ đề "${topicShort}" nhé! Bạn giới thiệu qua về bản thân hoặc chia sẻ suy nghĩ của bạn trước nào?`,
+                feedback: ""
+              };
+        ygAiState.transcript.push(`${getPersonaDisplayName(activePersona)}: ${greeting.hanzi}`);
         appendAiBubble(greeting);
         renderSuggestions([
           "你好！我叫……，我正在学中文。",
@@ -27313,12 +28654,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         `;
       };
 
-      // -------------------- 2. MODAL MỞ KHÓA HSK 4–9 & BÀI ĐÁNH GIÁ NĂNG LỰC 6 KỸ NĂNG (12 CÂU) --------------------
+      // -------------------- 2. MODAL MỞ KHÓA HSK 4–9 & BÀI ĐÁNH GIÁ NĂNG LỰC 7 KỸ NĂNG (20 CÂU) --------------------
       const HSK_UNLOCK_EXAM_CONFIG = {
         "HSK 4": {
-          total: 12,
-          passNeeded: 10,
-          timeSec: 300, // 5 phút
+          total: 20,
+          passNeeded: 16,
+          timeSec: 540, // 9 phút
           poolLevel: "HSK 4",
           hideClozeVi: true,
           hideToneMeaning: true,
@@ -27326,53 +28667,54 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           strictHanziDictation: true,
           audioRate: 1.02,
           diffLabel: "Thử thách HSK 4 (Mở khóa HSK 4 • Khám phá TQ)",
-          diffDetail: "Đề tầm chuẩn HSK 4 · Ẩn gợi ý dịch câu đọc hiểu & thanh điệu · Có thẻ nhiễu xếp câu · Bắt buộc tự gõ Chữ Hán chuẩn (đạt ≥10/12 trong 5 phút)."
+          diffDetail: "Đề 20 câu chuẩn HSK 4 · Có dạng chọn nét còn thiếu HSK 3.0 · Ẩn gợi ý dịch câu & thanh điệu · Có thẻ nhiễu xếp câu · Bắt buộc tự gõ Chữ Hán chuẩn (đạt ≥16/20 trong 9 phút)."
         },
         "HSK 5": {
-          total: 12,
-          passNeeded: 10,
-          timeSec: 330, // 5 phút 30 giây
+          total: 20,
+          passNeeded: 16,
+          timeSec: 540, // 9 phút
           hideClozeVi: false,
           hideToneMeaning: false,
           reorderDistractors: 1,
           strictHanziDictation: true,
           audioRate: 1.0,
           diffLabel: "Nâng cao (Nền tảng HSK 4)",
-          diffDetail: "Thêm thẻ nhiễu ở phần xếp câu · Bắt buộc gõ Chữ Hán chuẩn ở phần viết."
+          diffDetail: "Đủ 7 kỹ năng gồm chọn nét còn thiếu HSK 3.0 · Thêm thẻ nhiễu ở phần xếp câu · Bắt buộc gõ Chữ Hán chuẩn (đạt ≥16/20 trong 9 phút)."
         },
         "HSK 6": {
-          total: 12,
-          passNeeded: 10,
-          timeSec: 300, // 5 phút
+          total: 20,
+          passNeeded: 17,
+          timeSec: 510, // 8 phút 30 giây
           hideClozeVi: true,
           hideToneMeaning: false,
           reorderDistractors: 1,
           strictHanziDictation: true,
           audioRate: 1.05,
           diffLabel: "Thử thách (Nền tảng HSK 5)",
-          diffDetail: "Ẩn bản dịch tiếng Việt ở phần điền từ ngữ cảnh · Có thẻ nhiễu xếp câu · Bắt buộc gõ Chữ Hán."
+          diffDetail: "Ẩn bản dịch tiếng Việt ở phần điền từ · Có chọn nét còn thiếu HSK 3.0 · Có thẻ nhiễu xếp câu · Bắt buộc gõ Chữ Hán (đạt ≥17/20 trong 8 phút 30 giây)."
         },
         "HSK 7-9": {
-          total: 12,
-          passNeeded: 10,
-          timeSec: 270, // 4 phút 30 giây
+          total: 20,
+          passNeeded: 17,
+          timeSec: 480, // 8 phút
           hideClozeVi: true,
           hideToneMeaning: true,
           reorderDistractors: 1,
           strictHanziDictation: true,
           audioRate: 1.08,
           diffLabel: "Chuyên sâu (Nền tảng HSK 6)",
-          diffDetail: "Tốc độ nghe nhanh · Ẩn nghĩa gợi ý ở phần thanh điệu & điền từ · Bắt buộc gõ Chữ Hán chuẩn."
+          diffDetail: "Tốc độ nghe nhanh · Ẩn nghĩa gợi ý ở thanh điệu & điền từ · Có chọn nét còn thiếu HSK 3.0 · Bắt buộc gõ Chữ Hán chuẩn (đạt ≥17/20 trong 8 phút)."
         }
       };
 
       const UNLOCK_SKILL_META = {
-        listening: { icon: "🎧", label: "Nghe chọn chữ Hán", short: "Nghe hiểu" },
-        tones:     { icon: "🎵", label: "Pinyin & Thanh điệu", short: "Thanh điệu" },
-        cloze:     { icon: "📖", label: "Điền từ ngữ cảnh", short: "Đọc hiểu" },
-        pos:       { icon: "🏷️", label: "Phân tích từ loại", short: "Từ loại" },
-        reorder:   { icon: "🧩", label: "Sắp xếp trật tự câu", short: "Xếp câu" },
-        dictation: { icon: "✍️", label: "Nghe & Tự gõ chữ Hán", short: "Viết chữ Hán" }
+        listening:    { icon: "🎧", label: "Nghe chọn chữ Hán", short: "Nghe hiểu" },
+        tones:        { icon: "🎵", label: "Pinyin & Thanh điệu", short: "Thanh điệu" },
+        missing_part: { icon: "🖌️", label: "Chọn nét / bộ thủ còn thiếu", short: "Chọn nét thiếu" },
+        cloze:        { icon: "📖", label: "Điền từ ngữ cảnh", short: "Đọc hiểu" },
+        pos:          { icon: "🏷️", label: "Phân tích từ loại", short: "Từ loại" },
+        reorder:      { icon: "🧩", label: "Sắp xếp trật tự câu", short: "Xếp câu" },
+        dictation:    { icon: "✍️", label: "Nghe & Tự gõ chữ Hán", short: "Viết chữ Hán" }
       };
 
       const UNLOCK_CANONICAL_POS = [
@@ -27479,10 +28821,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
         const questions = [];
 
-        // 1. NGHE HIỂU & CHỌN CHỮ HÁN (2 câu — không hiện chữ/Pinyin, nhiễu gần âm hoặc cùng chữ)
+        // 1. NGHE HIỂU & CHỌN CHỮ HÁN (3 câu — không hiện chữ/Pinyin, nhiễu gần âm hoặc cùng chữ)
         const listenPool = pool.filter(w => (w.primaryHanzi || w.hanzi).length >= 2);
-        for (let i = 0; i < 2; i++) {
-          const w = pickUnused(listenPool.length >= 2 ? listenPool : pool);
+        for (let i = 0; i < 3; i++) {
+          const w = pickUnused(listenPool.length >= 3 ? listenPool : pool);
           if (!w) continue;
           const dist = pickSmartUnlockDistractors(w, pool, 3, "listening");
           const opts = [w, ...dist].sort(() => Math.random() - 0.5).map(o => ({
@@ -27501,10 +28843,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           });
         }
 
-        // 2. PHẢN XẠ PINYIN & THANH ĐIỆU (2 câu — biến thể sai thanh điệu)
+        // 2. PHẢN XẠ PINYIN & THANH ĐIỆU (3 câu — biến thể sai thanh điệu)
         const tonePool = pool.filter(w => w.pinyin && w.pinyin !== "—" && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(w.pinyin));
-        for (let i = 0; i < 2; i++) {
-          const w = pickUnused(tonePool.length >= 2 ? tonePool : pool);
+        for (let i = 0; i < 3; i++) {
+          const w = pickUnused(tonePool.length >= 3 ? tonePool : pool);
           if (!w) continue;
           const correctPy = (w.pinyin || "").split("|")[0].trim();
           const fakeSet = new Set([correctPy]);
@@ -27536,13 +28878,32 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           });
         }
 
-        // 3. ĐỌC HIỂU & ĐIỀN TỪ VÀO NGỮ CẢNH (2 câu — ưu tiên đáp án cùng từ loại, không Pinyin)
+        // 3. CHỌN NÉT / BỘ THỦ CÒN THIẾU CHUẨN HSK 3.0 (3 câu)
+        const usedMpWords = new Set();
+        for (let i = 0; i < 3; i++) {
+          const mpq = window.MissingStrokeEngine
+            ? window.MissingStrokeEngine.buildQuestion(pool, { level: primaryLvl, excludeWords: usedMpWords })
+            : null;
+          if (!mpq) continue;
+          usedMpWords.add(mpq.hanzi);
+          if (mpq.wordId) usedIds.add(mpq.wordId);
+          questions.push({
+            skill: "missing_part",
+            wordId: mpq.wordId || "",
+            item: mpq.item || { primaryHanzi: mpq.hanzi, hanzi: mpq.hanzi, pinyin: mpq.pinyin, meaning: mpq.meaning },
+            mpq,
+            correct: mpq.miss,
+            options: mpq.options.map(o => ({ value: o.value, label: o.label }))
+          });
+        }
+
+        // 4. ĐỌC HIỂU & ĐIỀN TỪ VÀO NGỮ CẢNH (3 câu — ưu tiên đáp án cùng từ loại, không Pinyin)
         const clozePool = pool.filter(w => {
           const h = w.primaryHanzi || w.hanzi;
           return w.example && h && w.example.includes(h) && w.example.length > h.length + 2;
         });
-        for (let i = 0; i < 2; i++) {
-          const w = pickUnused(clozePool.length >= 2 ? clozePool : pool);
+        for (let i = 0; i < 3; i++) {
+          const w = pickUnused(clozePool.length >= 3 ? clozePool : pool);
           if (!w) continue;
           const h = w.primaryHanzi || w.hanzi;
           const dist = pickSmartUnlockDistractors(w, pool, 3, "cloze");
@@ -27562,7 +28923,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           });
         }
 
-        // 4. PHÂN TÍCH TỪ LOẠI TRONG NGỮ CẢNH (2 câu)
+        // 5. PHÂN TÍCH TỪ LOẠI TRONG NGỮ CẢNH (2 câu)
         const posPool = pool.filter(w => UNLOCK_CANONICAL_POS.some(p => String(w.pos || "").includes(p)));
         for (let i = 0; i < 2; i++) {
           const w = pickUnused(posPool.length >= 2 ? posPool : pool);
@@ -27600,14 +28961,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
         }
 
-        // 5. SẮP XẾP TRẬT TỰ CÂU — 连词成句 (2 câu)
+        // 6. SẮP XẾP TRẬT TỰ CÂU — 连词成句 (3 câu)
         const reorderPool = pool.filter(w => {
           if (!w.example || w.example.length < 5 || w.example.length > 26) return false;
           if (typeof tokenizeChineseSentence !== "function") return false;
           const toks = tokenizeChineseSentence(w.example, w.primaryHanzi || w.hanzi);
           return toks.length >= 4 && toks.length <= 8;
         });
-        for (let i = 0; i < 2; i++) {
+        for (let i = 0; i < 3; i++) {
           const w = pickUnused(reorderPool);
           if (w) {
             const correctTokens = tokenizeChineseSentence(w.example, w.primaryHanzi || w.hanzi);
@@ -27657,13 +29018,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
         }
 
-        // 6. NGHE & TỰ GÕ CHỮ HÁN (2 câu — kiểm tra chủ động mặt chữ & chính tả)
+        // 7. NGHE & TỰ GÕ CHỮ HÁN (3 câu — kiểm tra chủ động mặt chữ & chính tả)
         const dictPool = pool.filter(w => {
           const h = w.primaryHanzi || w.hanzi || "";
           return h.length >= 2 && h.length <= 4;
         });
-        for (let i = 0; i < 2; i++) {
-          const w = pickUnused(dictPool.length >= 2 ? dictPool : pool);
+        for (let i = 0; i < 3; i++) {
+          const w = pickUnused(dictPool.length >= 3 ? dictPool : pool);
           if (!w) continue;
           const h = w.primaryHanzi || w.hanzi;
           questions.push({
@@ -27747,7 +29108,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               </div>
               <div>
                 <div class="flex justify-between font-bold mb-1">
-                  <span>Số ngày học hoàn thành mục tiêu</span>
+                  <span>Chuỗi ngày học liên tiếp</span>
                   <span class="${st.totalStudyDays >= st.reqDays ? 'text-emerald-700' : 'text-lanternRed'}">${st.totalStudyDays} / ${st.reqDays} ngày</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${pctD}%"></div></div>
@@ -27761,19 +29122,20 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
 
           <div class="p-4 rounded-2xl bg-emerald-50/80 border-2 border-emerald-400 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-extrabold text-xs sm:text-sm text-emerald-950">Cách 2: Bài Đánh Giá Năng Lực 6 Kỹ Năng (${escapeHtml(cfg.poolLevel || st.prev)})</div>
+              <div class="font-extrabold text-xs sm:text-sm text-emerald-950">Cách 2: Bài Đánh Giá Năng Lực 7 Kỹ Năng (${escapeHtml(cfg.poolLevel || st.prev)})</div>
               <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">${escapeHtml(cfg.diffLabel)}</span>
             </div>
             <p class="text-xs text-stone-700 leading-relaxed">
-              Vượt qua <b>${cfg.total} câu tổng hợp</b> (thời gian <b>${formatClockMMSS(cfg.timeSec)}</b>, đạt từ <b>${cfg.passNeeded}/${cfg.total} câu đúng</b>) để mở khóa ngay <b>${escapeHtml(targetLvl)}</b> và nhận <b>+50 XP</b>!
+              Vượt qua <b>${cfg.total} câu tổng hợp</b> (thời gian <b>${formatClockMMSS(cfg.timeSec)}</b>, đạt từ <b>${cfg.passNeeded}/${cfg.total} câu đúng</b>) để mở khóa ngay <b>${escapeHtml(targetLvl)}</b> và nhận <b>+80 XP</b>!
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] font-bold text-inkCharcoal">
-              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🎧 2 câu Nghe chọn chữ</div>
-              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🎵 2 câu Thanh điệu</div>
-              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">📖 2 câu Điền ngữ cảnh</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🎧 3 câu Nghe chọn chữ</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🎵 3 câu Thanh điệu</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-900">🖌️ 3 câu Chọn nét thiếu</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">📖 3 câu Điền ngữ cảnh</div>
               <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🏷️ 2 câu Phân tích từ loại</div>
-              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🧩 2 câu Xếp trật tự câu</div>
-              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">✍️ 2 câu Tự gõ chữ Hán</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200">🧩 3 câu Xếp trật tự câu</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 sm:col-span-3">✍️ 3 câu Nghe &amp; Tự gõ chữ Hán</div>
             </div>
             <div class="text-[11px] font-semibold text-emerald-900 bg-white/80 px-3 py-2 rounded-xl border border-emerald-200">
               🎯 Độ khó cấp độ này: ${escapeHtml(cfg.diffDetail)}
@@ -27806,12 +29168,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           timedOut: false,
           results: [], // { q, ok, userAnswer }
           skillStats: {
-            listening: { ok: 0, total: 0 },
-            tones:     { ok: 0, total: 0 },
-            cloze:     { ok: 0, total: 0 },
-            pos:       { ok: 0, total: 0 },
-            reorder:   { ok: 0, total: 0 },
-            dictation: { ok: 0, total: 0 }
+            listening:    { ok: 0, total: 0 },
+            tones:        { ok: 0, total: 0 },
+            missing_part: { ok: 0, total: 0 },
+            cloze:        { ok: 0, total: 0 },
+            pos:          { ok: 0, total: 0 },
+            reorder:      { ok: 0, total: 0 },
+            dictation:    { ok: 0, total: 0 }
           }
         };
 
@@ -27915,7 +29278,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             if (!userProgress.unlockedHskLevels.includes(st.targetLvl)) {
               userProgress.unlockedHskLevels.push(st.targetLvl);
             }
-            addXP(50, `Vượt bài đánh giá mở khóa ${st.targetLvl}`);
+            addXP(80, `Vượt bài đánh giá mở khóa ${st.targetLvl}`);
             renderHskIndexGrid();
             if (window.AccessCtrl) {
               if (typeof window.AccessCtrl.syncFeatureLockBadges === "function") window.AccessCtrl.syncFeatureLockBadges();
@@ -27973,7 +29336,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 </h4>
                 <p class="text-xs sm:text-sm text-stone-700">
                   Kết quả: <b class="${passed ? "text-emerald-700" : "text-lanternRed"}">${st.correctCount} / ${total} câu đúng</b>
-                  ${passed ? `(+50 XP · Thời gian ${formatClockMMSS(elapsedSec)})` : `(cần tối thiểu ${passNeeded}/${total} · Thời gian ${formatClockMMSS(elapsedSec)})`}.
+                  ${passed ? `(+80 XP · Thời gian ${formatClockMMSS(elapsedSec)})` : `(cần tối thiểu ${passNeeded}/${total} · Thời gian ${formatClockMMSS(elapsedSec)})`}.
                 </p>
                 ${passed && st.targetLvl === "HSK 4" && window.AccessCtrl && typeof window.AccessCtrl.hasPermissionOnly === "function" && window.AccessCtrl.hasPermissionOnly("modern_china") ? `
                   <div class="inline-block px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-extrabold">
@@ -27988,15 +29351,15 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               </div>
 
               <div class="space-y-1.5">
-                <div class="text-xs font-extrabold text-stone-600">📊 Phân tích điểm theo 6 kỹ năng</div>
-                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">${skillCardsHtml}</div>
+                <div class="text-xs font-extrabold text-stone-600">📊 Phân tích điểm theo 7 kỹ năng</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5">${skillCardsHtml}</div>
               </div>
 
               ${wrongReviewHtml}
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 ${passed ? `
-                  <button type="button" onclick="closeHskUnlockModal(); openDailyShareToWall(localStorage.getItem('yaoguang_site_lang_v1') === 'zh' ? '我刚刚完成了耀越中文六项技能综合测评（${st.correctCount}/${total}，用时 ${formatClockMMSS(elapsedSec)}），正式解锁 ${st.targetLvl} 课程！🔥' : 'Mình vừa vượt qua bài đánh giá năng lực 6 kỹ năng (${st.correctCount}/${total}, thời gian ${formatClockMMSS(elapsedSec)}) và chính thức mở khóa chương trình ${st.targetLvl} trên YaoYue Chinese! 🔥')"
+                  <button type="button" onclick="closeHskUnlockModal(); openDailyShareToWall(localStorage.getItem('yaoguang_site_lang_v1') === 'zh' ? '我刚刚完成了耀越中文七项技能综合测评（${st.correctCount}/${total}，用时 ${formatClockMMSS(elapsedSec)}），正式解锁 ${st.targetLvl} 课程！🔥' : 'Mình vừa vượt qua bài đánh giá năng lực 7 kỹ năng (${st.correctCount}/${total}, thời gian ${formatClockMMSS(elapsedSec)}) và chính thức mở khóa chương trình ${st.targetLvl} trên YaoYue Chinese! 🔥')"
                     class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-xs transition cursor-pointer">
                     📤 Chia sẻ thành tích lên Tường
                   </button>
@@ -28084,6 +29447,31 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   class="p-3.5 rounded-2xl bg-white hover:bg-amber-50 border-2 border-bambooLine hover:border-lanternRed text-center transition cursor-pointer">
                   <div class="text-base sm:text-lg font-black text-inkCharcoal">${escapeHtml(opt.label)}</div>
                   ${opt.sub ? `<div class="text-[10px] font-semibold text-stone-500 mt-0.5">${escapeHtml(opt.sub)}</div>` : ""}
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else if (q.skill === "missing_part" && q.mpq && window.MissingStrokeEngine) {
+          const letters = ["A", "B", "C", "D"];
+          questionHtml = `
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#F0F9FF] via-white to-[#FFFBEB] border-2 border-[#7CC0DC] text-center space-y-3">
+              <div class="text-xs font-extrabold text-sky-900">Nhìn Pinyin và chọn đúng nét / bộ thủ còn thiếu để hoàn thành chữ Hán:</div>
+              <div id="unlock-mp-word-slot" class="flex items-center justify-center py-1">
+                ${window.MissingStrokeEngine.renderTianzigeWord(q.mpq, { size: "md", revealed: false })}
+              </div>
+              <div class="flex items-center justify-center">
+                <button type="button" onclick="playUnlockQuestionAudio(false)"
+                  class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-bambooLine text-xs font-extrabold text-inkCharcoal cursor-pointer">
+                  🔊 Nghe phát âm
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="unlock-quiz-opts">
+              ${q.options.map((opt, oi) => `
+                <button type="button" onclick="answerHskUnlockMcq(${oi}, this)"
+                  class="p-3.5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-bambooLine hover:border-sky-600 text-center transition flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                  <span class="text-[10.5px] font-black text-sky-700">${letters[oi] || ""}</span>
+                  <span class="font-hanzi text-3xl font-bold text-inkCharcoal leading-none">${escapeHtml(opt.label)}</span>
                 </button>
               `).join("")}
             </div>
@@ -28240,16 +29628,25 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           b.disabled = true;
           const isRight = q.options[i] && q.options[i].value === q.correct;
           if (isRight) {
-            b.classList.remove("bg-white", "border-bambooLine", "hover:bg-amber-50");
+            b.classList.remove("bg-white", "border-bambooLine", "hover:bg-amber-50", "hover:bg-sky-50");
             b.classList.add("bg-emerald-600", "text-white", "border-emerald-700");
+            b.querySelectorAll("span").forEach(sp => sp.classList.add("!text-white"));
           } else if (i === optIdx && !ok) {
-            b.classList.remove("bg-white", "border-bambooLine", "hover:bg-amber-50");
+            b.classList.remove("bg-white", "border-bambooLine", "hover:bg-amber-50", "hover:bg-sky-50");
             b.classList.add("bg-rose-600", "text-white", "border-rose-700");
+            b.querySelectorAll("span").forEach(sp => sp.classList.add("!text-white"));
           }
         });
 
+        let customExplain = "";
+        if (q.skill === "missing_part" && q.mpq && window.MissingStrokeEngine) {
+          const slot = document.getElementById("unlock-mp-word-slot");
+          if (slot) slot.innerHTML = window.MissingStrokeEngine.renderTianzigeWord(q.mpq, { size: "md", revealed: true });
+          customExplain = `<div class="text-xs font-semibold text-inkCharcoal bg-amber-50/90 px-3 py-1.5 rounded-xl border border-amber-200">🖌️ ${window.MissingStrokeEngine.formatExplain(q.mpq)}</div>`;
+        }
+
         recordUnlockQuestionOutcome(ok, chosen ? chosen.value : "");
-        showUnlockInlineFeedback(ok, q);
+        showUnlockInlineFeedback(ok, q, customExplain);
       };
 
       function renderUnlockReorderBoard() {
@@ -33046,11 +34443,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         },
         ai_chat: {
           key: "ai_chat",
-          icon: "🤖",
-          vi: "Trò Chuyện AI (HSK 1–9)",
-          shortVi: "AI Chat",
-          zh: "AI 汉语对话",
-          shortZh: "AI对话"
+          icon: "🐝",
+          vi: "Trò Chuyện Với Diệu Diệu (HSK 1–9)",
+          shortVi: "Chat Diệu Diệu",
+          zh: "和耀耀用中文聊天",
+          shortZh: "耀耀对话"
         },
         post_wall: {
           key: "post_wall",
@@ -33996,8 +35393,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 </div>
                 <p class="text-[11px] sm:text-xs text-emerald-900">
                   ${zh
-                    ? "你可以直接参加 <b>HSK 4 级六维能力测评</b>（12 题 · 5 分钟 · 答对 ≥10/12 即通过）。测评有一定挑战性，刚好让你提前感受进阶专栏的精彩难度——一旦通过，<b>探索现代中国</b>将立刻自动解锁！"
-                    : "Bạn hoàn toàn có thể thử sức ngay với <b>bài đánh giá năng lực 6 kỹ năng chuẩn HSK 4</b> (12 câu · 5 phút · đạt ≥10/12). Đề được thiết kế khá thử thách để bạn cảm nhận trước độ khó của phân khu này — vượt qua là <b>Khám Phá TQ</b> sẽ tự động mở ra ngay lập tức!"
+                    ? "你可以直接参加 <b>HSK 4 级七维能力测评</b>（20 题 · 9 分钟 · 答对 ≥16/20 即通过，含 HSK 3.0 选缺失部件题型）。测评有一定挑战性，刚好让你提前感受进阶专栏的精彩难度——一旦通过，<b>探索现代中国</b>将立刻自动解锁！"
+                    : "Bạn hoàn toàn có thể thử sức ngay với <b>bài đánh giá năng lực 7 kỹ năng chuẩn HSK 4</b> (20 câu · 9 phút · đạt ≥16/20, gồm cả dạng chọn nét còn thiếu HSK 3.0). Đề được thiết kế khá thử thách để bạn cảm nhận trước độ khó của phân khu này — vượt qua là <b>Khám Phá TQ</b> sẽ tự động mở ra ngay lập tức!"
                   }
                 </p>
               </div>
@@ -36547,8 +37944,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         const picked = shuffleSeeded(pool, rng).slice(0, 10);
 
         const formatPattern = [
-          "hanzi_to_vi", "listen_hanzi", "pinyin_tone", "vi_to_hanzi", "context_blank",
-          "listen_hanzi", "hanzi_to_vi", "pinyin_tone", "vi_to_hanzi", "boss_x2"
+          "hanzi_to_vi", "listen_hanzi", "missing_part", "pinyin_tone", "vi_to_hanzi",
+          "context_blank", "listen_hanzi", "missing_part", "pinyin_tone", "boss_x2"
         ];
 
         return picked.map((w, idx) => {
@@ -36587,6 +37984,21 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           if (distractors.length < 3) tryCollect(source);
 
           const wordObj = { hanzi: hz, pinyin: py, meaning: mean, example: ex, exampleMeaning: exMeaning };
+
+          if (fmt === "missing_part" && window.MissingStrokeEngine) {
+            const mpq = window.MissingStrokeEngine.buildQuestion(pool, { rng, level: levelKey });
+            if (mpq && Array.isArray(mpq.options) && mpq.options.length === 4) {
+              return {
+                idx,
+                fmt: "missing_part",
+                word: { hanzi: mpq.hanzi, pinyin: mpq.pinyin, meaning: mpq.meaning, example: "", exampleMeaning: "" },
+                mpq,
+                options: mpq.options.map(o => ({ label: o.label, sub: "", correct: Boolean(o.correct) })),
+                isBoss: false
+              };
+            }
+            fmt = "hanzi_to_vi";
+          }
 
           if (fmt === "pinyin_tone") {
             const seenPy = new Set([py.toLowerCase()]);
@@ -37578,6 +38990,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           promptTag = t("📖 Điền từ vào câu ví dụ", "📖 语境选词填空");
           promptMain = `<span class="font-hanzi text-base sm:text-xl font-extrabold text-inkCharcoal leading-snug">${esc(q.blankSentence)}</span>`;
           promptSub = q.word.exampleMeaning ? esc(q.word.exampleMeaning) : t("Chọn từ thích hợp điền vào chỗ trống!", "选择最合适的词语填入空白处！");
+        } else if (q.fmt === "missing_part" && q.mpq && window.MissingStrokeEngine) {
+          promptTag = t("🖌️ Chọn nét / bộ thủ còn thiếu (HSK 3.0)", "🖌️ 选出缺失部件补全汉字");
+          promptMain = `<div class="flex justify-center">${window.MissingStrokeEngine.renderTianzigeWord(q.mpq, { size: "sm", revealed: Boolean(b.locked) })}</div>`;
+          promptSub = t("Nhìn Pinyin và chọn đúng bộ thủ còn thiếu!", "根据拼音，快速选出缺失的汉字部件！");
         } else if (q.fmt === "vi_to_hanzi") {
           promptTag = t("⚡ Nhìn nghĩa chọn chữ Hán", "⚡ 看释义选汉字");
           promptMain = `<span class="text-lg sm:text-xl font-black text-lanternDark">${esc(q.word.meaning)}</span>`;
@@ -37986,8 +39402,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             icon: "🎓",
             title: zh ? "专区一：HSK 1–9 级综合学习" : "Phân Khu 1: Học & Khảo thí HSK 1–9",
             desc: zh
-              ? "悬停或点击这里即可展开完整的 HSK 学习路线：从拼音笔顺入门、HSK 1–6 与 HSK 7–9（含古汉语与中外名人）到仿真考场、趣味练习、互动游戏和小蜜蜂拳击擂台，还有探索中国、AI 对话与荣誉榜等你解锁。"
-              : "Rê chuột hoặc bấm vào đây để mở trọn lộ trình HSK: từ Nhập Môn phiên âm và nét viết, khối HSK 1–6 và HSK 7–9 (gồm cả Hán Cổ & Danh Nhân), phòng thi thử IBT đến góc luyện tập, trò chơi tương tác cùng Lôi Đài Ong Quyền Anh, Khám Phá Trung Quốc, Trò Chuyện AI và Bảng Vàng.",
+              ? "悬停或点击这里即可展开完整的 HSK 学习路线：从拼音笔顺入门、HSK 1–6 与 HSK 7–9（含古汉语与中外名人）到仿真考场、趣味练习、互动游戏和小蜜蜂拳击擂台，还有探索中国、和耀耀对话与荣誉榜等你解锁。"
+              : "Rê chuột hoặc bấm vào đây để mở trọn lộ trình HSK: từ Nhập Môn phiên âm và nét viết, khối HSK 1–6 và HSK 7–9 (gồm cả Hán Cổ & Danh Nhân), phòng thi thử IBT đến góc luyện tập, trò chơi tương tác cùng Lôi Đài Ong Quyền Anh, Khám Phá Trung Quốc, Trò Chuyện Diệu Diệu và Bảng Vàng.",
             highlights: zh
               ? ["💡 刚零基础可先从「入门基础」学拼音与汉字笔顺哦"]
               : ["💡 Nếu mới bắt đầu, hãy mở ngay mục «Nhập Môn» để học Pinyin & tập viết nét"]
@@ -38389,14 +39805,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             html: zh ? `
               <p><b>YaoYue Chinese（耀越中文）</b>采用「半开放」学习模式，兼顾在班学员与自学者需求：</p>
               <ul class="list-disc pl-5 space-y-1.5">
-                <li><b>在班正式学员（含 1 对 1）：</b>凭老师发放的专属激活码一键解锁全部 VIP 专区（探索中国、AI 汉语对话、专业汉语与学习社区发帖功能）。</li>
+                <li><b>在班正式学员（含 1 对 1）：</b>凭老师发放的专属激活码一键解锁全部 VIP 专区（探索中国、和耀耀对话、专业汉语与学习社区发帖功能）。</li>
                 <li><b>校外自学者：</b>免费开放拼音汉字入门、HSK 1–6 与 HSK 7–9（含古汉语，按能力条件解锁）、练习与互动游戏（含小蜜蜂拳击擂台）及社区浏览；如需体验 VIP 专区，可随时通过下方方式联系老师了解详情。</li>
               </ul>
               ${contactCard}
             ` : `
               <p><b>YaoYue Chinese (耀越中文)</b> vận hành theo mô hình học tập bán công khai, phù hợp cho cả học viên trong lớp và người tự học:</p>
               <ul class="list-disc pl-5 space-y-1.5">
-                <li><b>Học viên các lớp của thầy Toàn (nhóm &amp; 1:1):</b> nhận mã kích hoạt mở toàn bộ hạng mục VIP (Khám Phá TQ, Trò Chuyện AI, Tiếng Trung Chuyên Ngành &amp; đăng bài Cộng đồng).</li>
+                <li><b>Học viên các lớp của thầy Toàn (nhóm &amp; 1:1):</b> nhận mã kích hoạt mở toàn bộ hạng mục VIP (Khám Phá TQ, Trò Chuyện Với Diệu Diệu, Tiếng Trung Chuyên Ngành &amp; đăng bài Cộng đồng).</li>
                 <li><b>Người tự học ngoài lớp:</b> sử dụng tự do Nhập Môn Pinyin &amp; nét viết, lộ trình HSK 1–6 &amp; HSK 7–9 (bao gồm cả Hán Cổ khi đạt điều kiện HSK 7–9), luyện tập – trò chơi tương tác (gồm cả Lôi Đài Ong Quyền Anh) và xem Tường Cộng đồng. Khi cần mở thêm mục VIP, có thể nhắn trực tiếp qua Zalo để được hỗ trợ nhanh.</li>
               </ul>
               ${contactCard}
