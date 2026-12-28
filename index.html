@@ -22696,9 +22696,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
     }
 
     function logoutCurrentUser() {
+      if (typeof cloudSyncDebounce !== "undefined") clearTimeout(cloudSyncDebounce);
       currentAuthUser = null;
       try {
         localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+        localStorage.removeItem(PROGRESS_KEY);
       } catch (e) {}
       if (window.AccessCtrl && typeof window.AccessCtrl.resetLocalState === "function") {
         window.AccessCtrl.resetLocalState();
@@ -22706,6 +22708,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       updateAuthHeaderUI();
       closeAuthModal();
       showToast("Đã đăng xuất tài khoản.", "dark");
+      setTimeout(() => location.reload(), 300);
     }
 
     async function syncUserProgressToCloud(notify = false) {
