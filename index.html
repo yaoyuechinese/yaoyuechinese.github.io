@@ -6805,7 +6805,9 @@
             ? `https://docs.google.com/spreadsheets/d/e/2PACX-1vQyr_ulPoyQelYxmkYdGl24WYBzEV7ft-gsB6aw9T-hq3_qpVjbpeiTZsKMQtSURLvwsPiPZpTiOzop/pub?gid=${tab.gid}&single=true&output=csv`
             : BASE_PUBLISHED_CSV;
 
-          const res = await fetch(url, { cache: "no-store" });
+          if (!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\//i.test(url)) return { level: tab.level, items: [] };
+          const res = await fetch(url, { cache: "no-store", redirect: "manual" });
+          if (res.type === "opaqueredirect" || res.status === 0) return { level: tab.level, items: [] };
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
           return { level: tab.level, items: parseSheetLevelCSV(text, tab.level) };
@@ -17329,7 +17331,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const gidPayloads = await Promise.all(gidsToCheck.map(async (gid) => {
           const url = `${basePub}?gid=${encodeURIComponent(gid)}&single=true&output=csv`;
           try {
-            const res = await fetch(url, { cache: "no-store" });
+            const res = await fetch(url, { cache: "no-store", redirect: "manual" });
+          if (res.type === "opaqueredirect" || res.status === 0) return null;
             if (!res.ok) return null;
             return await res.text();
           } catch (innerErr) {
@@ -20819,8 +20822,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       try {
         const res = await callServerApi({
           action: "community_exam_my_history",
-          email: email,
-          passwordHash: currentAuthUser.passwordHash || ""
+          email: email
         });
         if (res && res.ok && Array.isArray(res.items)) {
           __ygCloudMyExamHistory = res.items;
@@ -20885,7 +20887,6 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             email: record.email,
             fullName: record.fullName,
             userLevel: record.userLevel,
-            passwordHash: currentAuthUser.passwordHash || "",
             examId: record.examId,
             level: record.level,
             examTitle: record.examTitle,
@@ -21868,8 +21869,7 @@ function ygSetSessionToken(tok) {
         document.getElementById("member-profile-xp").textContent = `${userProgress.xp} XP (${userProgress.masteredIds.length} từ đã thuộc)`;
 
                 const adminBtn = document.getElementById("member-open-admin-btn");
-        // [TẠM KHÓA BẢO MẬT] Luôn ẩn nút mở trang Quản trị
-        if (adminBtn) adminBtn.classList.add("hidden");
+                if (adminBtn) adminBtn.classList.toggle("hidden", !(typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()));
         const delWrap = document.getElementById("member-delete-account-wrap");
         if (delWrap) {
           if (isCurrentUserAdmin()) delWrap.classList.add("hidden");
@@ -22675,7 +22675,6 @@ function ygSetSessionToken(tok) {
         const res = await callServerApi({
           action: "sync_progress",
           email: currentAuthUser.email,
-          passwordHash: currentAuthUser.passwordHash,
           progress: userProgress
         });
         if (notify && res && res.ok) {
@@ -22829,7 +22828,6 @@ function ygSetSessionToken(tok) {
             action: "community_exam_admin_list",
             email: currentAuthUser.email,
             adminEmail: currentAuthUser.email,
-            passwordHash: currentAuthUser.passwordHash || ""
           });
           if (res && res.ok && Array.isArray(res.items)) {
             __ygAdminMockExamCache = res.items;
@@ -22855,7 +22853,6 @@ function ygSetSessionToken(tok) {
             action: "community_exam_admin_delete",
             email: currentAuthUser.email,
             adminEmail: currentAuthUser.email,
-            passwordHash: currentAuthUser.passwordHash || "",
             attemptId
           });
         }
@@ -22926,8 +22923,7 @@ function ygSetSessionToken(tok) {
           const attempt = await callServerApi({
             action: act,
             adminEmail: currentAuthUser.email,
-            email: currentAuthUser.email,
-            passwordHash: currentAuthUser.passwordHash
+            email: currentAuthUser.email
           });
           res = attempt;
           const errMsg = String(attempt?.error || "").toLowerCase();
@@ -23031,7 +23027,6 @@ function ygSetSessionToken(tok) {
       const res = await callServerApi({
         action: "admin_toggle_status",
         adminEmail: currentAuthUser.email,
-        passwordHash: currentAuthUser.passwordHash,
         targetEmail
       });
       if (res && res.ok) {
@@ -23872,83 +23867,8 @@ function ygSetSessionToken(tok) {
             async function resolveGeoByIP() {
         // [BẢO MẬT F-10] Không gửi IP người dùng ra dịch vụ định vị bên thứ ba
         return null;
-        // 1. ipapi.co
-        try {
-          const g = await fetchJsonWithTimeout("https://ipapi.co/json/", 3800);
-          const lat = parseFloat(g && g.latitude);
-          const lon = parseFloat(g && g.longitude);
-          if (!isNaN(lat) && !isNaN(lon)) {
-            return { lat, lon, city: g.city || g.region || "", timezone: g.timezone || "" };
-          }
-        } catch (e) {}
+        // [BẢO MẬT F-10] Đã gỡ dead code gọi ipapi/ipwho/geojs
 
-        // 2. ipwho.is
-        try {
-          const g2 = await fetchJsonWithTimeout("https://ipwho.is/", 3800);
-          const lat = parseFloat(g2 && g2.latitude);
-          const lon = parseFloat(g2 && g2.longitude);
-          if (g2 && g2.success !== false && !isNaN(lat) && !isNaN(lon)) {
-            return {
-              lat,
-              lon,
-              city: g2.city || g2.region || "",
-              timezone: (g2.timezone && g2.timezone.id) || ""
-            };
-          }
-        } catch (e) {}
-
-        // 3. geojs.io (JSONP - vượt qua hạn chế CORS khi mở file HTML trực tiếp)
-        try {
-          const g3 = await fetchJsonp("https://get.geojs.io/v1/ip/geo.js", "callback", 4000);
-          const lat = parseFloat(g3 && g3.latitude);
-          const lon = parseFloat(g3 && g3.longitude);
-          if (!isNaN(lat) && !isNaN(lon)) {
-            return {
-              lat,
-              lon,
-              city: g3.city || g3.region || "",
-              timezone: g3.timezone || ""
-            };
-          }
-        } catch (e) {}
-
-        // 4. Fallback nếu môi trường offline/chặn toàn bộ IP API
-        return { lat: 31.2304, lon: 121.4737, city: "上海", timezone: detectedTimeZone || "Asia/Shanghai" };
-      }
-
-      async function detectLocationAndWeatherByIP() {
-        try {
-          const geo = await resolveGeoByIP();
-          if (geo && geo.timezone) detectedTimeZone = geo.timezone;
-
-          if (geo && !isNaN(geo.lat) && !isNaN(geo.lon)) {
-            ipLat = geo.lat;
-            const wxData = await fetchJsonWithTimeout(
-              `https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}&current=weather_code,temperature_2m,precipitation,rain,showers,is_day&timezone=auto`,
-              5000
-            );
-            const cur = wxData && wxData.current;
-            if (wxData && wxData.timezone) detectedTimeZone = wxData.timezone;
-            if (cur) {
-              let mappedKey = mapWmoCodeToWeatherKey(cur.weather_code);
-              const rainAmt = Number(cur.rain || 0) + Number(cur.showers || 0) + Number(cur.precipitation || 0);
-              if (rainAmt >= 4.0) mappedKey = "heavy_rain";
-              else if (rainAmt > 0.05 && (mappedKey === "clear" || mappedKey === "sunny" || mappedKey === "cloudy")) {
-                mappedKey = "rain";
-              }
-              ipWeatherKey = mappedKey;
-              ipCityName = geo.city || "";
-              ipTempC = typeof cur.temperature_2m === "number" ? cur.temperature_2m : null;
-              ipTempText = ipTempC !== null ? `${Math.round(ipTempC)}°C` : "";
-              const wObj = WEATHER_TYPES.find(w => w.key === ipWeatherKey);
-              ipWeatherLabel = `${ipCityName ? ipCityName + ": " : ""}${wObj ? wObj.label : "Trời quang"}${ipTempText ? " " + ipTempText : ""}`;
-            }
-          }
-          evaluateAtmosphere();
-        } catch (e) {
-          evaluateAtmosphere();
-        }
-      }
 
       function isSkyZh() {
         try {
@@ -31614,7 +31534,7 @@ function ygSetSessionToken(tok) {
         };
       }
             async function postToAppsScript(payload) {
-        // [TẠM KHÓA BẢO MẬT] Chặn gửi các action quản trị lên Apps Script
+        // [ĐÃ MỞ KHÓA] postToAppsScript tự đính kèm sessionToken qua ygGetSessionToken()
         const actName = String((payload && payload.action) || "").trim();
         
         if (!serverWebAppUrl) throw new Error("NO_SERVER_URL");
@@ -35266,38 +35186,7 @@ function ygSetSessionToken(tok) {
           }
         };
 
-        try {
-          const d = await fetchJsonTimeout("https://ipwho.is/", 2400);
-          if (d && d.success !== false && (d.city || d.country)) {
-            const geo = {
-              city: String(d.city || d.region || "").trim(),
-              country: String(d.country || "").trim(),
-              countryCode: String(d.country_code || "").trim().toUpperCase(),
-              timezone: String((d.timezone && d.timezone.id) || "").trim(),
-              source: "ipwho"
-            };
-            beeState.geo = geo;
-            try { sessionStorage.setItem(BEE_GEO_CACHE_KEY, JSON.stringify(geo)); } catch (e) {}
-            return geo;
-          }
-        } catch (e) {}
-
-        try {
-          const d2 = await fetchJsonTimeout("https://get.geojs.io/v1/ip/geo.json", 2400);
-          if (d2 && (d2.city || d2.country)) {
-            const geo = {
-              city: String(d2.city || d2.region || "").trim(),
-              country: String(d2.country || "").trim(),
-              countryCode: String(d2.country_code || "").trim().toUpperCase(),
-              timezone: String(d2.timezone || "").trim(),
-              source: "geojs"
-            };
-            beeState.geo = geo;
-            try { sessionStorage.setItem(BEE_GEO_CACHE_KEY, JSON.stringify(geo)); } catch (e) {}
-            return geo;
-          }
-        } catch (e) {}
-
+        return null; // [BẢO MẬT F-10] Chặn gọi ipwho.is / geojs.io
         const fb = inferFallbackGeoFromTz();
         beeState.geo = fb;
         return fb;
@@ -43060,8 +42949,7 @@ function ygSetSessionToken(tok) {
           renderAdminPanel();
         },
                 async loadAdminList(notify = false) {
-          // [TẠM KHÓA BẢO MẬT]
-          return;
+          // [ĐÃ MỞ KHÓA] Xác thực quyền quản trị xử lý phía server
           const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           state.adminLoading = true;
           renderAdminPanel();
