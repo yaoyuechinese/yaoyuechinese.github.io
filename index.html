@@ -24379,10 +24379,20 @@ function ygSetSessionToken(tok) {
         };
       }
 
-      detectLocationAndWeatherByIP();
+      if (typeof detectLocationAndWeatherByIP === "function") {
+        detectLocationAndWeatherByIP();
+      } else if (typeof resolveGeoByIP === "function") {
+        resolveGeoByIP().catch(() => null);
+      }
       evaluateAtmosphere();
       setInterval(evaluateAtmosphere, 60000);
-      setInterval(detectLocationAndWeatherByIP, 900000);
+      setInterval(() => {
+        if (typeof detectLocationAndWeatherByIP === "function") {
+          detectLocationAndWeatherByIP();
+        } else if (typeof resolveGeoByIP === "function") {
+          resolveGeoByIP().catch(() => null);
+        }
+      }, 900000);
 
       const clouds = Array.from({ length: 8 }, (_, i) => ({
         x: (1800 / 8) * i + Math.random() * 120,
@@ -35657,7 +35667,6 @@ function ygSetSessionToken(tok) {
           id: "pingsha",
           vi: "Bình Sa Lạc Nhạn (平沙落雁)",
           zh: "《平沙落雁》",
-          local: "./audio/bgm/guqin1.mp3",
           remoteMp3: "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5a/Pingsha_Luoyan.ogg/Pingsha_Luoyan.ogg.mp3",
           remoteOgg: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Pingsha_Luoyan.ogg"
         },
@@ -35665,7 +35674,6 @@ function ygSetSessionToken(tok) {
           id: "yangguan",
           vi: "Dương Quan Tam Điệp (阳关三叠)",
           zh: "《阳关三叠》",
-          local: "./audio/bgm/guqin2.mp3",
           remoteMp3: "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/60/Guqin-Yangguan_Sandie.ogg/Guqin-Yangguan_Sandie.ogg.mp3",
           remoteOgg: "https://upload.wikimedia.org/wikipedia/commons/6/60/Guqin-Yangguan_Sandie.ogg"
         },
@@ -35673,7 +35681,6 @@ function ygSetSessionToken(tok) {
           id: "zuiyu",
           vi: "Túy Ngư Xướng Vãn (醉渔唱晚)",
           zh: "《醉渔唱晚》",
-          local: "./audio/bgm/guqin3.mp3",
           remoteMp3: "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/52/Guqin-Zuiyu_Changwan.ogg/Guqin-Zuiyu_Changwan.ogg.mp3",
           remoteOgg: "https://upload.wikimedia.org/wikipedia/commons/5/52/Guqin-Zuiyu_Changwan.ogg"
         }
