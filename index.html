@@ -35307,6 +35307,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           }
         } catch (e) {}
 
+        // [BẢO MẬT F-10] Dùng múi giờ nội bộ, không gửi IP ra dịch vụ ngoài
+        const fbLocal = inferFallbackGeoFromTz();
+        beeState.geo = fbLocal;
+        return fbLocal;
+
         const fetchJsonTimeout = async (url, ms) => {
           const ctrl = new AbortController();
           const tid = setTimeout(() => ctrl.abort(), ms);
