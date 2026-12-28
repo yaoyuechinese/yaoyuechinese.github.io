@@ -23032,7 +23032,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   <td class="border border-bambooLine p-1.5 text-center font-bold">${escapeHtml(u.role || "STUDENT")}</td>
                   <td class="border border-bambooLine p-1.5 text-center font-extrabold text-lanternRed">${escapeHtml(String(u.xp ?? 0))}</td>
                   <td class="border border-bambooLine p-1.5 text-center">
-                    <button onclick="adminToggleMemberStatus('${escapeHtml(u.email || "")}')"
+                    <button data-em="${escapeHtml(u.email || "")}" onclick="adminToggleMemberStatus(this.dataset.em)"
                       class="px-2 py-0.5 rounded bg-paperWarm hover:bg-bambooLine font-bold text-[10px]">
                       ${escapeHtml(u.status || "ACTIVE")} ⇄
                     </button>
@@ -32563,7 +32563,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             </div>
           ` : `
             <div class="pt-1">
-              <button type="button" onclick="toggleFollowLearner('${escapeHtml(profile.email)}')"
+              <button type="button" data-em="${escapeHtml(profile.email)}" onclick="toggleFollowLearner(this.dataset.em)"
                 class="w-full py-2.5 rounded-xl font-extrabold text-xs transition cursor-pointer ${
                   isFollowingTarget
                     ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-400 hover:bg-emerald-100'
@@ -32597,7 +32597,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
           const isF = commState.followingSet.has(u.email);
           return `
             <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
-              <button type="button" onclick="openLearnerWall('${escapeHtml(u.email)}')" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
+              <button type="button" data-em="${escapeHtml(u.email)}" onclick="openLearnerWall(this.dataset.em)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
                 <div class="w-9 h-9 rounded-xl bg-lanternRed/90 text-white font-black text-sm leading-none select-none flex items-center justify-center shrink-0" data-keep-vi="true">
                   ${escapeHtml(getAvatarInitials(u.fullName))}
                 </div>
@@ -32606,7 +32606,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   <div class="text-[10px] font-bold text-stone-600 truncate">${escapeHtml(u.level || "HSK 1")} • 🔥 ${u.streak || 0} ngày</div>
                 </div>
               </button>
-              <button type="button" onclick="toggleFollowLearner('${escapeHtml(u.email)}')"
+              <button type="button" data-em="${escapeHtml(u.email)}" onclick="toggleFollowLearner(this.dataset.em)"
                 class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 transition cursor-pointer ${
                   isF ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#059669] hover:bg-emerald-700 text-white'
                 }">
@@ -32746,12 +32746,12 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             } space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <button type="button" onclick="openLearnerWall('${escapeHtml(pAuthor)}')" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
+                  <button type="button" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.em)" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
                     ${escapeHtml(getAvatarInitials(post.authorName))}
                   </button>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <button type="button" onclick="openLearnerWall('${escapeHtml(pAuthor)}')" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
+                      <button type="button" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.em)" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
                         ${escapeHtml(post.authorName || "Học viên")}
                       </button>
                       ${post.authorRole === "ADMIN" ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">👑 Giáo viên</span>` : ""}
@@ -32766,7 +32766,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   ${!isOwner && pAuthor ? `
-                    <button type="button" onclick="toggleFollowLearner('${escapeHtml(pAuthor)}')"
+                    <button type="button" data-em="${escapeHtml(pAuthor)}" onclick="toggleFollowLearner(this.dataset.em)"
                       class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
                         isFollowing ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-paperWarm hover:bg-amber-100 text-lanternDark border border-bambooLine'
                       }">
@@ -37867,7 +37867,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                         ${m.pendingZalo ? ` • 💬 Zalo: <b>${escapeHtml(m.pendingZalo)}</b>` : ""}
                       </div>
                       <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="window.AccessCtrl.adminApprovePending('${em}', '${escapeHtml(m.pendingClass || "1:1")}')"
+                        <button type="button" data-em="${em}" data-cls="${escapeHtml(m.pendingClass || "1:1")}" onclick="window.AccessCtrl.adminApprovePending(this.dataset.em, this.dataset.cls)"
                           class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] cursor-pointer transition">
                           ✅ ${zh ? "批准 VIP" : "Duyệt HS VIP"}
                         </button>
@@ -38171,7 +38171,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                             <div class="font-extrabold text-inkCharcoal text-xs truncate">${escapeHtml(ex.title)}</div>
                             <div class="text-[10px] text-stone-500 font-mono">${escapeHtml(ex.examId)}${ex.realCount > 0 ? ` • ${ex.realCount} câu` : ""}</div>
                           </div>
-                          <button type="button" onclick="window.AccessCtrl.adminToggleExamPerm('${em}', '${escapeHtml(ex.examId)}')"
+                          <button type="button" data-em="${em}" data-ex="${escapeHtml(ex.examId)}" onclick="window.AccessCtrl.adminToggleExamPerm(this.dataset.em, this.dataset.ex)"
                             class="yg-perm-switch shrink-0 ${isOn ? "is-on" : ""}">
                             <span>${isOn ? (zh ? "🔓 已开放" : "🔓 Đã mở") : (zh ? "🧋 已锁定" : "🧋 Đang khóa")}</span>
                             <span class="yg-sw-track"><span class="yg-sw-knob"></span></span>
@@ -40842,11 +40842,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                     </div>
                     ${fairNoteHtml}
                     <div class="flex items-center gap-2">
-                      <button type="button" onclick="window.BeePkArena.startChallengeFriend('${esc(f.email)}')"
+                      <button type="button" data-em="${esc(f.email)}" onclick="window.BeePkArena.startChallengeFriend(this.dataset.em)"
                         class="flex-1 py-2 px-3 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
                         🥊 ${t("Gửi Lời Thách Đấu", "发起擂台挑战")}
                       </button>
-                      <button type="button" onclick="window.BeePkArena.inspectFriend('${esc(f.email)}')"
+                      <button type="button" data-em="${esc(f.email)}" onclick="window.BeePkArena.inspectFriend(this.dataset.em)"
                         class="py-2 px-3 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-xs font-extrabold text-lanternDark transition cursor-pointer">
                         📊 ${t("So Tiến Độ", "对比进度")}
                       </button>
@@ -40986,11 +40986,11 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                       </div>
                     </div>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" onclick="window.BeePkArena.startChallengeFriend('${esc(oppEmail)}', '${esc(c.level)}')"
+                      <button type="button" data-em="${esc(oppEmail)}" data-lvl="${esc(c.level)}" onclick="window.BeePkArena.startChallengeFriend(this.dataset.em, this.dataset.lvl)"
                         class="px-3 py-1.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-extrabold text-lanternDark cursor-pointer">
                         🔁 ${t("Đấu lại", "再来一局")}
                       </button>
-                      <button type="button" onclick="window.BeePkArena.shareResultToWall('${esc(oppName)}', ${mySc}, ${opSc}, '${esc(c.level)}', '${isDraw ? "draw" : (iWon ? "win" : "lose")}')"
+                      <button type="button" data-name="${esc(oppName)}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${mySc}, ${opSc}, '${esc(c.level)}', '${isDraw ? "draw" : (iWon ? "win" : "lose")}')"
                         class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 cursor-pointer">
                         📤 ${t("Chia sẻ", "分享")}
                       </button>
@@ -41091,7 +41091,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                 ${state.mutualFriends.map(f => {
                   const on = f.email === friend.email;
                   return `
-                    <button type="button" onclick="window.BeePkArena.inspectFriend('${esc(f.email)}')"
+                    <button type="button" data-em="${esc(f.email)}" onclick="window.BeePkArena.inspectFriend(this.dataset.em)"
                       class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                         on ? "bg-amber-500 text-slate-950 border-amber-600 shadow-xs" : "bg-white hover:bg-amber-50 text-inkCharcoal border-bambooLine"
                       }">
@@ -41100,7 +41100,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   `;
                 }).join("")}
               </div>
-              <button type="button" onclick="window.BeePkArena.startChallengeFriend('${esc(friend.email)}')"
+              <button type="button" data-em="${esc(friend.email)}" onclick="window.BeePkArena.startChallengeFriend(this.dataset.em)"
                 class="px-3.5 py-1.5 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow-xs cursor-pointer">
                 🥊 ${t("Thách đấu bạn này", "向TA发起挑战")}
               </button>
@@ -41699,10 +41699,10 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                 ${b.mode === "bot"
                   ? `<button type="button" onclick="window.BeePkArena.startBotBattle()" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow cursor-pointer">🔁 ${t("Đấu tập thêm trận nữa", "再练一局")}</button>`
-                  : `<button type="button" onclick="window.BeePkArena.startChallengeFriend('${esc(b.opponentEmail)}', '${esc(b.level)}')" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow cursor-pointer">🔁 ${t("Gửi kèo tái đấu", "发起复仇赛")}</button>`
+                  : `<button type="button" data-em="${esc(b.opponentEmail)}" data-lvl="${esc(b.level)}" onclick="window.BeePkArena.startChallengeFriend(this.dataset.em, this.dataset.lvl)" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow cursor-pointer">🔁 ${t("Gửi kèo tái đấu", "发起复仇赛")}</button>`
                 }
                 ${b.mode !== "create" ? `
-                  <button type="button" onclick="window.BeePkArena.shareResultToWall('${esc(b.opponentName)}', ${b.myScore}, ${b.oppScore}, '${esc(b.level)}', '${b.outcome}')"
+                  <button type="button" data-name="${esc(b.opponentName)}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${b.myScore}, ${b.oppScore}, '${esc(b.level)}', '${b.outcome}')"
                     class="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
                     📤 ${t("Khoe chiến tích lên Tường học tập", "分享战绩到学习动态墙")}
                   </button>
