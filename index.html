@@ -31618,13 +31618,16 @@ function ygSetSessionToken(tok) {
         const actName = String((payload && payload.action) || "").trim();
         
         if (!serverWebAppUrl) throw new Error("NO_SERVER_URL");
+        const bodyObj = Object.assign({}, payload);
+        const tok = (typeof ygGetSessionToken === "function") ? ygGetSessionToken() : "";
+        if (tok && !bodyObj.sessionToken) bodyObj.sessionToken = tok;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 22000);
         try {
           const res = await fetch(serverWebAppUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(bodyObj),
             signal: controller.signal
           });
           const text = await res.text();
@@ -36401,11 +36404,14 @@ function ygSetSessionToken(tok) {
         
         const url = getGasUrl();
         if (!url) throw new Error("NO_SERVER");
+        const bodyObj = Object.assign({}, payload);
+        const tok = (typeof ygGetSessionToken === "function") ? ygGetSessionToken() : "";
+        if (tok && !bodyObj.sessionToken) bodyObj.sessionToken = tok;
         try {
           const resp = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyObj)
           });
           const data = await resp.json();
           return data;
