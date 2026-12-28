@@ -21473,6 +21473,17 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
     // =========================================================================
     const DEFAULT_SERVER_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxogXJTHxombQ55nyRovMdeMBouLu8tBCXB3Oxyn2itPxXGUldtGFdjZ5EbdcHawNDBvA/exec";
     const SERVER_URL_STORAGE_KEY = "yaoguang_server_webapp_url_v1";
+const YG_SESSION_TOKEN_KEY = "yaoguang_hsk_session_token_v1";
+function ygGetSessionToken() {
+  try { return String(localStorage.getItem(YG_SESSION_TOKEN_KEY) || "").trim(); } catch (e) { return ""; }
+}
+function ygSetSessionToken(tok) {
+  try {
+    const t = String(tok || "").trim();
+    if (t) localStorage.setItem(YG_SESSION_TOKEN_KEY, t);
+    else localStorage.removeItem(YG_SESSION_TOKEN_KEY);
+  } catch (e) {}
+}
     const AUTH_USER_STORAGE_KEY = "yaoguang_auth_user_v1";
 
     let serverWebAppUrl = DEFAULT_SERVER_WEBAPP_URL;
@@ -21754,78 +21765,22 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-        function callServerApi(payload) {
-      // [TẠM KHÓA BẢO MẬT] Chặn mọi yêu cầu quản trị đi qua callServerApi
-      const actName = String((payload && payload.action) || "").trim();
-      if (/^(admin_|list_users$|get_admin_dashboard$|community_admin_|community_exam_admin_)/.test(actName)) {
-        return Promise.resolve({ ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." });
+        async function callServerApi(payload = {}) {
+      if (!serverWebAppUrl) return { ok: false, error: "Chưa cấu hình URL máy chủ." };
+      const bodyObj = Object.assign({}, payload);
+      const tok = ygGetSessionToken();
+      if (tok && !bodyObj.sessionToken) bodyObj.sessionToken = tok;
+      try {
+        const resp = await fetch(serverWebAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(bodyObj)
+        });
+        const txt = await resp.text();
+        try { return JSON.parse(txt); } catch (e) { return { ok: false, error: txt || "Phản hồi không hợp lệ." }; }
+      } catch (err) {
+        return { ok: false, error: err && err.message ? err.message : "Lỗi kết nối máy chủ." };
       }
-      if (!serverWebAppUrl) {
-        return Promise.resolve({ ok: false, error: "Chưa cấu hình URL Máy chủ!" });
-      }
-      const compactPayload = { ...payload };
-      if (compactPayload.initialProgress) {
-        const initLvl = compactPayload.currentLevel || compactPayload.initialProgress.currentLevel || "";
-        const initLvlAt = compactPayload.initialProgress.levelUpdatedAt || "";
-        const initCert = normalizeHskCert(compactPayload.hskCert || compactPayload.initialProgress.hskCert);
-        compactPayload.initialProgress = {
-          xp: compactPayload.initialProgress.xp || 0,
-          masteredIds: (compactPayload.initialProgress.masteredIds || []).slice(-200),
-          highScores: compactPayload.initialProgress.highScores || {},
-          currentLevel: initLvl,
-          levelUpdatedAt: initLvlAt,
-          hskCert: initCert || undefined
-        };
-      }
-      if (compactPayload.progress) {
-        const authLvl = (currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level)) || "";
-        const authLvlAt = (currentAuthUser && currentAuthUser.levelUpdatedAt) || "";
-        const authCert = normalizeHskCert(compactPayload.progress.hskCert || (currentAuthUser && currentAuthUser.hskCert));
-        compactPayload.progress = {
-          xp: compactPayload.progress.xp || 0,
-          masteredIds: (compactPayload.progress.masteredIds || []).slice(-400),
-          highScores: compactPayload.progress.highScores || {},
-          currentLevel: compactPayload.progress.currentLevel || authLvl,
-          levelUpdatedAt: compactPayload.progress.levelUpdatedAt || authLvlAt,
-          hskCert: authCert || undefined,
-          unlockedHskLevels: Array.isArray(compactPayload.progress.unlockedHskLevels)
-            ? compactPayload.progress.unlockedHskLevels.slice(0, 10)
-            : undefined,
-          streak: compactPayload.progress.streak || undefined
-        };
-      }
-
-      return new Promise((resolve, reject) => {
-        const cbName = "yg_cb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-        const script = document.createElement("script");
-        const timeout = setTimeout(() => {
-          cleanup();
-          reject(new Error("Quá thời gian phản hồi từ máy chủ"));
-        }, 18000);
-
-        function cleanup() {
-          clearTimeout(timeout);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("Lỗi kết nối JSONP tới máy chủ"));
-        };
-
-        const encoded = encodeURIComponent(JSON.stringify(compactPayload));
-        const sep = serverWebAppUrl.includes("?") ? "&" : "?";
-        const extraAction = compactPayload.action ? `&action=${encodeURIComponent(compactPayload.action)}` : "";
-        const extraEmail = compactPayload.adminEmail ? `&adminEmail=${encodeURIComponent(compactPayload.adminEmail)}` : "";
-        script.src = `${serverWebAppUrl}${sep}callback=${cbName}&payload=${encoded}${extraAction}${extraEmail}`;
-        document.body.appendChild(script);
-      });
     }
 
     function updateAuthHeaderUI() {
@@ -22495,6 +22450,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         if (serverWebAppUrl) {
           const res = await callServerApi({ action: "login", email, passwordHash });
           if (res && res.ok && res.user) {
+        if (res.sessionToken) ygSetSessionToken(res.sessionToken);
             await finishLocalLogin({ ...res.user, passwordHash });
           } else {
             showAuthError((res && res.message) || "Email hoặc mật khẩu không chính xác.");
@@ -22696,6 +22652,9 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
     }
 
     function logoutCurrentUser() {
+      const _prevTok = ygGetSessionToken();
+      ygSetSessionToken("");
+      if (_prevTok && typeof serverWebAppUrl === "string" && serverWebAppUrl) { try { fetch(serverWebAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", sessionToken: _prevTok }) }); } catch (e) {} }
       if (typeof cloudSyncDebounce !== "undefined") clearTimeout(cloudSyncDebounce);
       currentAuthUser = null;
       try {
