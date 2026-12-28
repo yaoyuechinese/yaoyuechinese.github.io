@@ -16871,15 +16871,10 @@
     }
 
         function openAdminModal() {
-      // [TẠM KHÓA BẢO MẬT] Chặn mở bảng quản trị trên giao diện
-      showToast("🔒 Khu vực Quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-      return;
-      /*
       if (!isCurrentUserAdmin()) {
         showToast("⛔ Khu vực này chỉ dành riêng cho Quản trị viên (Admin)!", "gold");
         return;
       }
-      */
             document.getElementById("admin-gemini-key").value = sessionStorage.getItem("yaoguang_gemini_key_session") || "";
       const srvInput = document.getElementById("admin-server-url");
       if (srvInput) srvInput.value = serverWebAppUrl || "";
@@ -22843,9 +22838,7 @@ function ygSetSessionToken(tok) {
     }
 
         async function adminDeleteMockExamResult(attemptId) {
-      // [TẠM KHÓA BẢO MẬT]
-      showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-      return;
+      
       try {
         const nextLocal = readLocalExamHistoryAll().filter(x => String(x.attemptId) !== String(attemptId));
         localStorage.setItem(EXAM_HISTORY_STORAGE_KEY, JSON.stringify(nextLocal));
@@ -23030,9 +23023,7 @@ function ygSetSessionToken(tok) {
       }
     }
         async function adminToggleMemberStatus(targetEmail) {
-      // [TẠM KHÓA BẢO MẬT]
-      showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-      return;
+      
       const res = await callServerApi({
         action: "admin_toggle_status",
         adminEmail: currentAuthUser.email,
@@ -31621,19 +31612,7 @@ function ygSetSessionToken(tok) {
             async function postToAppsScript(payload) {
         // [TẠM KHÓA BẢO MẬT] Chặn gửi các action quản trị lên Apps Script
         const actName = String((payload && payload.action) || "").trim();
-        const lockedActs = [
-          "community_admin_reset_password", "community_admin_create_codes",
-          "community_admin_revoke_code", "community_admin_update_access",
-          "community_admin_access_overview", "community_admin_manage_class",
-          "community_moderate", "community_add_comment", "community_delete_comment",
-          "community_toggle_pin", "community_feedback_admin_list",
-          "community_feedback_admin_update", "community_exam_admin_list",
-          "community_exam_admin_delete", "community_atmosphere_set",
-          "community_exam_banner_publish", "community_exam_banner_clear"
-        ];
-        if (lockedActs.includes(actName)) {
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
-        }
+        
         if (!serverWebAppUrl) throw new Error("NO_SERVER_URL");
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 22000);
@@ -31906,8 +31885,7 @@ function ygSetSessionToken(tok) {
         },
 
                 async moderatePost(postId, decision) {
-          // [TẠM KHÓA BẢO MẬT]
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
+          
           const adminName = (currentAuthUser && currentAuthUser.fullName) || "Giáo viên";
           try {
             const res = await postToAppsScript({ action: "community_moderate", postId, decision, adminEmail: me, adminName });
@@ -31926,8 +31904,7 @@ function ygSetSessionToken(tok) {
           return { ok: true };
         },
                 async addTeacherComment(postId, content) {
-          // [TẠM KHÓA BẢO MẬT]
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
+          
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const fullName = (currentAuthUser && currentAuthUser.fullName) || "Giáo viên";
           const wasServerMode = commState.mode === "server";
@@ -31967,8 +31944,7 @@ function ygSetSessionToken(tok) {
         },
 
                 async deleteTeacherComment(postId, commentId) {
-          // [TẠM KHÓA BẢO MẬT]
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
+          
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const wasServerMode = commState.mode === "server";
           try {
@@ -31995,8 +31971,7 @@ function ygSetSessionToken(tok) {
         },
 
                 async togglePinPost(postId) {
-          // [TẠM KHÓA BẢO MẬT]
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
+          
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const fullName = (currentAuthUser && currentAuthUser.fullName) || "Giáo viên";
           const wasServerMode = commState.mode === "server";
@@ -32896,9 +32871,7 @@ function ygSetSessionToken(tok) {
       };
 
             window.moderateCommunityPost = async function (postId, decision) {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         await CommunityAPI.moderatePost(postId, decision);
         const p = commState.posts.find(x => x.id === postId);
         if (p) p.status = decision;
@@ -36421,11 +36394,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function callAccessServer(payload) {
-        // [TẠM KHÓA BẢO MẬT] Chặn toàn bộ action community_admin_* ở giao diện
-        const actName = String((payload && payload.action) || "").trim();
-        if (actName.startsWith("community_admin_")) {
-          return { ok: false, error: "Chức năng quản trị đang tạm khóa để bảo trì bảo mật." };
-        }
+        
         const url = getGasUrl();
         if (!url) throw new Error("NO_SERVER");
         try {
@@ -37985,9 +37954,7 @@ function ygSetSessionToken(tok) {
         }
       }
             async function adminSaveMemberPatch(targetEmail, patch, toastMsg) {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-        return false;
+         false;
         const m = state.admin.members.find(x => x.email === targetEmail);
         try {
           const res = await callAccessServer({
@@ -38040,9 +38007,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function adminResetMemberPassword(targetEmail, displayName) {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng đặt lại mật khẩu học viên đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         const zh = isZh();
         const newPwd = window.prompt(
           zh
@@ -38350,9 +38315,7 @@ function ygSetSessionToken(tok) {
         `).join("");
       }
             async function adminAddClass() {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản lý lớp đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         const codeEl = document.getElementById("admin-new-class-code");
         const lblEl = document.getElementById("admin-new-class-label");
         const classCode = (codeEl && codeEl.value || "").trim();
@@ -38392,9 +38355,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function adminDeleteClass(classCode) {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản lý lớp đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         try {
           const res = await callAccessServer({
             action: "community_admin_manage_class",
@@ -38435,9 +38396,7 @@ function ygSetSessionToken(tok) {
         }
       }
             async function adminCreateCodes() {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng tạo mã VIP đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         const btn = document.getElementById("admin-create-codes-btn");
         const codeType = "STUDENT";
         const classLabel = (document.getElementById("admin-code-class") || {}).value || "Z01T-H1(24)";
@@ -38578,9 +38537,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function adminRevokeCode(code) {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng thu hồi mã đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         try {
           const res = await callAccessServer({
             action: "community_admin_revoke_code",
@@ -43130,9 +43087,7 @@ function ygSetSessionToken(tok) {
           }
         },
                 async adminUpdate(feedbackId, op) {
-          // [TẠM KHÓA BẢO MẬT]
-          if (typeof showToast === "function") showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-          return;
+          
           if (op === "delete" && !confirm("Bạn có chắc muốn xóa lời góp ý này không?")) return;
           const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
 
@@ -44099,9 +44054,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function adminPublishBanner() {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
         if (!postFn) {
           showToast("⚠️ Chưa kết nối Apps Script Server.", "gold");
@@ -44136,9 +44089,7 @@ function ygSetSessionToken(tok) {
       }
 
             async function adminClearBanner() {
-        // [TẠM KHÓA BẢO MẬT]
-        showToast("🔒 Chức năng quản trị đang tạm khóa để bảo trì bảo mật.", "gold");
-        return;
+        
         const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
         if (!postFn) return;
         try {
