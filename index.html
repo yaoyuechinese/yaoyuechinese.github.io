@@ -22305,7 +22305,7 @@ function ygSetSessionToken(tok) {
           }
         }
 
-        currentAuthUser.passwordHash = newPasswordHash;
+        if (currentAuthUser && "passwordHash" in currentAuthUser) delete currentAuthUser.passwordHash;
         try {
           localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
           const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
@@ -22385,9 +22385,11 @@ function ygSetSessionToken(tok) {
           prevLocalUser.hskCert
         );
 
+        const { passwordHash: _prevHash, ...safePrevUser } = prevLocalUser || {};
+        const { passwordHash: _nextHash, ...safeUserObj } = userObj || {};
         const mergedUser = {
-          ...prevLocalUser,
-          ...userObj,
+          ...safePrevUser,
+          ...safeUserObj,
           currentLevel: resolvedLevel,
           levelUpdatedAt: resolvedLevelUpdatedAt,
           hskCert: resolvedHskCert
@@ -22446,7 +22448,7 @@ function ygSetSessionToken(tok) {
           const res = await callServerApi({ action: "login", email, passwordHash });
           if (res && res.ok && res.user) {
         if (res.sessionToken) ygSetSessionToken(res.sessionToken);
-            await finishLocalLogin({ ...res.user, passwordHash });
+            await finishLocalLogin(res.user);
           } else {
             showAuthError((res && res.message) || "Email hoặc mật khẩu không chính xác.");
           }
@@ -22469,7 +22471,8 @@ function ygSetSessionToken(tok) {
           showAuthError("Mật khẩu không chính xác.");
           return;
         }
-        await finishLocalLogin({ ...savedUser, passwordHash });
+        const { passwordHash: _ignoredHash, ...safeOfflineUser } = savedUser;
+        await finishLocalLogin(safeOfflineUser);
       } catch (err) {
         showAuthError("Không thể xác thực đăng nhập. Vui lòng thử lại sau.");
       } finally {
@@ -22615,7 +22618,8 @@ function ygSetSessionToken(tok) {
         userProgress.currentLevel = regLevel;
         userProgress.hskCert = regHskCert;
         writeUserLevelMeta(email, { currentLevel: regLevel, levelUpdatedAt: "", hskCert: regHskCert });
-        currentAuthUser = userObj;
+        const { passwordHash: _regHash, ...safeRegUser } = userObj || {};
+        currentAuthUser = safeRegUser;
         try {
           localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
           const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
