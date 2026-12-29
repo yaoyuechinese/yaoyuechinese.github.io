@@ -32685,23 +32685,31 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
 
         let visible = commState.posts.filter(p => {
-          const pAuthor = String(p.authorEmail || "").toLowerCase();
-          if (commState.activeTab === "pending") {
-            return isAdmin && p.status === "PENDING";
-          }
-          if (commState.activeTab === "wall" && commState.viewingWallEmail) {
-            if (pAuthor !== commState.viewingWallEmail) return false;
-            return p.status === "APPROVED" || pAuthor === me || isAdmin;
-          }
-          if (commState.activeTab === "mine") {
-            return pAuthor === me;
-          }
-          if (commState.activeTab === "following") {
-            return p.status === "APPROVED" && (commState.followingSet.has(pAuthor) || pAuthor === me);
-          }
-          // all
-          return p.status === "APPROVED" || (pAuthor === me && p.status === "PENDING");
-        });
+  const pUid = String(p.authorId || p.profileId || "").trim().toLowerCase();
+  const pEmail = String(p.authorEmail || p.email || "").trim().toLowerCase();
+  const meUid = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim().toLowerCase();
+  const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
+  const isMine = Boolean((meUid && pUid && pUid === meUid) || (meEmail && pEmail && pEmail === meEmail));
+
+  if (commState.activeTab === "pending") {
+    return isAdmin && p.status === "PENDING";
+  }
+  if (commState.activeTab === "wall" && (commState.viewingWallKey || commState.viewingWallEmail)) {
+    const wallKey = String(commState.viewingWallKey || commState.viewingWallEmail || "").trim().toLowerCase();
+    const matchWall = Boolean(wallKey && ((pUid && pUid === wallKey) || (pEmail && pEmail === wallKey)));
+    if (!matchWall) return false;
+    return p.status === "APPROVED" || isMine || isAdmin;
+  }
+  if (commState.activeTab === "mine") {
+    return isMine;
+  }
+  if (commState.activeTab === "following") {
+    const isFollowed = (pUid && commState.followingSet.has(pUid)) || (pEmail && commState.followingSet.has(pEmail));
+    return p.status === "APPROVED" && (isFollowed || isMine);
+  }
+  // all
+  return p.status === "APPROVED" || (isMine && p.status === "PENDING");
+});
 
         if (topicFilter !== "ALL") visible = visible.filter(p => p.topic === topicFilter);
         if (levelFilter !== "ALL") visible = visible.filter(p => p.authorLevel === levelFilter);
