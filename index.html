@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://*.googleusercontent.com https://docs.google.com https://generativelanguage.googleapis.com;
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://yaoyue-weather.toandang111201.workers.dev 'self' https://script.google.com https://*.googleusercontent.com https://docs.google.com https://generativelanguage.googleapis.com;
  object-src 'none'; base-uri 'self';" />
   <title>YaoYue Chinese (耀越中文) — Hệ Sinh Thái Học & Nghiên Cứu Hán Ngữ</title>
   <link rel="icon" href="./assets/img_1.jpg" />
@@ -23865,13 +23865,129 @@ function ygSetSessionToken(tok) {
         });
       }
 
-            async function resolveGeoByIP() {
-        // [BẢO MẬT F-10] Không gửi IP người dùng ra dịch vụ định vị bên thứ ba
+            const WEATHER_WORKER_URL = "https://yaoyue-weather.toandang111201.workers.dev";
+      const MANUAL_CITY_KEY = "yaoguang_manual_weather_city_v1";
+      const WEATHER_CACHE_KEY = "yaoguang_weather_worker_cache_v1";
+      const WEATHER_CITY_PRESETS = {
+        beijing:  { city: "Beijing",  country: "CN", tz: "Asia/Shanghai",     lat: 39.9, lon: 116.4 },
+        shanghai: { city: "Shanghai", country: "CN", tz: "Asia/Shanghai",     lat: 31.2, lon: 121.5 },
+        hanoi:    { city: "Hanoi",    country: "VN", tz: "Asia/Ho_Chi_Minh",  lat: 21.0, lon: 105.8 },
+        hcmc:     { city: "Ho Chi Minh", country: "VN", tz: "Asia/Ho_Chi_Minh", lat: 10.8, lon: 106.7 },
+        tokyo:    { city: "Tokyo",    country: "JP", tz: "Asia/Tokyo",        lat: 35.7, lon: 139.7 },
+        seoul:    { city: "Seoul",    country: "KR", tz: "Asia/Seoul",        lat: 37.6, lon: 127.0 },
+        sg:       { city: "Singapore",country: "SG", tz: "Asia/Singapore",    lat: 1.3,  lon: 103.8 }
+      };
+
+      function getManualWeatherCity() {
+        try {
+          const key = localStorage.getItem(MANUAL_CITY_KEY);
+          if (key && WEATHER_CITY_PRESETS[key]) return { key, ...WEATHER_CITY_PRESETS[key] };
+        } catch (e) {}
         return null;
-        // [BẢO MẬT F-10] Đã gỡ dead code gọi ipapi/ipwho/geojs
+      }
 
+      function applyWorkerWeatherToSky(data) {
+        if (!data || !data.ok) return;
+        try {
+          if (data.tz && typeof detectedTimeZone !== "undefined") {
+            detectedTimeZone = data.tz;
+          }
+          if (typeof data.lat === "number" && typeof ipLat !== "undefined") {
+            ipLat = data.lat;
+          }
+          if (data.wx && document.documentElement && document.documentElement.dataset) {
+            document.documentElement.dataset.skyWx = data.wx;
+          }
+          if (typeof evaluateAtmosphere === "function") {
+            evaluateAtmosphere();
+          }
+        } catch (e) {}
+      }
 
-}
+      async function fetchWeatherFromWorker(forceRefresh = false) {
+        const manual = getManualWeatherCity();
+        const cacheScope = manual ? `manual:${manual.key}` : "edge_auto";
+        const ttlMs = 30 * 60 * 1000;
+
+        if (!forceRefresh) {
+          try {
+            const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.scope === cacheScope && (Date.now() - parsed.ts) < ttlMs && parsed.data) {
+                applyWorkerWeatherToSky(parsed.data);
+                return parsed.data;
+              }
+            }
+          } catch (e) {}
+        }
+
+        const params = new URLSearchParams();
+        if (manual) {
+          params.set("city", manual.city);
+          params.set("country", manual.country);
+          params.set("tz", manual.tz);
+          params.set("lat", String(manual.lat));
+          params.set("lon", String(manual.lon));
+        }
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+          const qs = params.toString();
+          const res = await fetch(`${WEATHER_WORKER_URL}${qs ? "?" + qs : ""}`, {
+            signal: ctrl.signal,
+            cache: "no-store"
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || !data.ok) return null;
+          try {
+            localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+              scope: cacheScope,
+              ts: Date.now(),
+              data
+            }));
+          } catch (e) {}
+          applyWorkerWeatherToSky(data);
+          return data;
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      window.setManualWeatherCity = async function(cityKeyOrNull) {
+        try {
+          if (!cityKeyOrNull || cityKeyOrNull === "auto") {
+            localStorage.removeItem(MANUAL_CITY_KEY);
+          } else if (WEATHER_CITY_PRESETS[cityKeyOrNull]) {
+            localStorage.setItem(MANUAL_CITY_KEY, cityKeyOrNull);
+          }
+          sessionStorage.removeItem(typeof BEE_GEO_CACHE_KEY !== "undefined" ? BEE_GEO_CACHE_KEY : "yaoguang_bee_geo_v1");
+          if (typeof beeState !== "undefined") beeState.geo = null;
+        } catch (e) {}
+        const data = await fetchWeatherFromWorker(true);
+        if (data && typeof renderBeeGreeting === "function") {
+          try { renderBeeGreeting(); } catch (e) {}
+        }
+        return data;
+      };
+
+      async function resolveGeoByIP() {
+        const data = await fetchWeatherFromWorker(false);
+        if (!data) return null;
+        return {
+          city: data.city || "",
+          country: data.country || "",
+          timezone: data.tz || "",
+          lat: data.lat,
+          lon: data.lon,
+          wx: data.wx || "clear",
+          temp: data.temp
+        };
+      }
       function isSkyZh() {
         try {
           if (localStorage.getItem("yaoguang_site_lang_v1") === "zh") return true;
@@ -35181,8 +35297,19 @@ function ygSetSessionToken(tok) {
           }
         } catch (e) {}
 
-        // [BẢO MẬT F-10] Dùng múi giờ nội bộ, không gửi IP ra dịch vụ ngoài
-        const fbLocal = inferFallbackGeoFromTz();
+        const data = await fetchWeatherFromWorker(false);
+        if (data && data.ok) {
+          const geo = {
+            city: data.city || "",
+            country: data.country || "",
+            countryCode: data.country || "",
+            timezone: data.tz || fbLocal.timezone,
+            source: getManualWeatherCity() ? "manual_city" : "cf_worker"
+          };
+          beeState.geo = geo;
+          try { sessionStorage.setItem(BEE_GEO_CACHE_KEY, JSON.stringify(geo)); } catch (e) {}
+          return geo;
+        }
         beeState.geo = fbLocal;
         return fbLocal;
 
