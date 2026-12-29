@@ -7579,9 +7579,9 @@
 
       try {
         const prompt = `Tạo 1 câu ví dụ tiếng Trung tự nhiên, chuẩn xác ở trình độ ${item.level} có chứa từ "${item.primaryHanzi}" (${item.pinyin} - nghĩa: ${item.meaning}). Trả về đúng định dạng JSON: {"example":"câu tiếng Trung","examplePinyin":"phiên âm","exampleMeaning":"dịch nghĩa tiếng Việt"}`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json" }
@@ -21685,6 +21685,27 @@ function ygSetSessionToken(tok) {
         if (savedUrl) serverWebAppUrl = savedUrl;
         const savedUser = localStorage.getItem(AUTH_USER_STORAGE_KEY);
         if (savedUser) currentAuthUser = JSON.parse(savedUser);
+        // [BẢO MẬT F-04] Dọn sạch passwordHash cũ còn sót trong localStorage khi dùng Server
+        if (currentAuthUser && "passwordHash" in currentAuthUser) {
+          delete currentAuthUser.passwordHash;
+          localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
+        }
+        if (serverWebAppUrl) {
+          try {
+            const rawLocal = localStorage.getItem("yaoguang_local_users_v1");
+            if (rawLocal && rawLocal.includes("passwordHash")) {
+              const obj = JSON.parse(rawLocal);
+              if (obj && typeof obj === "object") {
+                Object.keys(obj).forEach(k => {
+                  if (obj[k] && typeof obj[k] === "object" && "passwordHash" in obj[k]) {
+                    delete obj[k].passwordHash;
+                  }
+                });
+                localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(obj));
+              }
+            }
+          } catch (e) {}
+        }
         if (currentAuthUser && currentAuthUser.email) {
           const meta = readUserLevelMeta(currentAuthUser.email);
           let dirty = false;
@@ -22009,10 +22030,13 @@ function ygSetSessionToken(tok) {
         ? String(serverWebAppUrl).trim()
         : (function () { try { return localStorage.getItem("yaoguang_server_webapp_url_v1") || ""; } catch (e) { return ""; } })();
       if (!url) throw new Error("NO_SERVER");
+      const bodyObj = Object.assign({}, payload);
+      const tok = typeof ygGetSessionToken === "function" ? ygGetSessionToken() : "";
+      if (tok && !bodyObj.sessionToken) bodyObj.sessionToken = tok;
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(bodyObj)
       });
       return await resp.json();
     }
@@ -22116,7 +22140,11 @@ function ygSetSessionToken(tok) {
           try {
             const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
             if (localUsers[email]) {
-              localUsers[email].passwordHash = newPasswordHash;
+              if (serverWebAppUrl) {
+                delete localUsers[email].passwordHash;
+              } else {
+                localUsers[email].passwordHash = newPasswordHash;
+              }
               localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
             }
           } catch (e) {}
@@ -22311,7 +22339,11 @@ function ygSetSessionToken(tok) {
           localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
           const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
           if (localUsers[email]) {
-            localUsers[email].passwordHash = newPasswordHash;
+            if (serverWebAppUrl) {
+              delete localUsers[email].passwordHash;
+            } else {
+              localUsers[email].passwordHash = newPasswordHash;
+            }
             localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
           }
         } catch (e) {}
@@ -22593,6 +22625,9 @@ function ygSetSessionToken(tok) {
               if (btn) btn.disabled = false;
               return;
             }
+            if (regRes && regRes.sessionToken && typeof ygSetSessionToken === "function") {
+              ygSetSessionToken(regRes.sessionToken);
+            }
             if (window.AccessCtrl && typeof window.AccessCtrl.registerAccessOnServer === "function") {
               regAccessRes = await window.AccessCtrl.registerAccessOnServer({
                 email,
@@ -22624,7 +22659,7 @@ function ygSetSessionToken(tok) {
         try {
           localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
           const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
-          localUsers[email] = userObj;
+          localUsers[email] = serverWebAppUrl ? safeRegUser : userObj;
           localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
         } catch (err) {}
         if (btn) btn.disabled = false;
@@ -22797,11 +22832,11 @@ function ygSetSessionToken(tok) {
                         <td class="p-2 text-stone-700">${escapeHtml(formatSkillStatsInline(ex.skillStats))}</td>
                         <td class="p-2 text-stone-600 whitespace-nowrap">${escapeHtml(formatExamDateTimeVi(ex.submittedAt))}</td>
                         <td class="p-2 text-center whitespace-nowrap">
-                          <button type="button" onclick="openSavedExamReview('${escapeHtml(ex.attemptId)}', true)"
+                          <button type="button" data-aid="${escapeHtml(ex.attemptId)}" onclick="openSavedExamReview(this.dataset.aid, true)"
                             class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-[10px] cursor-pointer mr-1">
                             📖 Xem bài
                           </button>
-                          <button type="button" onclick="adminDeleteMockExamResult('${escapeHtml(ex.attemptId)}')"
+                          <button type="button" data-aid="${escapeHtml(ex.attemptId)}" onclick="adminDeleteMockExamResult(this.dataset.aid)"
                             class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer" title="Xóa bản ghi này">
                             🗑️
                           </button>
@@ -22840,8 +22875,8 @@ function ygSetSessionToken(tok) {
       renderAdminMockExamScoresTable();
     }
 
-        async function adminDeleteMockExamResult(attemptId) {
-      
+    async function adminDeleteMockExamResult(attemptId) {
+      if (!isCurrentUserAdmin()) return;
       try {
         const nextLocal = readLocalExamHistoryAll().filter(x => String(x.attemptId) !== String(attemptId));
         localStorage.setItem(EXAM_HISTORY_STORAGE_KEY, JSON.stringify(nextLocal));
@@ -23834,38 +23869,7 @@ function ygSetSessionToken(tok) {
         }
       }
 
-      // JSONP helper phòng trường hợp fetch bị chặn CORS ở file:// hoặc sandbox
-      function fetchJsonp(url, callbackParam = "callback", timeoutMs = 4500) {
-        return new Promise((resolve, reject) => {
-          const cbName = "__yg_jsonp_" + Math.random().toString(36).slice(2);
-          const script = document.createElement("script");
-          const timer = setTimeout(() => {
-            cleanup();
-            reject(new Error("JSONP timeout"));
-          }, timeoutMs);
-
-          function cleanup() {
-            clearTimeout(timer);
-            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-            if (script.parentNode) script.parentNode.removeChild(script);
-          }
-
-          window[cbName] = (data) => {
-            cleanup();
-            resolve(data);
-          };
-
-          const sep = url.includes("?") ? "&" : "?";
-          script.src = `${url}${sep}${callbackParam}=${cbName}`;
-          script.onerror = () => {
-            cleanup();
-            reject(new Error("JSONP error"));
-          };
-          document.head.appendChild(script);
-        });
-      }
-
-            const WEATHER_WORKER_URL = "https://yaoyue-weather.toandang111201.workers.dev";
+      const WEATHER_WORKER_URL = "https://yaoyue-weather.toandang111201.workers.dev";
       const MANUAL_CITY_KEY = "yaoguang_manual_weather_city_v1";
       const WEATHER_CACHE_KEY = "yaoguang_weather_worker_cache_v1";
       const WEATHER_CITY_PRESETS = {
@@ -29720,7 +29724,7 @@ function ygSetSessionToken(tok) {
           : ["你好！我们开始练习吧。", "请用简单一点的句子说。", "这句话怎么说更地道？"];
         wrap.innerHTML = '<span class="text-[11px] font-extrabold text-stone-500 mr-1">💡 Gợi ý nói:</span>' +
           items.map((txt) => `
-            <button type="button" onclick="sendYgAiMessage('${esc(txt)}')"
+            <button type="button" data-msg="${esc(txt)}" onclick="sendYgAiMessage(this.dataset.msg)"
               class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-bambooLine hover:border-lanternRed text-xs font-semibold text-inkCharcoal transition">
               ${esc(txt)}
             </button>
@@ -29918,11 +29922,13 @@ function ygSetSessionToken(tok) {
 
         if (serverUrl) {
           try {
+            const aiTok = typeof ygGetSessionToken === "function" ? ygGetSessionToken() : "";
             const res = await fetch(serverUrl, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 action: "ai_chat",
+                sessionToken: aiTok,
                 systemPrompt: buildSystemPrompt(),
                 history: ygAiState.history.slice(-12),
                 message: userText
@@ -29976,10 +29982,10 @@ function ygSetSessionToken(tok) {
         let retried = false;
         for (let i = 0; i < models.length; i++) {
           const model = models[i];
-          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
           const res = await fetch(url, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             body: JSON.stringify(payload)
           });
           if (res.ok) {
@@ -30235,6 +30241,8 @@ function ygSetSessionToken(tok) {
         profiles: [],
         activeTab: "all", // all | following | mine | pending
         viewingWallEmail: null,
+        viewingWallKey: null,
+        viewingWallName: "",
         loading: false,
         initialized: false
       };
@@ -31773,8 +31781,7 @@ function ygSetSessionToken(tok) {
               currentLevel: knownLevel,
               streak: snap.streak,
               mastered: snap.mastered,
-              xp: snap.xp,
-              isAdmin: isCurrentUserAdmin()
+              xp: snap.xp
             });
             if (res && res.ok && Array.isArray(res.posts)) {
               commState.mode = "server";
@@ -31930,7 +31937,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         async deletePost(postId) {
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           try {
-            const res = await postToAppsScript({ action: "community_delete_post", postId, email: me, isAdmin: isCurrentUserAdmin() });
+            const res = await postToAppsScript({ action: "community_delete_post", postId, email: me });
             if (res && res.ok) return res;
           } catch (err) {}
 
@@ -31939,8 +31946,8 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           return { ok: true };
         },
 
-                async moderatePost(postId, decision) {
-          
+        async moderatePost(postId, decision) {
+          const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const adminName = (currentAuthUser && currentAuthUser.fullName) || "Giáo viên";
           try {
             const res = await postToAppsScript({ action: "community_moderate", postId, decision, adminEmail: me, adminName });
@@ -32473,52 +32480,210 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         if (typeof refreshCommunityFeed === "function") refreshCommunityFeed(false);
       };
 
+      function maskCommunityEmail(email) {
+        const raw = String(email || "").trim().toLowerCase();
+        const at = raw.indexOf("@");
+        if (at <= 0) return "";
+        const name = raw.slice(0, at);
+        const domain = raw.slice(at);
+        const head = name.slice(0, Math.min(2, name.length));
+        return head + "***" + domain;
+      }
+
+      function isMaskedEmailStr(val) {
+        return /\*\*\*@/.test(String(val || "").trim().toLowerCase());
+      }
+
+      function normCommunityName(name) {
+        return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function getCurrentUserKeys() {
+        const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
+        const meUid = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim().toLowerCase();
+        const meMasked = meEmail ? maskCommunityEmail(meEmail) : "";
+        return { meEmail, meUid, meMasked };
+      }
+
+      function findCommunityProfileByKey(rawKey, hintName = "", hintRole = "") {
+        const key = String(rawKey || "").trim().toLowerCase();
+        if (!key) return null;
+        const profiles = Array.isArray(commState.profiles) ? commState.profiles : [];
+
+        // 1. Khớp chính xác theo email thật hoặc profileId/uid
+        const exact = profiles.find(p => {
+          const pem = String(p.email || "").trim().toLowerCase();
+          const pid = String(p.profileId || p.uid || "").trim().toLowerCase();
+          return (pem && pem === key) || (pid && pid === key);
+        });
+        if (exact) return exact;
+
+        // 2. Khớp theo email đã che (vd: "to***@gmail.com") -> đối chiếu với maskCommunityEmail(p.email)
+        if (isMaskedEmailStr(key)) {
+          const candidates = profiles.filter(p => {
+            const pem = String(p.email || "").trim().toLowerCase();
+            return pem && maskCommunityEmail(pem) === key;
+          });
+          if (candidates.length === 1) return candidates[0];
+          if (candidates.length > 1) {
+            const targetName = normCommunityName(hintName);
+            if (targetName) {
+              const byName = candidates.filter(p => normCommunityName(p.fullName) === targetName);
+              if (byName.length === 1) return byName[0];
+              if (byName.length > 1 && hintRole) {
+                const byRole = byName.find(p => String(p.role || "").toUpperCase() === String(hintRole).toUpperCase());
+                if (byRole) return byRole;
+              }
+              if (byName.length > 0) return byName[0];
+            }
+            return candidates[0];
+          }
+        }
+        return null;
+      }
+
+      function resolvePostAuthorIdentity(post) {
+        if (!post) return { key: "", email: "", uid: "", authorId: "", authorMask: "", profile: null };
+        const rawEmail = String(post.authorEmail || post.email || "").trim().toLowerCase();
+        const rawId = String(post.authorId || post.profileId || "").trim().toLowerCase();
+        const rawMask = String(post.authorMask || "").trim().toLowerCase();
+        const email = (rawEmail && !isMaskedEmailStr(rawEmail)) ? rawEmail : "";
+
+        let profile = null;
+        if (email) {
+          profile = findCommunityProfileByKey(email, post.authorName, post.authorRole);
+        }
+        if (!profile && rawId) {
+          profile = findCommunityProfileByKey(rawId, post.authorName, post.authorRole);
+        }
+        if (!profile && rawMask) {
+          profile = findCommunityProfileByKey(rawMask, post.authorName, post.authorRole);
+        }
+        if (!profile && rawEmail && isMaskedEmailStr(rawEmail)) {
+          profile = findCommunityProfileByKey(rawEmail, post.authorName, post.authorRole);
+        }
+
+        const resolvedEmail = email || String((profile && profile.email) || "").trim().toLowerCase();
+        const resolvedUid = String((profile && (profile.profileId || profile.uid)) || (rawId && !isMaskedEmailStr(rawId) ? rawId : "") || "").trim().toLowerCase();
+        const authorMask = rawMask || (isMaskedEmailStr(rawId) ? rawId : (resolvedEmail ? maskCommunityEmail(resolvedEmail) : ""));
+        const canonicalKey = resolvedEmail || resolvedUid || rawId || rawEmail;
+        return {
+          key: canonicalKey,
+          email: resolvedEmail,
+          uid: resolvedUid,
+          authorId: rawId || resolvedUid || authorMask,
+          authorMask,
+          profile
+        };
+      }
+
+      function isPostOwnedByMe(post) {
+        const { meEmail, meUid, meMasked } = getCurrentUserKeys();
+        if (!meEmail && !meUid) return false;
+        const ident = resolvePostAuthorIdentity(post);
+        if (meEmail && ident.email && ident.email === meEmail) return true;
+        if (meUid && ident.uid && ident.uid === meUid) return true;
+        if (meMasked && !ident.email && (ident.authorMask === meMasked || ident.authorId === meMasked)) {
+          const myName = normCommunityName(currentAuthUser && currentAuthUser.fullName);
+          if (!myName || normCommunityName(post && post.authorName) === myName) return true;
+        }
+        return false;
+      }
+
+      function isTargetKeyMe(rawKey, profile = null) {
+        const { meEmail, meUid } = getCurrentUserKeys();
+        if (!meEmail && !meUid) return false;
+        const key = String(rawKey || "").trim().toLowerCase();
+        if (!key) return true;
+        if (meEmail && key === meEmail) return true;
+        if (meUid && key === meUid) return true;
+        const prof = profile || findCommunityProfileByKey(key);
+        if (prof) {
+          const pem = String(prof.email || "").trim().toLowerCase();
+          const pid = String(prof.profileId || prof.uid || "").trim().toLowerCase();
+          if (meEmail && pem && pem === meEmail) return true;
+          if (meUid && pid && pid === meUid) return true;
+        }
+        return false;
+      }
+
+      function isFollowingIdentity(identOrProfile, fallbackKey = "") {
+        const keys = [];
+        if (identOrProfile && typeof identOrProfile === "object") {
+          if (identOrProfile.email) keys.push(String(identOrProfile.email).trim().toLowerCase());
+          if (identOrProfile.profileId) keys.push(String(identOrProfile.profileId).trim().toLowerCase());
+          if (identOrProfile.uid) keys.push(String(identOrProfile.uid).trim().toLowerCase());
+          if (identOrProfile.key) keys.push(String(identOrProfile.key).trim().toLowerCase());
+          if (identOrProfile.authorId && !isMaskedEmailStr(identOrProfile.authorId)) {
+            keys.push(String(identOrProfile.authorId).trim().toLowerCase());
+          }
+        }
+        if (fallbackKey && !isMaskedEmailStr(fallbackKey)) {
+          keys.push(String(fallbackKey).trim().toLowerCase());
+        }
+        for (const k of keys) {
+          if (k && commState.followingSet.has(k)) return true;
+        }
+        // Fallback nếu dữ liệu cũ chỉ còn khóa masked email (khi chưa resolve được sang email thật)
+        const maskedFallback = (identOrProfile && (identOrProfile.authorMask || (isMaskedEmailStr(identOrProfile.authorId) ? identOrProfile.authorId : "")))
+          || (isMaskedEmailStr(fallbackKey) ? String(fallbackKey).trim().toLowerCase() : "");
+        if (maskedFallback && keys.length === 0 && commState.followingSet.has(maskedFallback)) return true;
+        return false;
+      }
+
       function renderWallProfileCard() {
         const box = document.getElementById("community-wall-profile");
         if (!box) return;
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
-        const targetKey = String(commState.viewingWallEmail || me || "").trim().toLowerCase();
-const isMe = !commState.viewingWallEmail || targetKey === me;
+        const targetKey = String(commState.viewingWallKey || commState.viewingWallEmail || me || "").trim().toLowerCase();
 
-    let profile = (commState.profiles || []).find(p => {
-      const pid = String(p.profileId || p.uid || "").trim().toLowerCase();
-      const pem = String(p.email || "").trim().toLowerCase();
-      return (pid && pid === targetKey) || (pem && pem === targetKey);
-    });
-    if (!profile && isMe && currentAuthUser) {
-      const snap = getCurrentProgressSnapshot();
-      profile = {
-        email: me,
-        profileId: currentAuthUser.profileId || currentAuthUser.uid || "",
-        fullName: currentAuthUser.fullName || me,
-        level: snap.level,
-        streak: snap.streak,
-        mastered: snap.mastered,
-        xp: snap.xp,
-        role: currentAuthUser.role || "STUDENT"
-      };
-    }
-    if (!profile) {
-      const matchedPost = (commState.posts || []).find(p => {
-        const aid = String(p.authorId || p.profileId || "").trim().toLowerCase();
-        const aem = String(p.authorEmail || "").trim().toLowerCase();
-        return (aid && aid === targetKey) || (aem && aem === targetKey);
-      });
-      profile = {
-        email: "",
-        profileId: targetKey,
-        fullName: (matchedPost && matchedPost.authorName) || "Học viên",
-        level: (matchedPost && matchedPost.authorLevel) || "HSK 1",
-        streak: 0,
-        mastered: 0,
-        xp: 0,
-        role: (matchedPost && matchedPost.authorRole) || "STUDENT"
-      };
-    }
- 
-        const followers = commState.followerCounts[profile.email] || 0;
-        const following = commState.followingCounts[profile.email] || 0;
-        const isFollowingTarget = commState.followingSet.has(profile.email);
+        let profile = findCommunityProfileByKey(targetKey, commState.viewingWallName);
+        const isMe = (!commState.viewingWallEmail && !commState.viewingWallKey) || isTargetKeyMe(targetKey, profile);
+
+        if (!profile && isMe && currentAuthUser) {
+          const snap = getCurrentProgressSnapshot();
+          profile = {
+            email: me,
+            profileId: currentAuthUser.profileId || currentAuthUser.uid || "",
+            fullName: currentAuthUser.fullName || me,
+            level: snap.level,
+            streak: snap.streak,
+            mastered: snap.mastered,
+            xp: snap.xp,
+            role: currentAuthUser.role || "STUDENT"
+          };
+        }
+        if (!profile) {
+          const matchedPost = (commState.posts || []).find(p => {
+            const ident = resolvePostAuthorIdentity(p);
+            return (ident.key && ident.key === targetKey)
+              || (ident.email && ident.email === targetKey)
+              || (ident.uid && ident.uid === targetKey)
+              || (ident.authorId && ident.authorId === targetKey);
+          });
+          const pc = (matchedPost && matchedPost.progressCard) || {};
+          profile = {
+            email: (!isMaskedEmailStr(targetKey) && targetKey.includes("@")) ? targetKey : "",
+            profileId: targetKey,
+            fullName: (matchedPost && matchedPost.authorName) || commState.viewingWallName || "Học viên",
+            level: (matchedPost && matchedPost.authorLevel) || pc.level || "HSK 1",
+            streak: Number(pc.streak) || 0,
+            mastered: Number(pc.mastered) || 0,
+            xp: Number(pc.xp) || 0,
+            role: (matchedPost && matchedPost.authorRole) || "STUDENT"
+          };
+        }
+
+        const profKey = String(profile.email || profile.profileId || targetKey || "").trim().toLowerCase();
+        const followers = commState.followerCounts[profKey]
+          || (profile.profileId ? commState.followerCounts[String(profile.profileId).trim().toLowerCase()] : 0)
+          || commState.followerCounts[targetKey]
+          || 0;
+        const following = commState.followingCounts[profKey]
+          || (profile.profileId ? commState.followingCounts[String(profile.profileId).trim().toLowerCase()] : 0)
+          || commState.followingCounts[targetKey]
+          || 0;
+        const isFollowingTarget = isFollowingIdentity(profile, targetKey);
         const last7 = isMe ? getLast7DateKeys() : [];
 
         box.innerHTML = `
@@ -32574,9 +32739,8 @@ const isMe = !commState.viewingWallEmail || targetKey === me;
             </div>
           ` : `
             <div class="pt-1">
-              <button type="button" data-uid="${escapeHtml(profile.profileId || profile.email || '')}" data-em="${escapeHtml(profile.email || '')}"
-onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
-
+              <button type="button" data-uid="${escapeHtml(profKey)}" data-em="${escapeHtml(profile.email || '')}" data-name="${escapeHtml(profile.fullName || '')}"
+                onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em, this.dataset.name)"
                 class="w-full py-2.5 rounded-xl font-extrabold text-xs transition cursor-pointer ${
                   isFollowingTarget
                     ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-400 hover:bg-emerald-100'
@@ -32594,33 +32758,32 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         const listEl = document.getElementById("community-recommended-list");
         if (!listEl) return;
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
-        const myLevel = (currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level)) || "HSK 1";
+        const myId = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim().toLowerCase();
 
-             const myId = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim();
-      const others = commState.profiles
-        .filter(p => {
-          const pId = String(p.profileId || p.email || "").trim();
-          const pEmail = String(p.email || "").trim().toLowerCase();
-          if (!pId) return false;
-          if (me && pEmail && pEmail === me) return false;
-          if (myId && pId === myId) return false;
-          return true;
-        })
-        .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0))
-        .slice(0, 6);
+        const others = commState.profiles
+          .filter(p => {
+            const pId = String(p.email || p.profileId || "").trim().toLowerCase();
+            const pEmail = String(p.email || "").trim().toLowerCase();
+            const pUid = String(p.profileId || p.uid || "").trim().toLowerCase();
+            if (!pId) return false;
+            if (me && pEmail && pEmail === me) return false;
+            if (myId && pUid && pUid === myId) return false;
+            return true;
+          })
+          .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0))
+          .slice(0, 6);
 
-      if (others.length === 0) {
-        listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Khi có thêm học viên đăng ký & chia sẻ tiến trình, hệ thống sẽ tự động gợi ý các bạn học viên tại đây.</div>`;
-        return;
-      }
+        if (others.length === 0) {
+          listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Khi có thêm học viên đăng ký & chia sẻ tiến trình, hệ thống sẽ tự động gợi ý các bạn học viên tại đây.</div>`;
+          return;
+        }
 
-      listEl.innerHTML = others.map(u => {
-        const uKey = String(u.profileId || u.email || "").trim();
-        const isF = commState.followingSet.has(uKey) || (u.email && commState.followingSet.has(u.email));
-        return `
-          <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
-            <button type="button" data-uid="${escapeHtml(uKey)}" data-em="${escapeHtml(u.email || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
-
+        listEl.innerHTML = others.map(u => {
+          const uKey = String(u.email || u.profileId || "").trim().toLowerCase();
+          const isF = isFollowingIdentity(u, uKey);
+          return `
+            <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
+              <button type="button" data-uid="${escapeHtml(uKey)}" data-em="${escapeHtml(u.email || "")}" data-name="${escapeHtml(u.fullName || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em, this.dataset.name)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
                 <div class="w-9 h-9 rounded-xl bg-lanternRed/90 text-white font-black text-sm leading-none select-none flex items-center justify-center shrink-0" data-keep-vi="true">
                   ${escapeHtml(getAvatarInitials(u.fullName))}
                 </div>
@@ -32630,22 +32793,32 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                 </div>
               </button>
               <button type="button"
-  data-uid="${escapeHtml(uKey)}"
-  data-em="${escapeHtml(u.email || '')}"
-  onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em, this.dataset.em)"
-  class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 transition cursor-pointer ${
-    isF ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#059669] hover:bg-emerald-700 text-white'
-  }">
-  ${isF ? 'Đang theo dõi' : '+ Theo dõi'}
-</button>
+                data-uid="${escapeHtml(uKey)}"
+                data-em="${escapeHtml(u.email || '')}"
+                data-name="${escapeHtml(u.fullName || '')}"
+                onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em, this.dataset.name)"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 transition cursor-pointer ${
+                  isF ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#059669] hover:bg-emerald-700 text-white'
+                }">
+                ${isF ? 'Đang theo dõi' : '+ Theo dõi'}
+              </button>
             </div>
           `;
         }).join("");
       }
 
-      window.openLearnerWall = function (email) {
-        commState.viewingWallEmail = String(email || "").toLowerCase();
+      window.openLearnerWall = function (targetKey, hintName = "") {
+        const raw = String(targetKey || "").trim().toLowerCase();
+        const resolved = findCommunityProfileByKey(raw, hintName);
+        const canonical = String((resolved && (resolved.email || resolved.profileId || resolved.uid)) || raw).trim().toLowerCase();
+        commState.viewingWallEmail = canonical;
+        commState.viewingWallKey = canonical;
+        commState.viewingWallName = String((resolved && resolved.fullName) || hintName || "").trim();
         commState.activeTab = "wall";
+        const topicEl = document.getElementById("comm-filter-topic");
+        const levelEl = document.getElementById("comm-filter-level");
+        if (topicEl) topicEl.value = "ALL";
+        if (levelEl) levelEl.value = "ALL";
         renderWallProfileCard();
         updateCommunityTabButtons();
         renderCommunityFeedList();
@@ -32655,6 +32828,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
 
       window.backToMyCommunityWall = function () {
         commState.viewingWallEmail = null;
+        commState.viewingWallKey = null;
+        commState.viewingWallName = "";
         commState.activeTab = "all";
         renderWallProfileCard();
         updateCommunityTabButtons();
@@ -32663,7 +32838,11 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
 
       window.setCommunityFeedTab = function (tab) {
         commState.activeTab = tab;
-        if (tab !== "wall") commState.viewingWallEmail = null;
+        if (tab !== "wall") {
+          commState.viewingWallEmail = null;
+          commState.viewingWallKey = null;
+          commState.viewingWallName = "";
+        }
         renderWallProfileCard();
         updateCommunityTabButtons();
         renderCommunityFeedList();
@@ -32703,32 +32882,47 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
           else pendBtn.classList.add("hidden");
         }
 
-        let visible = commState.posts.filter(p => {
-  const pUid = String(p.authorId || p.profileId || "").trim().toLowerCase();
-  const pEmail = String(p.authorEmail || p.email || "").trim().toLowerCase();
-  const meUid = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim().toLowerCase();
-  const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
-  const isMine = Boolean((meUid && pUid && pUid === meUid) || (meEmail && pEmail && pEmail === meEmail));
+        const wallKey = String(commState.viewingWallKey || commState.viewingWallEmail || "").trim().toLowerCase();
+        const wallProf = (commState.activeTab === "wall" && wallKey)
+          ? findCommunityProfileByKey(wallKey, commState.viewingWallName)
+          : null;
+        const wallEmail = String((wallProf && wallProf.email) || (!isMaskedEmailStr(wallKey) && wallKey.includes("@") ? wallKey : "")).trim().toLowerCase();
+        const wallUid = String((wallProf && (wallProf.profileId || wallProf.uid)) || (!wallKey.includes("@") ? wallKey : "")).trim().toLowerCase();
+        const wallMasked = wallEmail ? maskCommunityEmail(wallEmail) : (isMaskedEmailStr(wallKey) ? wallKey : "");
+        const wallName = normCommunityName((wallProf && wallProf.fullName) || commState.viewingWallName);
 
-  if (commState.activeTab === "pending") {
-    return isAdmin && p.status === "PENDING";
-  }
-  if (commState.activeTab === "wall" && (commState.viewingWallKey || commState.viewingWallEmail)) {
-    const wallKey = String(commState.viewingWallKey || commState.viewingWallEmail || "").trim().toLowerCase();
-    const matchWall = Boolean(wallKey && ((pUid && pUid === wallKey) || (pEmail && pEmail === wallKey)));
-    if (!matchWall) return false;
-    return p.status === "APPROVED" || isMine || isAdmin;
-  }
-  if (commState.activeTab === "mine") {
-    return isMine;
-  }
-  if (commState.activeTab === "following") {
-    const isFollowed = (pUid && commState.followingSet.has(pUid)) || (pEmail && commState.followingSet.has(pEmail));
-    return p.status === "APPROVED" && (isFollowed || isMine);
-  }
-  // all
-  return p.status === "APPROVED" || (isMine && p.status === "PENDING");
-});
+        let visible = commState.posts.filter(p => {
+          const ident = resolvePostAuthorIdentity(p);
+          const isMine = isPostOwnedByMe(p);
+
+          if (commState.activeTab === "pending") {
+            return isAdmin && p.status === "PENDING";
+          }
+          if (commState.activeTab === "wall" && wallKey) {
+            let matchWall = false;
+            if (wallEmail && ident.email) {
+              matchWall = ident.email === wallEmail;
+            } else if (wallUid && ident.uid) {
+              matchWall = ident.uid === wallUid;
+            } else if (ident.key && ident.key === wallKey) {
+              matchWall = true;
+            } else if (wallMasked && (ident.authorMask === wallMasked || ident.authorId === wallMasked)) {
+              const pName = normCommunityName(p.authorName);
+              matchWall = !wallName || !pName || pName === wallName;
+            }
+            if (!matchWall) return false;
+            return p.status === "APPROVED" || isMine || isAdmin;
+          }
+          if (commState.activeTab === "mine") {
+            return isMine;
+          }
+          if (commState.activeTab === "following") {
+            const isFollowed = isFollowingIdentity(ident);
+            return p.status === "APPROVED" && (isFollowed || isMine);
+          }
+          // all
+          return p.status === "APPROVED" || (isMine && p.status === "PENDING");
+        });
 
         if (topicFilter !== "ALL") visible = visible.filter(p => p.topic === topicFilter);
         if (levelFilter !== "ALL") visible = visible.filter(p => p.authorLevel === levelFilter);
@@ -32746,7 +32940,9 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
               <p class="text-xs text-stone-600">
                 ${commState.activeTab === "following"
                   ? "Hãy bấm '+ Theo dõi' các bạn học viên ở cột bên trái để theo dõi tiến trình học của nhau nhé!"
-                  : "Hãy là người đầu tiên chia sẻ nhật ký học tiếng Trung hôm nay lên tường nhà!"}
+                  : commState.activeTab === "wall"
+                    ? "Học viên này chưa có bài viết công khai nào trên tường nhà."
+                    : "Hãy là người đầu tiên chia sẻ nhật ký học tiếng Trung hôm nay lên tường nhà!"}
               </p>
             </div>
           `;
@@ -32754,10 +32950,12 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
 
         listEl.innerHTML = visible.map(post => {
-          const pAuthor = String(post.authorEmail || "").toLowerCase();
-          const isOwner = me && pAuthor === me;
+          const authorIdent = resolvePostAuthorIdentity(post);
+          const pAuthorKey = authorIdent.key;
+          const pAuthorEmail = authorIdent.email;
+          const isOwner = isPostOwnedByMe(post);
           const canDelete = isOwner || isAdmin;
-          const isFollowing = commState.followingSet.has(pAuthor);
+          const isFollowing = isFollowingIdentity(authorIdent);
           const reactions = post.reactions || { fire: [], clap: [], idea: [] };
           const comments = Array.isArray(post.comments) ? post.comments : [];
           const isPinned = Boolean(post.pinned);
@@ -32780,12 +32978,12 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
             } space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <button type="button" data-uid="${escapeHtml(post.authorId || pAuthor || "")}" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
+                  <button type="button" data-uid="${escapeHtml(pAuthorKey)}" data-em="${escapeHtml(pAuthorEmail)}" data-name="${escapeHtml(post.authorName || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em, this.dataset.name)" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
                     ${escapeHtml(getAvatarInitials(post.authorName))}
                   </button>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <button type="button" data-uid="${escapeHtml(post.authorId || pAuthor || "")}" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
+                      <button type="button" data-uid="${escapeHtml(pAuthorKey)}" data-em="${escapeHtml(pAuthorEmail)}" data-name="${escapeHtml(post.authorName || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em, this.dataset.name)" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
                         ${escapeHtml(post.authorName || "Học viên")}
                       </button>
                       ${post.authorRole === "ADMIN" ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">👑 Giáo viên</span>` : ""}
@@ -32799,8 +32997,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  ${!isOwner && pAuthor ? `
-                    <button type="button" data-uid="${escapeHtml(post.authorId || pAuthor || '')}" data-em="${escapeHtml(pAuthor)}" onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
+                  ${!isOwner && pAuthorKey ? `
+                    <button type="button" data-uid="${escapeHtml(pAuthorKey)}" data-em="${escapeHtml(pAuthorEmail)}" data-name="${escapeHtml(post.authorName || '')}" onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em, this.dataset.name)"
                       class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
                         isFollowing ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-paperWarm hover:bg-amber-100 text-lanternDark border border-bambooLine'
                       }">
@@ -32808,7 +33006,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     </button>
                   ` : ""}
                   ${isAdmin ? `
-                    <button type="button" onclick="togglePinCommunityPost('${escapeHtml(post.id)}')"
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="togglePinCommunityPost(this.dataset.pid)"
                       class="w-7 h-7 rounded-lg border text-xs flex items-center justify-center cursor-pointer transition ${
                         isPinned
                           ? 'bg-amber-200 border-amber-400 text-amber-950'
@@ -32818,7 +33016,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     </button>
                   ` : ""}
                   ${canDelete ? `
-                    <button type="button" onclick="deleteCommunityPost('${escapeHtml(post.id)}')" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-bambooLine text-stone-500 hover:text-rose-600 text-xs flex items-center justify-center cursor-pointer" title="Xóa bài viết">
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="deleteCommunityPost(this.dataset.pid)" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-bambooLine text-stone-500 hover:text-rose-600 text-xs flex items-center justify-center cursor-pointer" title="Xóa bài viết">
                       <i class="fa-solid fa-trash-can"></i>
                     </button>
                   ` : ""}
@@ -32840,8 +33038,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                 <div class="p-3 rounded-2xl bg-amber-100/80 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span class="font-bold text-amber-950">🤖 Ghi chú AI: ${escapeHtml(post.aiReason || "Cần giáo viên duyệt")}</span>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="moderateCommunityPost('${escapeHtml(post.id)}', 'APPROVED')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer">✅ Duyệt đăng</button>
-                    <button type="button" onclick="moderateCommunityPost('${escapeHtml(post.id)}', 'REJECTED')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold cursor-pointer">❌ Từ chối</button>
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="moderateCommunityPost(this.dataset.pid, 'APPROVED')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer">✅ Duyệt đăng</button>
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="moderateCommunityPost(this.dataset.pid, 'REJECTED')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold cursor-pointer">❌ Từ chối</button>
                   </div>
                 </div>
               ` : ""}
@@ -32852,7 +33050,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     const list = Array.isArray(reactions[r.key]) ? reactions[r.key] : [];
                     const active = me && list.includes(me);
                     return `
-                      <button type="button" onclick="reactCommunityPost('${escapeHtml(post.id)}', '${r.key}')"
+                      <button type="button" data-pid="${escapeHtml(post.id)}" data-rk="${escapeHtml(r.key)}" onclick="reactCommunityPost(this.dataset.pid, this.dataset.rk)"
                         class="px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer inline-flex items-center gap-1 ${
                           active ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-white hover:bg-paperWarm border-bambooLine text-stone-700'
                         }">
@@ -32863,7 +33061,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     `;
                   }).join("")}
                   ${isAdmin ? `
-                    <button type="button" onclick="toggleAdminCommentBox('${escapeHtml(post.id)}')"
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="toggleAdminCommentBox(this.dataset.pid)"
                       class="px-2.5 py-1 rounded-xl text-xs font-extrabold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 transition cursor-pointer inline-flex items-center gap-1">
                       <span>💬 Nhận xét</span>
                       ${comments.length > 0 ? `<span class="text-[11px] font-black text-emerald-700">${comments.length}</span>` : ""}
@@ -32886,7 +33084,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                             <span class="text-[10px] text-stone-400 font-semibold">${escapeHtml(formatRelativeTimeVi(c.createdAt))}</span>
                           </div>
                           ${isAdmin ? `
-                            <button type="button" onclick="deleteAdminComment('${escapeHtml(post.id)}', '${escapeHtml(c.id)}')"
+                            <button type="button" data-pid="${escapeHtml(post.id)}" data-cid="${escapeHtml(c.id)}" onclick="deleteAdminComment(this.dataset.pid, this.dataset.cid)"
                               class="text-[10px] text-stone-400 hover:text-rose-600 cursor-pointer px-1" title="Xóa nhận xét">
                               <i class="fa-solid fa-xmark"></i>
                             </button>
@@ -32905,7 +33103,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     placeholder="Viết nhận xét, góp ý hoặc chữa câu tiếng Trung cho học viên..."
                     class="w-full px-3 py-2 rounded-xl bg-white border border-bambooLine focus:border-lanternRed text-xs text-inkCharcoal focus:outline-none"></textarea>
                   <div class="flex justify-end">
-                    <button type="button" onclick="submitAdminComment('${escapeHtml(post.id)}')"
+                    <button type="button" data-pid="${escapeHtml(post.id)}" onclick="submitAdminComment(this.dataset.pid)"
                       class="px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-xs shadow cursor-pointer">
                       Gửi nhận xét
                     </button>
@@ -32932,27 +33130,48 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         await CommunityAPI.toggleReaction(postId, reactionKey);
       };
 
-      window.toggleFollowLearner = async function (targetEmail) {
+      window.toggleFollowLearner = async function (targetEmail, hintName = "") {
         if (!currentAuthUser) { openAuthModal(); return; }
-        const target = String(targetEmail || "").toLowerCase();
-        const me = currentAuthUser.email.toLowerCase();
-        if (!target || target === me) return;
+        const rawTarget = String(targetEmail || "").trim().toLowerCase();
+        const me = String(currentAuthUser.email || "").trim().toLowerCase();
+        const resolved = findCommunityProfileByKey(rawTarget, hintName);
+        const canonical = String((resolved && (resolved.email || resolved.profileId || resolved.uid)) || rawTarget).trim().toLowerCase();
+        if (!canonical || isTargetKeyMe(canonical, resolved)) return;
 
-        const wasFollowing = commState.followingSet.has(target);
+        const keysToSync = [canonical];
+        if (resolved) {
+          const pem = String(resolved.email || "").trim().toLowerCase();
+          const pid = String(resolved.profileId || resolved.uid || "").trim().toLowerCase();
+          if (pem && !keysToSync.includes(pem)) keysToSync.push(pem);
+          if (pid && !keysToSync.includes(pid)) keysToSync.push(pid);
+        }
+        if (rawTarget && !isMaskedEmailStr(rawTarget) && !keysToSync.includes(rawTarget)) {
+          keysToSync.push(rawTarget);
+        }
+
+        const wasFollowing = isFollowingIdentity(resolved || { key: canonical }, rawTarget);
         if (wasFollowing) {
-          commState.followingSet.delete(target);
-          commState.followerCounts[target] = Math.max(0, (commState.followerCounts[target] || 1) - 1);
+          keysToSync.forEach(k => commState.followingSet.delete(k));
+          if (rawTarget && isMaskedEmailStr(rawTarget)) commState.followingSet.delete(rawTarget);
+          commState.followerCounts[canonical] = Math.max(0, (commState.followerCounts[canonical] || 1) - 1);
           commState.followingCounts[me] = Math.max(0, (commState.followingCounts[me] || 1) - 1);
         } else {
-          commState.followingSet.add(target);
-          commState.followerCounts[target] = (commState.followerCounts[target] || 0) + 1;
+          keysToSync.forEach(k => commState.followingSet.add(k));
+          commState.followerCounts[canonical] = (commState.followerCounts[canonical] || 0) + 1;
           commState.followingCounts[me] = (commState.followingCounts[me] || 0) + 1;
         }
         renderWallProfileCard();
         renderRecommendedLearners();
         renderCommunityFeedList();
 
-        await CommunityAPI.toggleFollow(target);
+        const res = await CommunityAPI.toggleFollow(canonical);
+        if (res && res.ok && res.targetEmail) {
+          const srvTarget = String(res.targetEmail).trim().toLowerCase();
+          if (srvTarget && srvTarget !== canonical) {
+            if (res.following) commState.followingSet.add(srvTarget);
+            else commState.followingSet.delete(srvTarget);
+          }
+        }
         showToast(wasFollowing ? "Đã bỏ theo dõi." : "✓ Đã theo dõi hành trình học!", wasFollowing ? "dark" : "lantern");
       };
 
@@ -32967,8 +33186,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         showToast("Đã xóa bài viết.", "dark");
       };
 
-            window.moderateCommunityPost = async function (postId, decision) {
-        
+      window.moderateCommunityPost = async function (postId, decision) {
+        if (!isCurrentUserAdmin()) return;
         await CommunityAPI.moderatePost(postId, decision);
         const p = commState.posts.find(x => x.id === postId);
         if (p) p.status = decision;
@@ -33085,10 +33304,39 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
         const data = await CommunityAPI.loadAll();
         commState.posts = data.posts || [];
-        commState.followingSet = new Set((data.following || []).flatMap(x => { const s = String(x || "").trim(); return s ? [s, s.toLowerCase()] : []; }));
         commState.profiles = data.profiles || [];
-        commState.followerCounts = data.followerCounts || {};
-        commState.followingCounts = data.followingCounts || {};
+
+        const nextFollowSet = new Set();
+        (data.following || []).forEach(raw => {
+          const s = String(raw || "").trim().toLowerCase();
+          if (!s) return;
+          const prof = findCommunityProfileByKey(s);
+          if (prof) {
+            const pem = String(prof.email || "").trim().toLowerCase();
+            const pid = String(prof.profileId || prof.uid || "").trim().toLowerCase();
+            if (pem) nextFollowSet.add(pem);
+            if (pid) nextFollowSet.add(pid);
+            if (!isMaskedEmailStr(s)) nextFollowSet.add(s);
+          } else {
+            nextFollowSet.add(s);
+          }
+        });
+        commState.followingSet = nextFollowSet;
+
+        const normalizeCountMap = (rawMap) => {
+          const out = {};
+          Object.keys(rawMap || {}).forEach(k => {
+            const low = String(k || "").trim().toLowerCase();
+            const val = Number(rawMap[k]) || 0;
+            if (!low || val <= 0) return;
+            const prof = isMaskedEmailStr(low) ? findCommunityProfileByKey(low) : null;
+            const targetKey = (prof && prof.email) ? String(prof.email).trim().toLowerCase() : low;
+            out[targetKey] = (out[targetKey] || 0) + val;
+          });
+          return out;
+        };
+        commState.followerCounts = normalizeCountMap(data.followerCounts);
+        commState.followingCounts = normalizeCountMap(data.followingCounts);
 
         if (modePill) {
           if (isAdmin) {
@@ -33185,10 +33433,13 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
       async function callNotifServer(payload) {
         const url = getNotifGasUrl();
         if (!url) throw new Error("NO_SERVER");
+        const bodyObj = Object.assign({}, payload);
+        const tok = typeof ygGetSessionToken === "function" ? ygGetSessionToken() : "";
+        if (tok && !bodyObj.sessionToken) bodyObj.sessionToken = tok;
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyObj)
         });
         const data = await resp.json();
         if (!data || data.ok === false) throw new Error((data && data.error) || "SERVER_ERROR");
@@ -34986,7 +35237,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         fndState.writerLoading = true;
         setHwStatus("⏳ Đang tải thư viện nét viết Hanzi Writer...", "⏳ 正在加载汉字笔顺引擎 Hanzi Writer…");
         const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js";
+        s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js";
+        s.crossOrigin = "anonymous";
         s.async = true;
         s.onload = () => { fndState.writerLoading = false; cb(true); };
         s.onerror = () => {
@@ -35339,6 +35591,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
           }
         } catch (e) {}
 
+        const fbLocal = inferFallbackGeoFromTz();
         const data = await fetchWeatherFromWorker(false);
         if (data && data.ok) {
           const geo = {
@@ -35354,23 +35607,6 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
         beeState.geo = fbLocal;
         return fbLocal;
-
-        const fetchJsonTimeout = async (url, ms) => {
-          const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), ms);
-          try {
-            const r = await fetch(url, { signal: ctrl.signal });
-            if (!r.ok) throw new Error("HTTP_" + r.status);
-            return await r.json();
-          } finally {
-            clearTimeout(tid);
-          }
-        };
-
-        return null; // [BẢO MẬT F-10] Chặn gọi ipwho.is / geojs.io
-        const fb = inferFallbackGeoFromTz();
-        beeState.geo = fb;
-        return fb;
       }
 
       function buildCuteBeeSvg(mood) {
@@ -37884,7 +38120,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                           class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] cursor-pointer transition">
                           ✅ ${zh ? "批准 VIP" : "Duyệt HS VIP"}
                         </button>
-                        <button type="button" onclick="window.AccessCtrl.adminRejectPending('${em}')"
+                        <button type="button" data-em="${em}" onclick="window.AccessCtrl.adminRejectPending(this.dataset.em)"
                           class="px-2.5 py-1 rounded-lg bg-stone-600 hover:bg-stone-700 text-white font-extrabold text-[11px] cursor-pointer transition">
                           ❌ ${zh ? "设为自学" : "Về Người ngoài"}
                         </button>
@@ -37911,7 +38147,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                                const fm = FEATURE_META[fk];
                                const isOn = Array.isArray(m.perms) && m.perms.includes(fk);
                                return `
-                                 <button type="button" onclick="window.AccessCtrl.adminTogglePerm('${em}', '${fk}')"
+                                 <button type="button" data-em="${em}" data-fk="${escapeHtml(fk)}" onclick="window.AccessCtrl.adminTogglePerm(this.dataset.em, this.dataset.fk)"
                                    class="yg-perm-switch ${isOn ? "is-on" : ""}" title="${zh ? `点击开关权限：${escapeHtml(fm.zh)}` : `Bấm để bật/tắt quyền ${escapeHtml(fm.vi)}`}">
                                    <span>${fm.icon} ${escapeHtml(zh ? fm.shortZh : fm.shortVi)}</span>
                                    <span class="yg-sw-track"><span class="yg-sw-knob"></span></span>
@@ -37920,7 +38156,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                              }).join("")}
                            </div>
                            <div class="pt-1.5 border-t border-dashed border-bambooLine/80 flex flex-wrap items-center gap-1.5">
-                             <button type="button" onclick="window.AccessCtrl.openExamUnlockModal('${em}')"
+                             <button type="button" data-em="${em}" onclick="window.AccessCtrl.openExamUnlockModal(this.dataset.em)"
                                class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold cursor-pointer transition inline-flex items-center gap-1.5 ${
                                  unlockedPaidExams.length > 0
                                    ? "bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-950"
@@ -37961,7 +38197,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                         <div class="flex flex-wrap items-center gap-1.5">
                           ${tierBadge}
                           ${!isAdm ? `
-                            <button type="button" onclick="window.AccessCtrl.adminSwitchTier('${em}', '${isStu ? "GUEST" : "STUDENT"}')"
+                            <button type="button" data-em="${em}" data-tier="${isStu ? "GUEST" : "STUDENT"}" onclick="window.AccessCtrl.adminSwitchTier(this.dataset.em, this.dataset.tier)"
                               class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold cursor-pointer transition ${
                                 isStu ? "bg-white hover:bg-stone-100 border-stone-300 text-stone-700" : "bg-emerald-50 hover:bg-emerald-100 border-emerald-400 text-emerald-800"
                               }">
@@ -37971,11 +38207,11 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                         </div>
                         ${!isAdm ? `
                           <div class="flex items-center gap-1.5">
-                            <select onchange="window.AccessCtrl.adminChangeClass('${em}', this.value)"
+                            <select data-em="${em}" onchange="window.AccessCtrl.adminChangeClass(this.dataset.em, this.value)"
                               class="flex-1 px-2 py-1 rounded-lg bg-white border border-bambooLine text-[11px] font-bold text-inkCharcoal focus:outline-none focus:border-lanternRed">
                               ${classSelectOpts.join("")}
                             </select>
-                            <button type="button" onclick="window.AccessCtrl.adminEditNote('${em}')"
+                            <button type="button" data-em="${em}" onclick="window.AccessCtrl.adminEditNote(this.dataset.em)"
                               class="px-2 py-1 rounded-lg bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold cursor-pointer" title="${zh ? "添加/修改管理员备注" : "Thêm/sửa ghi chú riêng của Admin"}">
                               📝
                             </button>
@@ -37985,7 +38221,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                       <td class="p-3 align-top">${permsCellHtml}</td>
                       <td class="p-3 align-top text-center space-y-1.5">
                         ${!isAdm ? `
-                          <button type="button" onclick="window.AccessCtrl.openMuteModal('${em}')"
+                          <button type="button" data-em="${em}" onclick="window.AccessCtrl.openMuteModal(this.dataset.em)"
                             class="w-full px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
                               m.isMuted
                                 ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-700"
@@ -37993,7 +38229,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                             }">
                             ${m.isMuted ? (zh ? `🔴 禁言中（${escapeHtml(muteUntilStr)}）` : `🔴 Cấm (${escapeHtml(muteUntilStr)})`) : (zh ? "🔇 禁言发帖" : "🔇 Cấm đăng bài")}
                           </button>
-                          <button type="button" onclick="adminToggleMemberStatus('${em}')"
+                          <button type="button" data-em="${em}" onclick="adminToggleMemberStatus(this.dataset.em)"
                             class="w-full px-2.5 py-1 rounded-xl text-[10px] font-bold border cursor-pointer transition ${
                               String(m.status || "ACTIVE").toUpperCase() === "ACTIVE"
                                 ? "bg-paperWarm hover:bg-bambooLine text-stone-700 border-bambooLine"
@@ -38030,8 +38266,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
           `;
         }
       }
-            async function adminSaveMemberPatch(targetEmail, patch, toastMsg) {
-         false;
+      async function adminSaveMemberPatch(targetEmail, patch, toastMsg) {
+        if (!isCurrentUserAdmin()) return false;
         const m = state.admin.members.find(x => x.email === targetEmail);
         try {
           const res = await callAccessServer({
@@ -38083,8 +38319,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         await adminSaveMemberPatch(email, { classLabel }, `🏫 Đã cập nhật lớp cho ${email}.`);
       }
 
-            async function adminResetMemberPassword(targetEmail, displayName) {
-        
+      async function adminResetMemberPassword(targetEmail, displayName) {
+        if (!isCurrentUserAdmin()) return;
         const zh = isZh();
         const newPwd = window.prompt(
           zh
@@ -38213,11 +38449,11 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
 
           ${catalog.length > 0 ? `
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onclick="window.AccessCtrl.adminBulkExamPerms('${em}', 'unlock_all')"
+              <button type="button" data-em="${em}" onclick="window.AccessCtrl.adminBulkExamPerms(this.dataset.em, 'unlock_all')"
                 class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] cursor-pointer transition">
                 🔓 ${zh ? "一键全开已上传模拟卷" : "Mở tất cả đề đã up"}
               </button>
-              <button type="button" onclick="window.AccessCtrl.adminBulkExamPerms('${em}', 'lock_all')"
+              <button type="button" data-em="${em}" onclick="window.AccessCtrl.adminBulkExamPerms(this.dataset.em, 'lock_all')"
                 class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-extrabold text-[11px] cursor-pointer transition">
                 🔒 ${zh ? "关闭所有单套考场" : "Khóa lại tất cả đề lẻ"}
               </button>
@@ -38384,15 +38620,15 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
               <div class="font-black text-xs text-lanternDark">${escapeHtml(c.classCode)}</div>
               ${c.label ? `<div class="text-[11px] text-stone-600 truncate">${escapeHtml(c.label)}</div>` : ""}
             </div>
-            <button type="button" onclick="window.AccessCtrl.adminDeleteClass('${escapeHtml(c.classCode)}')"
+            <button type="button" data-cls="${escapeHtml(c.classCode)}" onclick="window.AccessCtrl.adminDeleteClass(this.dataset.cls)"
               class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold cursor-pointer shrink-0" title="${zh ? "从列表中删除此班级" : "Xóa lớp này khỏi danh sách"}">
               🗑️ ${zh ? "删除" : "Xóa"}
             </button>
           </div>
         `).join("");
       }
-            async function adminAddClass() {
-        
+      async function adminAddClass() {
+        if (!isCurrentUserAdmin()) return;
         const codeEl = document.getElementById("admin-new-class-code");
         const lblEl = document.getElementById("admin-new-class-label");
         const classCode = (codeEl && codeEl.value || "").trim();
@@ -38431,8 +38667,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
       }
 
-            async function adminDeleteClass(classCode) {
-        
+      async function adminDeleteClass(classCode) {
+        if (!isCurrentUserAdmin()) return;
         try {
           const res = await callAccessServer({
             action: "community_admin_manage_class",
@@ -38472,8 +38708,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
           else permsWrap.classList.add("hidden");
         }
       }
-            async function adminCreateCodes() {
-        
+      async function adminCreateCodes() {
+        if (!isCurrentUserAdmin()) return;
         const btn = document.getElementById("admin-create-codes-btn");
         const codeType = "STUDENT";
         const classLabel = (document.getElementById("admin-code-class") || {}).value || "Z01T-H1(24)";
@@ -38526,7 +38762,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto">
             ${list.map(c => `
-              <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(c.code)}', '${zh ? `📋 已复制激活码 ${escapeHtml(c.code)}` : `📋 Đã copy mã ${escapeHtml(c.code)}`}')"
+              <button type="button" data-code="${escapeHtml(c.code)}" data-msg="${escapeHtml(zh ? `📋 已复制激活码 ${c.code}` : `📋 Đã copy mã ${c.code}`)}" onclick="window.AccessCtrl.copyText(this.dataset.code, this.dataset.msg)"
                 class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-emerald-300 flex items-center justify-between gap-1 text-[11px] font-mono font-black text-inkCharcoal cursor-pointer">
                 <span>${escapeHtml(c.code)}</span>
                 <span class="text-[10px] font-sans text-emerald-700">${zh ? "复制" : "Copy"}</span>
@@ -38593,7 +38829,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                   <tr class="hover:bg-paperWarm/50">
                     <td class="p-2 font-mono font-black text-inkCharcoal whitespace-nowrap">
                       <span>${escapeHtml(c.code)}</span>
-                      <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(c.code)}', '${zh ? `📋 已复制激活码 ${escapeHtml(c.code)}` : `📋 Đã copy mã ${escapeHtml(c.code)}`}')"
+                      <button type="button" data-code="${escapeHtml(c.code)}" data-msg="${escapeHtml(zh ? `📋 已复制激活码 ${c.code}` : `📋 Đã copy mã ${c.code}`)}" onclick="window.AccessCtrl.copyText(this.dataset.code, this.dataset.msg)"
                         class="ml-1.5 px-1.5 py-0.5 rounded bg-paperWarm hover:bg-amber-100 border border-bambooLine font-sans text-[10px] font-bold cursor-pointer">${zh ? "复制" : "Copy"}</button>
                     </td>
                     <td class="p-2">${desc}</td>
@@ -38602,7 +38838,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                     <td class="p-2 text-stone-600" data-keep-vi="true">${escapeHtml(c.note || "—")}</td>
                     <td class="p-2 text-center">
                       ${c.status === "UNUSED"
-                        ? `<button type="button" onclick="window.AccessCtrl.adminRevokeCode('${escapeHtml(c.code)}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-bold cursor-pointer">${zh ? "撤回" : "Thu hồi"}</button>`
+                        ? `<button type="button" data-code="${escapeHtml(c.code)}" onclick="window.AccessCtrl.adminRevokeCode(this.dataset.code)" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-bold cursor-pointer">${zh ? "撤回" : "Thu hồi"}</button>`
                         : `<span class="text-stone-400">—</span>`}
                     </td>
                   </tr>
@@ -38613,8 +38849,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         `;
       }
 
-            async function adminRevokeCode(code) {
-        
+      async function adminRevokeCode(code) {
+        if (!isCurrentUserAdmin()) return;
         try {
           const res = await callAccessServer({
             action: "community_admin_revoke_code",
@@ -40935,7 +41171,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                   ${esc(formatPkLevelDisplay(c.level))} · ${t(`Điểm đối thủ: ${c.challengerScore} (${c.challengerCorrect}/${(Array.isArray(c.challengerRounds) && c.challengerRounds.length) ? c.challengerRounds.length : PK_TOTAL_ROUNDS} đúng · ${(c.challengerTimeMs / 1000).toFixed(1)} giây)`, `对手得分：${c.challengerScore}（答对 ${c.challengerCorrect}/${(Array.isArray(c.challengerRounds) && c.challengerRounds.length) ? c.challengerRounds.length : PK_TOTAL_ROUNDS} · 用时 ${(c.challengerTimeMs / 1000).toFixed(1)} 秒）`)}
                 </div>
               </div>
-              <button type="button" onclick="window.BeePkArena.acceptChallenge('${esc(c.pkId)}')"
+              <button type="button" data-pkid="${esc(c.pkId)}" onclick="window.BeePkArena.acceptChallenge(this.dataset.pkid)"
                 class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow transition cursor-pointer shrink-0">
                 🔔 ${t("Nhận Lời & Lên Đài Ngay!", "应战上台！")}
               </button>
@@ -42393,6 +42629,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><b>数据用途：</b>姓名、邮箱、班级信息、词汇进度与模考成绩仅用于同步学习记录、发放教师点评与维护社区互动。</li>
                 <li><b>绝不外泄：</b>我们不会向任何无关第三方出售、出租或共享学员个人信息。</li>
+                <li><b>天气与时区效果：</b>网站仅通过自有 Cloudflare Worker 代理获取大致城市与天气（不向第三方 IP 定位商发送你的 IP），你也可以随时手动指定城市。</li>
                 <li><b>自主管理：</b>学员可随时在个人账号页面修改密码，或选择永久注销并清除自己的账号与社区数据。</li>
               </ul>
             ` : `
@@ -42400,6 +42637,7 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><b>Mục đích lưu trữ:</b> Họ tên, email, mã lớp, tiến độ học từ vựng và điểm thi thử chỉ dùng để đồng bộ kết quả học tập, hỗ trợ giáo viên nhận xét và duy trì cộng đồng học tập.</li>
                 <li><b>Cam kết bảo mật:</b> Không chia sẻ, mua bán hay tiết lộ thông tin học viên cho bất kỳ bên thứ ba nào.</li>
+                <li><b>Hiệu ứng thời tiết &amp; múi giờ:</b> Website chỉ tra cứu khu vực/thời tiết gần đúng qua Cloudflare Worker riêng của YaoYue (không gửi IP của bạn sang dịch vụ định vị bên thứ ba), và cho phép chọn thành phố thủ công bất cứ lúc nào.</li>
                 <li><b>Quyền chủ động của người dùng:</b> Học viên có thể đổi mật khẩu hoặc tự xóa vĩnh viễn tài khoản cùng toàn bộ dữ liệu cá nhân bất cứ lúc nào trong mục Tài khoản.</li>
               </ul>
             `
@@ -42914,15 +43152,15 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
                         ${it.email ? `<span class="text-stone-400">${esc(it.email)}</span>` : `<span class="text-stone-400 italic">(Khách chưa đăng nhập)</span>`}
                       </div>
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate('${esc(it.id)}', '${isUnread ? "mark_read" : "mark_unread"}')"
+                        <button type="button" data-id="${esc(it.id)}" data-op="${isUnread ? "mark_read" : "mark_unread"}" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate(this.dataset.id, this.dataset.op)"
                           class="px-2.5 py-1 rounded-lg ${isUnread ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-stone-100 hover:bg-stone-200 text-stone-700"} font-bold text-[11px] transition cursor-pointer">
                           ${isUnread ? "✅ Đã đọc" : "↩️ Đánh dấu mới"}
                         </button>
-                        <button type="button" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate('${esc(it.id)}', 'toggle_featured')"
+                        <button type="button" data-id="${esc(it.id)}" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate(this.dataset.id, 'toggle_featured')"
                           class="px-2.5 py-1 rounded-lg ${it.featured ? "bg-amber-200 hover:bg-amber-300 text-amber-950" : "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200"} font-bold text-[11px] transition cursor-pointer">
                           ${it.featured ? "🌟 Bỏ ghim" : "🌟 Ghim lên web"}
                         </button>
-                        <button type="button" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate('${esc(it.id)}', 'delete')"
+                        <button type="button" data-id="${esc(it.id)}" onclick="window.SiteFeedbackCtrl && window.SiteFeedbackCtrl.adminUpdate(this.dataset.id, 'delete')"
                           class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] transition cursor-pointer">
                           🗑️ Xóa
                         </button>
@@ -43162,8 +43400,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
             showToast("✅ Đã làm mới danh sách Góp ý & Đánh giá!", "dark");
           }
         },
-                async adminUpdate(feedbackId, op) {
-          
+        async adminUpdate(feedbackId, op) {
+          if (typeof isCurrentUserAdmin === "function" && !isCurrentUserAdmin()) return;
           if (op === "delete" && !confirm("Bạn có chắc muốn xóa lời góp ý này không?")) return;
           const meEmail = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
 
@@ -43226,7 +43464,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
     (function initYaoYueHonorBoard() {
       const HIDDEN_KEY = "yaoguang_home_honor_hidden_v1";
       const EXAM_LVL_KEY = "yaoguang_home_honor_exam_lvl_v1";
-      const CACHE_KEY = "yaoguang_honor_cache_v4";
+      const CACHE_KEY = "yaoguang_honor_cache_v5";
+      try { localStorage.removeItem("yaoguang_honor_cache_v4"); } catch (e) {}
       const BANNER_DISMISS_KEY = "yaoguang_champ_banner_dismiss_v1";
       const CACHE_TTL_MS = 2 * 60 * 1000;
       const EXAM_RANK_LEVELS = ["3", "4", "5", "6", "7-9"];
@@ -44196,8 +44435,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         `;
       }
 
-            async function adminPublishBanner() {
-        
+      async function adminPublishBanner() {
+        if (typeof isCurrentUserAdmin === "function" && !isCurrentUserAdmin()) return;
         const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
         if (!postFn) {
           showToast("⚠️ Chưa kết nối Apps Script Server.", "gold");
@@ -44231,8 +44470,8 @@ onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em)"
         }
       }
 
-            async function adminClearBanner() {
-        
+      async function adminClearBanner() {
+        if (typeof isCurrentUserAdmin === "function" && !isCurrentUserAdmin()) return;
         const postFn = typeof window.postToAppsScript === "function" ? window.postToAppsScript : null;
         if (!postFn) return;
         try {
