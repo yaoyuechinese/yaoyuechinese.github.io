@@ -43268,7 +43268,7 @@ function ygSetSessionToken(tok) {
           } else {
             map.set(em, {
               email: em,
-              fullName: (preferIncoming && nextName) ? nextName : (prev.fullName || nextName || em.split("@")[0]),
+              fullName: nextName || prev.fullName || em.split("@")[0],
               level: (preferIncoming && nextLevel) ? nextLevel : (nextLevel || prev.level || "HSK 1"),
               streak: Math.max(prev.streak, nextStreak),
               mastered: Math.max(prev.mastered, nextMastered),
