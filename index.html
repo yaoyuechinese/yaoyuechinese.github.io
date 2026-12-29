@@ -32477,26 +32477,45 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         const box = document.getElementById("community-wall-profile");
         if (!box) return;
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
-        const targetEmail = (commState.viewingWallEmail || me || "").toLowerCase();
-        const isMe = !commState.viewingWallEmail || targetEmail === me;
+        const targetKey = String(commState.viewingWallEmail || me || "").trim().toLowerCase();
+const isMe = !commState.viewingWallEmail || targetKey === me;
 
-        let profile = commState.profiles.find(p => p.email === targetEmail);
-        if (!profile && isMe && currentAuthUser) {
-          const snap = getCurrentProgressSnapshot();
-          profile = {
-            email: me,
-            fullName: currentAuthUser.fullName || me,
-            level: snap.level,
-            streak: snap.streak,
-            mastered: snap.mastered,
-            xp: snap.xp,
-            role: currentAuthUser.role || "STUDENT"
-          };
-        }
-        if (!profile) {
-          profile = { email: targetEmail, fullName: targetEmail || "Học viên", level: "HSK 1", streak: 0, mastered: 0, xp: 0, role: "STUDENT" };
-        }
-
+    let profile = (commState.profiles || []).find(p => {
+      const pid = String(p.profileId || p.uid || "").trim().toLowerCase();
+      const pem = String(p.email || "").trim().toLowerCase();
+      return (pid && pid === targetKey) || (pem && pem === targetKey);
+    });
+    if (!profile && isMe && currentAuthUser) {
+      const snap = getCurrentProgressSnapshot();
+      profile = {
+        email: me,
+        profileId: currentAuthUser.profileId || currentAuthUser.uid || "",
+        fullName: currentAuthUser.fullName || me,
+        level: snap.level,
+        streak: snap.streak,
+        mastered: snap.mastered,
+        xp: snap.xp,
+        role: currentAuthUser.role || "STUDENT"
+      };
+    }
+    if (!profile) {
+      const matchedPost = (commState.posts || []).find(p => {
+        const aid = String(p.authorId || p.profileId || "").trim().toLowerCase();
+        const aem = String(p.authorEmail || "").trim().toLowerCase();
+        return (aid && aid === targetKey) || (aem && aem === targetKey);
+      });
+      profile = {
+        email: "",
+        profileId: targetKey,
+        fullName: (matchedPost && matchedPost.authorName) || "Học viên",
+        level: (matchedPost && matchedPost.authorLevel) || "HSK 1",
+        streak: 0,
+        mastered: 0,
+        xp: 0,
+        role: (matchedPost && matchedPost.authorRole) || "STUDENT"
+      };
+    }
+ 
         const followers = commState.followerCounts[profile.email] || 0;
         const following = commState.followingCounts[profile.email] || 0;
         const isFollowingTarget = commState.followingSet.has(profile.email);
