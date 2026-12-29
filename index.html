@@ -31906,8 +31906,8 @@ function ygSetSessionToken(tok) {
         async toggleFollow(targetEmail) {
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const followerName = (currentAuthUser && currentAuthUser.fullName) || "";
-          const target = String(targetEmail || "").toLowerCase();
-          if (!me || !target || me === target) return { ok: false };
+          const target = String(targetEmail || "").trim().toLowerCase();
+if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok: false };
           try {
             const res = await postToAppsScript({ action: "community_follow", followerEmail: me, followerName, targetEmail: target });
             if (res && res.ok) return res;
@@ -32575,21 +32575,31 @@ function ygSetSessionToken(tok) {
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
         const myLevel = (currentAuthUser && (currentAuthUser.currentLevel || currentAuthUser.level)) || "HSK 1";
 
-        const others = commState.profiles
-          .filter(p => p.email && p.email !== me)
-          .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0))
-          .slice(0, 6);
+             const myId = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim();
+      const others = commState.profiles
+        .filter(p => {
+          const pId = String(p.profileId || p.email || "").trim();
+          const pEmail = String(p.email || "").trim().toLowerCase();
+          if (!pId) return false;
+          if (me && pEmail && pEmail === me) return false;
+          if (myId && pId === myId) return false;
+          return true;
+        })
+        .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0))
+        .slice(0, 6);
 
-        if (others.length === 0) {
-          listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Khi có thêm học viên đăng ký &amp; chia sẻ tiến trình, hệ thống sẽ tự động gợi ý các bạn học viên tại đây.</div>`;
-          return;
-        }
+      if (others.length === 0) {
+        listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Khi có thêm học viên đăng ký & chia sẻ tiến trình, hệ thống sẽ tự động gợi ý các bạn học viên tại đây.</div>`;
+        return;
+      }
 
-        listEl.innerHTML = others.map(u => {
-          const isF = commState.followingSet.has(u.email);
-          return `
-            <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
-              <button type="button" data-em="${escapeHtml(u.email)}" onclick="openLearnerWall(this.dataset.em)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
+      listEl.innerHTML = others.map(u => {
+        const uKey = String(u.profileId || u.email || "").trim();
+        const isF = commState.followingSet.has(uKey) || (u.email && commState.followingSet.has(u.email));
+        return `
+          <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
+            <button type="button" data-uid="${escapeHtml(uKey)}" data-em="${escapeHtml(u.email || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
+
                 <div class="w-9 h-9 rounded-xl bg-lanternRed/90 text-white font-black text-sm leading-none select-none flex items-center justify-center shrink-0" data-keep-vi="true">
                   ${escapeHtml(getAvatarInitials(u.fullName))}
                 </div>
@@ -32738,12 +32748,12 @@ function ygSetSessionToken(tok) {
             } space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <button type="button" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.em)" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
+                  <button type="button" data-uid="${escapeHtml(post.authorId || pAuthor || "")}" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="w-10 h-10 rounded-xl bg-[#059669] text-white font-black text-base leading-none select-none flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90" data-keep-vi="true">
                     ${escapeHtml(getAvatarInitials(post.authorName))}
                   </button>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <button type="button" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.em)" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
+                      <button type="button" data-uid="${escapeHtml(post.authorId || pAuthor || "")}" data-em="${escapeHtml(pAuthor)}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em)" class="font-extrabold text-sm text-inkCharcoal hover:text-lanternRed cursor-pointer truncate" data-keep-vi="true">
                         ${escapeHtml(post.authorName || "Học viên")}
                       </button>
                       ${post.authorRole === "ADMIN" ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">👑 Giáo viên</span>` : ""}
@@ -33043,7 +33053,7 @@ function ygSetSessionToken(tok) {
         }
         const data = await CommunityAPI.loadAll();
         commState.posts = data.posts || [];
-        commState.followingSet = new Set((data.following || []).map(x => String(x).toLowerCase()));
+        commState.followingSet = new Set((data.following || []).flatMap(x => { const s = String(x || "").trim(); return s ? [s, s.toLowerCase()] : []; }));
         commState.profiles = data.profiles || [];
         commState.followerCounts = data.followerCounts || {};
         commState.followingCounts = data.followingCounts || {};
