@@ -43373,16 +43373,43 @@ function ygSetSessionToken(tok) {
               durationSec: Number(bestLocal.durationSec) || 0,
               submittedAt: bestLocal.submittedAt || ""
             };
-            const existIdx = baseList.findIndex(x => String(x.email || "").toLowerCase() === meEmail);
+            const isAnonExamId = (em) => /^u_[a-z0-9]{4,}$/i.test(String(em || "").trim());
+            const normExamName = (nm) => String(nm || "").trim().toLowerCase();
+            const myNameKey = normExamName(entry.fullName);
+            let existIdx = baseList.findIndex(x => String(x.email || "").trim().toLowerCase() === meEmail);
+            if (existIdx === -1 && myNameKey) {
+              existIdx = baseList.findIndex(x =>
+                isAnonExamId(x.email) &&
+                normExamName(x.fullName) === myNameKey &&
+                (String(x.examId || "") === String(entry.examId || "") || Number(x.pct || 0) === Number(entry.pct || 0))
+              );
+              if (existIdx === -1) {
+                existIdx = baseList.findIndex(x => isAnonExamId(x.email) && normExamName(x.fullName) === myNameKey);
+              }
+            }
             if (existIdx === -1) {
               baseList.push(entry);
-            } else if (compareExamEntries(entry, baseList[existIdx]) < 0) {
+            } else if (compareExamEntries(entry, baseList[existIdx]) <= 0) {
               baseList[existIdx] = entry;
+            } else {
+              baseList[existIdx] = { ...baseList[existIdx], email: meEmail };
             }
           }
         }
-        baseList.sort(compareExamEntries);
-        return baseList;
+        const realExamNames = new Set(
+          baseList
+            .filter(x => x && String(x.email || "").includes("@") && String(x.fullName || "").trim())
+            .map(x => String(x.fullName || "").trim().toLowerCase())
+        );
+        const dedupedList = baseList.filter(x => {
+          if (!x) return false;
+          const em = String(x.email || "").trim().toLowerCase();
+          const nm = String(x.fullName || "").trim().toLowerCase();
+          if (/^u_[a-z0-9]{4,}$/i.test(em) && nm && realExamNames.has(nm)) return false;
+          return true;
+        });
+        dedupedList.sort(compareExamEntries);
+        return dedupedList;
       }
 
       function renderStreakCard(zh, meEmail) {
