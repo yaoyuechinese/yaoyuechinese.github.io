@@ -43357,6 +43357,11 @@ function ygSetSessionToken(tok) {
       function renderStreakCard(zh, meEmail) {
         const ranked = getSortedStreakRanking();
         const topList = ranked.slice(0, 10);
+        const nameCounts = new Map();
+        topList.forEach(item => {
+          const k = String(item.fullName || "").trim().toLowerCase();
+          if (k) nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+        });
         const myIdx = ranked.findIndex(u => u.email === meEmail);
         const myEntry = myIdx >= 0 ? ranked[myIdx] : getLocalMeProfile();
         const dayUnit = zh ? "天" : "ngày";
@@ -43387,13 +43392,18 @@ function ygSetSessionToken(tok) {
                 : isMe ? "bg-emerald-500/80 text-white ring-1 ring-emerald-200/70"
                 : "bg-amber-900/65 text-amber-100 border border-amber-200/25";
 
+              const nameKey = String(u.fullName || "").trim().toLowerCase();
+              const isDupName = nameKey && (nameCounts.get(nameKey) || 0) > 1;
+              const emailTail = String(u.email || "").split("@")[0].slice(-4);
+              const displayName = isDupName && emailTail ? `${u.fullName} (${emailTail})` : u.fullName;
+
               return `
-                <div title="${esc(`${u.fullName} • ${u.level || "HSK 1"} • 🔥 ${u.streak || 0} ${dayUnit}`)}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rowTone} transition">
+                <div data-email="${esc(u.email || "")}" title="${esc(`${displayName} • ${u.level || "HSK 1"} • 🔥 ${u.streak || 0} ${dayUnit}`)}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rowTone} transition">
                   <div class="w-5 shrink-0 flex items-center justify-center">${medalHtml}</div>
                   <div class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[10.5px] font-black ${avatarTone} shadow-sm">${esc(getInitial(u.fullName))}</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1 min-w-0">
-                      <span class="text-[11.5px] font-bold text-amber-50 truncate">${esc(u.fullName)}</span>
+                      <span class="text-[11.5px] font-bold text-amber-50 truncate">${esc(displayName)}</span>
                       ${isAdm ? `<span class="text-[9.5px] shrink-0" title="${zh ? "老师" : "Giáo viên"}">👑</span>` : ""}
                       ${isMe ? `<span class="px-1 py-[0.5px] rounded bg-emerald-400/25 border border-emerald-300/50 text-[8.5px] font-extrabold text-emerald-100 shrink-0">${youLabel}</span>` : ""}
                     </div>
