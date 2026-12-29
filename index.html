@@ -32562,6 +32562,19 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         if (!profile && rawEmail && isMaskedEmailStr(rawEmail)) {
           profile = findCommunityProfileByKey(rawEmail, post.authorName, post.authorRole);
         }
+        // Fallback nếu Apps Script cũ chỉ trả authorEmail="" mà chưa có authorId/authorMask -> khớp theo tên duy nhất
+        if (!profile && !email && !rawId && !rawMask && post.authorName) {
+          const targetNm = normCommunityName(post.authorName);
+          if (targetNm) {
+            const byName = (commState.profiles || []).filter(p => normCommunityName(p.fullName) === targetNm);
+            if (byName.length === 1) {
+              profile = byName[0];
+            } else if (byName.length > 1 && post.authorRole) {
+              const byRole = byName.find(p => String(p.role || "").toUpperCase() === String(post.authorRole).toUpperCase());
+              if (byRole) profile = byRole;
+            }
+          }
+        }
 
         const resolvedEmail = email || String((profile && profile.email) || "").trim().toLowerCase();
         const resolvedUid = String((profile && (profile.profileId || profile.uid)) || (rawId && !isMaskedEmailStr(rawId) ? rawId : "") || "").trim().toLowerCase();
@@ -32638,7 +32651,8 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         const targetKey = String(commState.viewingWallKey || commState.viewingWallEmail || me || "").trim().toLowerCase();
 
         let profile = findCommunityProfileByKey(targetKey, commState.viewingWallName);
-        const isMe = (!commState.viewingWallEmail && !commState.viewingWallKey) || isTargetKeyMe(targetKey, profile);
+        const hasWallTarget = commState.activeTab === "wall" && Boolean(commState.viewingWallKey || commState.viewingWallEmail || commState.viewingWallName);
+        const isMe = !hasWallTarget || (Boolean(targetKey) && isTargetKeyMe(targetKey, profile));
 
         if (!profile && isMe && currentAuthUser) {
           const snap = getCurrentProgressSnapshot();
@@ -32720,7 +32734,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
               <div class="text-sm font-black text-emerald-700">${followers}</div>
               <div class="text-[10px] font-bold text-stone-600">Người theo dõi</div>
             </div>
-            <div class="p-2 rounded-xl bg-paperWarm border border-bambooLine">
+            <div class="p-2 rounded-xl bg-paperWarm border border-bambooLine ${isMe ? 'cursor-pointer hover:bg-amber-50 transition' : ''}" ${isMe ? `onclick="setCommunityFeedTab('following')" title="Xem bài đăng của những người bạn đang theo dõi"` : ""}>
               <div class="text-sm font-black text-goldDark">${following}</div>
               <div class="text-[10px] font-bold text-stone-600">Đang theo dõi</div>
             </div>
@@ -32807,18 +32821,35 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         }).join("");
       }
 
+      function syncCommunityComposerVisibilityForWall() {
+        const compCard = document.getElementById("community-composer-card");
+        if (!compCard) return;
+        const targetKey = String(commState.viewingWallKey || commState.viewingWallEmail || "").trim().toLowerCase();
+        const prof = targetKey ? findCommunityProfileByKey(targetKey, commState.viewingWallName) : null;
+        const viewingOtherWall = commState.activeTab === "wall"
+          && Boolean(targetKey || commState.viewingWallName)
+          && !(targetKey && isTargetKeyMe(targetKey, prof));
+        compCard.classList.toggle("hidden", viewingOtherWall);
+      }
+
       window.openLearnerWall = function (targetKey, hintName = "") {
         const raw = String(targetKey || "").trim().toLowerCase();
-        const resolved = findCommunityProfileByKey(raw, hintName);
+        let resolved = findCommunityProfileByKey(raw, hintName);
+        if (!resolved && !raw && hintName) {
+          const targetNm = normCommunityName(hintName);
+          const byName = (commState.profiles || []).filter(p => normCommunityName(p.fullName) === targetNm);
+          if (byName.length > 0) resolved = byName[0];
+        }
         const canonical = String((resolved && (resolved.email || resolved.profileId || resolved.uid)) || raw).trim().toLowerCase();
-        commState.viewingWallEmail = canonical;
-        commState.viewingWallKey = canonical;
+        commState.viewingWallEmail = canonical || null;
+        commState.viewingWallKey = canonical || null;
         commState.viewingWallName = String((resolved && resolved.fullName) || hintName || "").trim();
         commState.activeTab = "wall";
         const topicEl = document.getElementById("comm-filter-topic");
         const levelEl = document.getElementById("comm-filter-level");
         if (topicEl) topicEl.value = "ALL";
         if (levelEl) levelEl.value = "ALL";
+        syncCommunityComposerVisibilityForWall();
         renderWallProfileCard();
         updateCommunityTabButtons();
         renderCommunityFeedList();
@@ -32831,6 +32862,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         commState.viewingWallKey = null;
         commState.viewingWallName = "";
         commState.activeTab = "all";
+        syncCommunityComposerVisibilityForWall();
         renderWallProfileCard();
         updateCommunityTabButtons();
         renderCommunityFeedList();
@@ -32843,6 +32875,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           commState.viewingWallKey = null;
           commState.viewingWallName = "";
         }
+        syncCommunityComposerVisibilityForWall();
         renderWallProfileCard();
         updateCommunityTabButtons();
         renderCommunityFeedList();
@@ -32882,14 +32915,16 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           else pendBtn.classList.add("hidden");
         }
 
+        syncCommunityComposerVisibilityForWall();
         const wallKey = String(commState.viewingWallKey || commState.viewingWallEmail || "").trim().toLowerCase();
         const wallProf = (commState.activeTab === "wall" && wallKey)
           ? findCommunityProfileByKey(wallKey, commState.viewingWallName)
           : null;
         const wallEmail = String((wallProf && wallProf.email) || (!isMaskedEmailStr(wallKey) && wallKey.includes("@") ? wallKey : "")).trim().toLowerCase();
         const wallUid = String((wallProf && (wallProf.profileId || wallProf.uid)) || (!wallKey.includes("@") ? wallKey : "")).trim().toLowerCase();
-        const wallMasked = wallEmail ? maskCommunityEmail(wallEmail) : (isMaskedEmailStr(wallKey) ? wallKey : "");
-        const wallName = normCommunityName((wallProf && wallProf.fullName) || commState.viewingWallName);
+        const wallMasked = wallEmail && wallEmail.includes("@") ? maskCommunityEmail(wallEmail) : (isMaskedEmailStr(wallKey) ? wallKey : "");
+        const wallDisplayName = String((wallProf && wallProf.fullName) || commState.viewingWallName || "Học viên").trim();
+        const wallName = normCommunityName(wallDisplayName);
 
         let visible = commState.posts.filter(p => {
           const ident = resolvePostAuthorIdentity(p);
@@ -32898,17 +32933,20 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           if (commState.activeTab === "pending") {
             return isAdmin && p.status === "PENDING";
           }
-          if (commState.activeTab === "wall" && wallKey) {
+          if (commState.activeTab === "wall") {
             let matchWall = false;
             if (wallEmail && ident.email) {
               matchWall = ident.email === wallEmail;
             } else if (wallUid && ident.uid) {
               matchWall = ident.uid === wallUid;
-            } else if (ident.key && ident.key === wallKey) {
-              matchWall = true;
+            } else if (wallKey && ident.key) {
+              matchWall = ident.key === wallKey;
             } else if (wallMasked && (ident.authorMask === wallMasked || ident.authorId === wallMasked)) {
               const pName = normCommunityName(p.authorName);
               matchWall = !wallName || !pName || pName === wallName;
+            } else if (wallName && !ident.email && !ident.uid) {
+              // Fallback an toàn cho dữ liệu cũ khi bài đăng chưa có authorId/authorEmail
+              matchWall = normCommunityName(p.authorName) === wallName;
             }
             if (!matchWall) return false;
             return p.status === "APPROVED" || isMine || isAdmin;
@@ -32932,8 +32970,28 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           visible = [...visible].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
         }
 
+        const wallHeaderBanner = commState.activeTab === "wall" ? `
+          <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-[#FFFDF7] to-amber-50 border-2 border-emerald-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg leading-none">🏡</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs sm:text-sm text-emerald-950 truncate" data-keep-vi="true">
+                  Đang xem tường riêng của ${escapeHtml(wallDisplayName)}
+                </div>
+                <div class="text-[11px] font-bold text-stone-600">
+                  Hiển thị riêng ${visible.length} bài đăng của bạn ấy
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="backToMyCommunityWall()"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-bambooLine text-lanternRed font-extrabold text-xs cursor-pointer transition shrink-0">
+              ← Xem tất cả bài đăng
+            </button>
+          </div>
+        ` : "";
+
         if (visible.length === 0) {
-          listEl.innerHTML = `
+          listEl.innerHTML = wallHeaderBanner + `
             <div class="scroll-card rounded-3xl p-8 text-center space-y-2 border border-bambooLine">
               <div class="text-3xl">🌱</div>
               <div class="font-extrabold text-sm text-inkCharcoal">Chưa có bài chia sẻ nào trong mục này</div>
@@ -32949,7 +33007,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           return;
         }
 
-        listEl.innerHTML = visible.map(post => {
+        listEl.innerHTML = wallHeaderBanner + visible.map(post => {
           const authorIdent = resolvePostAuthorIdentity(post);
           const pAuthorKey = authorIdent.key;
           const pAuthorEmail = authorIdent.email;
@@ -33278,8 +33336,8 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-extrabold text-inkCharcoal">${escapeHtml(p.authorName)} (${escapeHtml(p.authorLevel || "HSK 1")})</span>
                   <div class="flex gap-1.5">
-                    <button type="button" onclick="moderateCommunityPost('${escapeHtml(p.id)}', 'APPROVED')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">✅ Duyệt</button>
-                    <button type="button" onclick="moderateCommunityPost('${escapeHtml(p.id)}', 'REJECTED')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] cursor-pointer">❌ Từ chối</button>
+                    <button type="button" data-pid="${escapeHtml(p.id)}" onclick="moderateCommunityPost(this.dataset.pid, 'APPROVED')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">✅ Duyệt</button>
+                    <button type="button" data-pid="${escapeHtml(p.id)}" onclick="moderateCommunityPost(this.dataset.pid, 'REJECTED')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] cursor-pointer">❌ Từ chối</button>
                   </div>
                 </div>
                 <div class="text-xs text-stone-700" data-keep-vi="true">${escapeHtml(p.content)}</div>
@@ -33648,7 +33706,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           const info = describeNotif(n);
           const unreadCls = !n.isRead ? "bg-emerald-50/75 hover:bg-emerald-100/70" : "bg-white hover:bg-amber-50/60";
           return `
-            <button type="button" onclick="openNotificationTarget('${escapeHtml(n.id)}')"
+            <button type="button" data-nid="${escapeHtml(n.id)}" onclick="openNotificationTarget(this.dataset.nid)"
               class="w-full p-3.5 text-left flex items-start gap-3 transition cursor-pointer ${unreadCls}">
               <div class="w-9 h-9 rounded-xl border ${info.badgeBg} flex items-center justify-center text-base shrink-0">
                 ${info.icon}
@@ -33823,8 +33881,8 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
             setCommunityFeedTab("pending");
             return;
           }
-          if (n.type === "follow" && n.actorEmail && typeof openLearnerWall === "function") {
-            openLearnerWall(n.actorEmail);
+          if (n.type === "follow" && (n.actorEmail || n.actorName) && typeof openLearnerWall === "function") {
+            openLearnerWall(n.actorEmail || "", n.actorName || "");
             return;
           }
           if (n.postId) {
@@ -41227,7 +41285,7 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
                         class="px-3 py-1.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-extrabold text-lanternDark cursor-pointer">
                         🔁 ${t("Đấu lại", "再来一局")}
                       </button>
-                      <button type="button" data-name="${esc(oppName)}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${mySc}, ${opSc}, '${esc(c.level)}', '${isDraw ? "draw" : (iWon ? "win" : "lose")}')"
+                      <button type="button" data-name="${esc(oppName)}" data-lvl="${esc(c.level)}" data-res="${isDraw ? "draw" : (iWon ? "win" : "lose")}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${mySc}, ${opSc}, this.dataset.lvl, this.dataset.res)"
                         class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 cursor-pointer">
                         📤 ${t("Chia sẻ", "分享")}
                       </button>
