@@ -43056,7 +43056,7 @@ function ygSetSessionToken(tok) {
     (function initYaoYueHonorBoard() {
       const HIDDEN_KEY = "yaoguang_home_honor_hidden_v1";
       const EXAM_LVL_KEY = "yaoguang_home_honor_exam_lvl_v1";
-      const CACHE_KEY = "yaoguang_honor_cache_v3";
+      const CACHE_KEY = "yaoguang_honor_cache_v4";
       const BANNER_DISMISS_KEY = "yaoguang_champ_banner_dismiss_v1";
       const CACHE_TTL_MS = 2 * 60 * 1000;
       const EXAM_RANK_LEVELS = ["3", "4", "5", "6", "7-9"];
@@ -43244,10 +43244,26 @@ function ygSetSessionToken(tok) {
 
       function mergeProfiles(incomingList) {
         const map = new Map();
+        const isAnonId = (em) => /^u_[a-z0-9]{4,}$/i.test(String(em || "").trim());
+        const realNameSet = new Set();
+        const collectRealNames = (arr) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(p => {
+            const em = String((p && p.email) || "").trim().toLowerCase();
+            const nm = String((p && p.fullName) || "").trim().toLowerCase();
+            if (em && em.includes("@") && nm) realNameSet.add(nm);
+          });
+        };
+        collectRealNames(state.profiles);
+        collectRealNames(window.__ygLastCommProfiles);
+        collectRealNames(incomingList);
+
         const upsert = (p, preferIncoming) => {
           if (!p || !p.email) return;
           const em = String(p.email).trim().toLowerCase();
           if (!em) return;
+          const nmCheck = String(p.fullName || "").trim().toLowerCase();
+          if (isAnonId(em) && nmCheck && realNameSet.has(nmCheck)) return;
           const prev = map.get(em);
           const nextName = String(p.fullName || "").trim();
           const nextLevel = String(p.level || p.currentLevel || "").trim();
