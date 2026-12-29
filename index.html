@@ -32,6 +32,7 @@
   <script src="./exams/hsk5_01.js"></script>
   <script src="./exams/hsk6_01.js"></script>
   <script src="./exams/hsk6_02.js"></script>
+  <script src="./culture_articles.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2892,74 +2893,145 @@
       </div>
     </section>
 
-    <!-- ==================== PHÂN KHU: KHÁM PHÁ TQ (了解现代中国) ==================== -->
+    <!-- ==================== PHÂN KHU: KHÁM PHÁ TQ (探索中国 · 报刊与中华文化) ==================== -->
     <section id="view-modern_china" class="hidden space-y-5">
       <div class="farm-wood-panel text-paper p-5 sm:p-6 rounded-3xl border-2 border-amber-200 shadow-md space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[11px] font-extrabold">
               <i class="fa-solid fa-earth-asia"></i>
-              <span>了解现代中国 · Đọc báo &amp; chuyên đề</span>
+              <span id="mc-hero-badge">探索中国 · Báo chí thời sự &amp; Văn hóa Trung Hoa</span>
             </div>
-            <h2 class="text-lg sm:text-2xl font-black text-white mt-1.5" style="text-shadow: 0 2px 5px rgba(28, 12, 3, 0.72);">Khám Phá Trung Quốc Hiện Đại</h2>
-            <p class="text-xs text-amber-50/95 mt-1 leading-relaxed">Tuyển tập chuyên đề và bản tin tiếng Trung theo từng đầu báo, mở thẳng trang gốc và đối chiếu mạch ‘古今联结’ giữa thời sự hôm nay với truyền thống.
-            </p>
+            <h2 id="mc-hero-title" class="text-lg sm:text-2xl font-black text-white mt-1.5" style="text-shadow: 0 2px 5px rgba(28, 12, 3, 0.72);">Khám Phá Trung Quốc</h2>
+            <p id="mc-hero-desc" class="text-xs text-amber-50/95 mt-1 leading-relaxed">Đọc bản tin thời sự theo từng đầu báo lớn hoặc khám phá kho bài đọc văn hóa Trung Hoa song ngữ có hình ảnh minh họa để luyện đọc hiểu HSK.</p>
           </div>
 
+          <!-- Bộ chuyển 2 chuyên mục lớn: Báo Chí / Văn Hóa TQ -->
+          <div id="mc-main-tabs" class="inline-flex flex-wrap gap-2 bg-black/25 p-1.5 rounded-2xl border border-amber-200/40 self-start md:self-center shrink-0">
+            <button type="button" data-mc-main="news" onclick="window.setModernChinaMainTab(this.dataset.mcMain)"
+              class="mc-main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lanternRed text-white shadow transition flex items-center gap-1.5">
+              <span>📰</span>
+              <span>Báo Chí &amp; Thời Sự</span>
+            </button>
+            <button type="button" data-mc-main="culture" onclick="window.setModernChinaMainTab(this.dataset.mcMain)"
+              class="mc-main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/95 text-inkCharcoal hover:bg-paperWarm transition flex items-center gap-1.5">
+              <span>🏮</span>
+              <span>Văn Hóa Trung Hoa</span>
+              <span id="mc-culture-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-goldDark text-[10px] font-black">22</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Bộ lọc 栏目 (gộp AI vào Khoa Học & AI) -->
-        <div id="mc-category-bar" class="flex flex-wrap gap-2 pt-1">
-          <button data-mc-cat="all" onclick="setModernChinaCategory('all')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lanternRed text-white shadow">Tất cả</button>
-          <button data-mc-cat="tech_ai" onclick="setModernChinaCategory('tech_ai')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Khoa Học &amp; AI · 人民日报</button>
-          <button data-mc-cat="aerospace" onclick="setModernChinaCategory('aerospace')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Hàng Không Vũ Trụ · 新华社</button>
-          <button data-mc-cat="culture" onclick="setModernChinaCategory('culture')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Văn Hóa &amp; Di Sản · 光明日报</button>
-          <button data-mc-cat="sports" onclick="setModernChinaCategory('sports')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Thể Thao · 澎湃新闻</button>
-          <button data-mc-cat="travel" onclick="setModernChinaCategory('travel')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Du Lịch &amp; Đô Thị · 中国国家地理</button>
-          <button data-mc-cat="cctv" onclick="setModernChinaCategory('cctv')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Kênh Thời Sự &amp; Trực Tiếp</button>
+        <!-- Bộ lọc chuyên mục con của TAB 1: Báo Chí (giữ nguyên 100%) -->
+        <div id="mc-news-filter-wrap">
+          <div id="mc-category-bar" class="flex flex-wrap gap-2 pt-1">
+            <button data-mc-cat="all" onclick="setModernChinaCategory('all')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lanternRed text-white shadow">Tất cả</button>
+            <button data-mc-cat="tech_ai" onclick="setModernChinaCategory('tech_ai')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Khoa Học &amp; AI · 人民日报</button>
+            <button data-mc-cat="aerospace" onclick="setModernChinaCategory('aerospace')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Hàng Không Vũ Trụ · 新华社</button>
+            <button data-mc-cat="culture" onclick="setModernChinaCategory('culture')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Văn Hóa &amp; Di Sản · 光明日报</button>
+            <button data-mc-cat="sports" onclick="setModernChinaCategory('sports')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Thể Thao · 澎湃新闻</button>
+            <button data-mc-cat="travel" onclick="setModernChinaCategory('travel')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Du Lịch &amp; Đô Thị · 中国国家地理</button>
+            <button data-mc-cat="cctv" onclick="setModernChinaCategory('cctv')" class="mc-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm">Kênh Thời Sự &amp; Trực Tiếp</button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc chuyên mục con của TAB 2: Tìm Hiểu Văn Hóa Trung Hoa -->
+        <div id="mc-culture-filter-wrap" class="hidden space-y-2.5 pt-1">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div id="mc-culture-cat-bar" class="flex flex-wrap gap-2"></div>
+            <div class="relative w-full sm:w-64 shrink-0">
+              <i class="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="mc-culture-search" type="search" maxlength="60" autocomplete="off"
+                oninput="window.setCultureSearchQuery(this.value)"
+                placeholder="Tìm bài đọc, danh tác, từ khóa..."
+                class="w-full pl-8 pr-3 py-2 rounded-xl text-xs font-semibold bg-white text-inkCharcoal border border-bambooLine focus:outline-none focus:ring-2 focus:ring-amber-300" />
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Khung bài báo tiếng Trung -->
-      <div id="mc-articles-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      <!-- ===== PANE 1: BÁO CHÍ & THỜI SỰ (GIỮ NGUYÊN) ===== -->
+      <div id="mc-news-pane" class="space-y-5">
+        <!-- Khung bài báo tiếng Trung -->
+        <div id="mc-articles-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
 
-      <!-- Khung CCTV-13 & Thời sự (trạng thái thực tế của file HTML đơn) -->
-      <div id="mc-cctv-panel" class="scroll-card rounded-3xl p-5 sm:p-6 border border-bambooLine space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-black text-inkCharcoal">📺 Cổng Kênh Thời Sự &amp; Phát Sóng Trực Tiếp</h3>
-            <p class="text-xs sm:text-sm text-stone-600">
-              Mở nhanh luồng phát sóng và trang thời sự chính thức (CCTV-13 cùng các kênh tin lớn) trên trình duyệt để theo dõi trực tiếp mượt và ổn định hơn.
+        <!-- Khung CCTV-13 & Thời sự (trạng thái thực tế của file HTML đơn) -->
+        <div id="mc-cctv-panel" class="scroll-card rounded-3xl p-5 sm:p-6 border border-bambooLine space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-black text-inkCharcoal">📺 Cổng Kênh Thời Sự &amp; Phát Sóng Trực Tiếp</h3>
+              <p class="text-xs sm:text-sm text-stone-600">
+                Mở nhanh luồng phát sóng và trang thời sự chính thức (CCTV-13 cùng các kênh tin lớn) trên trình duyệt để theo dõi trực tiếp mượt và ổn định hơn.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-lanternDark text-xs font-extrabold self-start">Cổng mở ngoài</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <a href="https://tv.cctv.com/live/cctv13/" target="_blank" rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
+              <div class="text-xs font-extrabold text-lanternRed">CCTV-13 · 新闻频道</div>
+              <div class="text-sm font-black text-inkCharcoal">央视网直播入口</div>
+              <div class="text-[11px] text-stone-500">Mở kênh thời sự 24/7 trên CCTV.com</div>
+            </a>
+            <a href="https://tv.cctv.com/live/cctv1/" target="_blank" rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
+              <div class="text-xs font-extrabold text-jadeSeal">CCTV-1 · 综合频道</div>
+              <div class="text-sm font-black text-inkCharcoal">新闻联播 / 晚间档</div>
+              <div class="text-[11px] text-stone-500">Kênh tổng hợp &amp; bản tin chính</div>
+            </a>
+            <a href="https://www.news.cn/" target="_blank" rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
+              <div class="text-xs font-extrabold text-goldDark">新华社 · Xinhua</div>
+              <div class="text-sm font-black text-inkCharcoal">新华网快讯</div>
+              <div class="text-[11px] text-stone-500">Tin tức &amp; phóng sự chuyên đề</div>
+            </a>
+            <a href="https://www.paper.cn/" target="_blank" rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
+              <div class="text-xs font-extrabold text-inkCharcoal">澎湃新闻 · The Paper</div>
+              <div class="text-sm font-black text-inkCharcoal">深度报道与城市</div>
+              <div class="text-[11px] text-stone-500">Đô thị, văn hóa &amp; đời sống</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANE 2: TÌM HIỂU VĂN HÓA TRUNG HOA (BÀI ĐỌC TẠP CHÍ SONG NGỮ) ===== -->
+      <div id="mc-culture-pane" class="hidden space-y-4">
+        <div id="mc-culture-intro-bar" class="scroll-card rounded-2xl px-4 py-3 border border-bambooLine bg-paperWarm/70 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs text-stone-700">
+          <div class="flex items-start gap-2">
+            <span class="text-base leading-none mt-0.5">📖</span>
+            <p id="mc-culture-tip-text" class="leading-relaxed">
+              <strong>Cách luyện đọc hiệu quả:</strong> Bấm vào từng bài báo văn hóa để đọc trực tiếp chữ Hán trước, sau đó tự bật <em>Pinyin</em>, <em>Dịch Việt</em> hoặc nghe phát âm từng đoạn &amp; từ vựng trọng tâm.
             </p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-amber-100 text-lanternDark text-xs font-extrabold self-start">Cổng mở ngoài</span>
+          <div id="mc-culture-ai-notice-pill" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300/80 text-amber-900 font-bold text-[11px]">
+            <span>🖼️</span>
+            <span>Ảnh gắn nhãn “AI minh họa” là tranh AI minh họa nghệ thuật</span>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <a href="https://tv.cctv.com/live/cctv13/" target="_blank" rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
-            <div class="text-xs font-extrabold text-lanternRed">CCTV-13 · 新闻频道</div>
-            <div class="text-sm font-black text-inkCharcoal">央视网直播入口</div>
-            <div class="text-[11px] text-stone-500">Mở kênh thời sự 24/7 trên CCTV.com</div>
-          </a>
-          <a href="https://tv.cctv.com/live/cctv1/" target="_blank" rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
-            <div class="text-xs font-extrabold text-jadeSeal">CCTV-1 · 综合频道</div>
-            <div class="text-sm font-black text-inkCharcoal">新闻联播 / 晚间档</div>
-            <div class="text-[11px] text-stone-500">Kênh tổng hợp &amp; bản tin chính</div>
-          </a>
-          <a href="https://www.news.cn/" target="_blank" rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
-            <div class="text-xs font-extrabold text-goldDark">新华社 · Xinhua</div>
-            <div class="text-sm font-black text-inkCharcoal">新华网快讯</div>
-            <div class="text-[11px] text-stone-500">Tin tức &amp; phóng sự chuyên đề</div>
-          </a>
-          <a href="https://www.paper.cn/" target="_blank" rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-white border border-bambooLine hover:border-lanternRed transition block space-y-1">
-            <div class="text-xs font-extrabold text-inkCharcoal">澎湃新闻 · The Paper</div>
-            <div class="text-sm font-black text-inkCharcoal">深度报道与城市</div>
-            <div class="text-[11px] text-stone-500">Đô thị, văn hóa &amp; đời sống</div>
-          </a>
-        </div>
+
+        <!-- Lưới bài đọc văn hóa kiểu tạp chí -->
+        <div id="mc-culture-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- ===== MODAL ĐỌC BÀI VĂN HÓA CHI TIẾT (MAGAZINE READER) ===== -->
+      <div id="mc-culture-reader-modal" class="hidden fixed inset-0 z-[95] bg-black/65 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-5 overflow-y-auto"
+        onclick="if (event.target === this) window.closeCultureArticle()">
+        <article id="mc-culture-reader-card" role="dialog" aria-modal="true" aria-labelledby="mc-reader-title-zh"
+          class="w-full max-w-3xl my-2 sm:my-6 bg-paper rounded-3xl border-2 border-amber-300 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <!-- Header cố định -->
+          <div class="sticky top-0 z-10 bg-paper/95 backdrop-blur border-b border-bambooLine px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div id="mc-reader-top-meta" class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold"></div>
+            <button type="button" onclick="window.closeCultureArticle()" aria-label="Đóng bài đọc"
+              class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-rose-100 text-inkCharcoal hover:text-rose-700 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+              <i class="fa-solid fa-xmark"></i>
+              <span id="mc-reader-close-label">Đóng</span>
+            </button>
+          </div>
+
+          <!-- Nội dung bài báo cuộn mượt -->
+          <div id="mc-reader-scroll-body" class="overflow-y-auto px-4 sm:px-7 py-5 space-y-5"></div>
+        </article>
       </div>
     </section>
 
@@ -29296,6 +29368,517 @@ function ygSetSessionToken(tok) {
         document.addEventListener("DOMContentLoaded", () => window.renderModernChinaView());
       } else {
         window.renderModernChinaView();
+      }
+    })();
+    </script>
+
+    <!-- ==================== CONTROLLER: TÌM HIỂU VĂN HÓA TRUNG HOA (BÀI ĐỌC TẠP CHÍ SONG NGỮ) ==================== -->
+    <script>
+    (function() {
+      const CULTURE_STATE = window.YAOYUE_CULTURE_STATE = window.YAOYUE_CULTURE_STATE || {
+        mainTab: "news",
+        category: "all",
+        search: "",
+        activeId: null,
+        showPinyin: false,
+        showVi: false,
+        fontScale: 1
+      };
+
+      function isZhMode() {
+        try {
+          return localStorage.getItem("yaoguang_site_lang_v1") === "zh" || document.documentElement.lang === "zh-CN";
+        } catch (e) {
+          return document.documentElement.lang === "zh-CN";
+        }
+      }
+
+      function esc(str) {
+        if (typeof window.escapeHtml === "function") return window.escapeHtml(str);
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeLocalImage(src) {
+        const s = String(src || "").trim();
+        if (/^\.\/assets\/culture\/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(s)) {
+          return s;
+        }
+        return "";
+      }
+
+      function getArticles() {
+        return Array.isArray(window.YAOYUE_CULTURE_ARTICLES) ? window.YAOYUE_CULTURE_ARTICLES : [];
+      }
+
+      function getCategories() {
+        return Array.isArray(window.YAOYUE_CULTURE_CATEGORIES) ? window.YAOYUE_CULTURE_CATEGORIES : [];
+      }
+
+      function getFilteredArticles() {
+        const list = getArticles();
+        const cat = CULTURE_STATE.category || "all";
+        const q = String(CULTURE_STATE.search || "").trim().toLowerCase();
+        return list.filter(a => {
+          if (cat !== "all" && a.cat !== cat) return false;
+          if (!q) return true;
+          const haystack = [
+            a.titleZh, a.titleVi, a.titlePinyin, a.badgeVi, a.badgeZh,
+            a.leadVi, a.leadZh, a.level,
+            ...(Array.isArray(a.vocab) ? a.vocab.flat() : [])
+          ].join(" ").toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function stopReadingSpeech() {
+        try {
+          if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+
+      function speakZhText(text, rate) {
+        const clean = String(text || "").trim();
+        if (!clean) return;
+        if (typeof window.speakChinese === "function") {
+          window.speakChinese(clean, rate || 0.92);
+          return;
+        }
+        try {
+          if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = "zh-CN";
+            u.rate = rate || 0.92;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      function updateMainTabsUI() {
+        const zh = isZhMode();
+        const tab = CULTURE_STATE.mainTab === "culture" ? "culture" : "news";
+        const newsWrap = document.getElementById("mc-news-filter-wrap");
+        const cultWrap = document.getElementById("mc-culture-filter-wrap");
+        const newsPane = document.getElementById("mc-news-pane");
+        const cultPane = document.getElementById("mc-culture-pane");
+        const badgeEl = document.getElementById("mc-hero-badge");
+        const titleEl = document.getElementById("mc-hero-title");
+        const descEl = document.getElementById("mc-hero-desc");
+        const countBadge = document.getElementById("mc-culture-count-badge");
+
+        if (countBadge) countBadge.textContent = String(getArticles().length || 16);
+
+        if (newsWrap) newsWrap.classList.toggle("hidden", tab !== "news");
+        if (cultWrap) cultWrap.classList.toggle("hidden", tab !== "culture");
+        if (newsPane) newsPane.classList.toggle("hidden", tab !== "news");
+        if (cultPane) cultPane.classList.toggle("hidden", tab !== "culture");
+
+        document.querySelectorAll(".mc-main-tab-btn").forEach(btn => {
+          const isActive = btn.getAttribute("data-mc-main") === tab;
+          btn.className = isActive
+            ? "mc-main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lanternRed text-white shadow transition flex items-center gap-1.5"
+            : "mc-main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/95 text-inkCharcoal hover:bg-paperWarm transition flex items-center gap-1.5";
+        });
+
+        if (tab === "culture") {
+          const totalCount = getArticles().length || 22;
+          if (badgeEl) badgeEl.textContent = zh ? "中华文化 · 双语文化精读专栏" : "中华文化 · Chuyên mục bài đọc văn hóa song ngữ";
+          if (titleEl) titleEl.textContent = zh ? "探索中华传统文化" : "Tìm Hiểu Văn Hóa Trung Hoa";
+          if (descEl) descEl.textContent = zh
+            ? `精选中华饮食、四大发明、四大名著、传统艺术与茶道建筑等 ${totalCount} 篇图文精读短文，助力汉语阅读与文化理解。`
+            : `Tuyển tập ${totalCount} bài đọc văn hóa như tạp chí về Ẩm thực Trung Hoa, Tứ đại phát minh, Tứ đại danh tác, nghệ thuật truyền thống và trà đạo — kiến trúc cổ, giúp học viên luyện đọc hiểu HSK.`;
+        } else {
+          if (badgeEl) badgeEl.textContent = zh ? "了解现代中国 · 报刊阅读与专题" : "了解现代中国 · Đọc báo & chuyên đề thời sự";
+          if (titleEl) titleEl.textContent = zh ? "探索当代中国报刊" : "Khám Phá Trung Quốc — Báo Chí & Thời Sự";
+          if (descEl) descEl.textContent = zh
+            ? "按主流媒体分类精选中文时事专题，直达原站并对照“古今联结”脉络。"
+            : "Tuyển tập chuyên đề và bản tin tiếng Trung theo từng đầu báo, mở thẳng trang gốc và đối chiếu mạch ‘古今联结’ giữa thời sự hôm nay với truyền thống.";
+        }
+      }
+
+      window.setModernChinaMainTab = function(tab) {
+        CULTURE_STATE.mainTab = tab === "culture" ? "culture" : "news";
+        updateMainTabsUI();
+        if (CULTURE_STATE.mainTab === "culture") {
+          window.renderCultureMagazine();
+        } else if (typeof window.renderModernChinaView === "function") {
+          window.renderModernChinaView();
+        }
+      };
+
+      window.setCultureCategory = function(cat) {
+        CULTURE_STATE.category = cat || "all";
+        window.renderCultureMagazine();
+      };
+
+      window.setCultureSearchQuery = function(q) {
+        CULTURE_STATE.search = String(q || "");
+        window.renderCultureMagazine();
+      };
+
+      window.renderCultureMagazine = function() {
+        const zh = isZhMode();
+        const catBar = document.getElementById("mc-culture-cat-bar");
+        const grid = document.getElementById("mc-culture-grid");
+        const searchInp = document.getElementById("mc-culture-search");
+        const tipEl = document.getElementById("mc-culture-tip-text");
+        const aiNoticeEl = document.getElementById("mc-culture-ai-notice-pill");
+        if (!grid) return;
+
+        if (searchInp) {
+          searchInp.placeholder = zh ? "搜索文章标题、名著或关键词..." : "Tìm bài đọc, danh tác, từ khóa...";
+        }
+        if (tipEl) {
+          tipEl.innerHTML = zh
+            ? "<strong>高效阅读建议：</strong>先直接阅读汉字正文，需要时再开启 <em>拼音</em>、<em>越语译文</em> 或点击朗读逐段跟读与积累文化词汇。"
+            : "<strong>Cách luyện đọc hiệu quả:</strong> Bấm vào từng bài báo văn hóa để đọc trực tiếp chữ Hán trước, sau đó tự bật <em>Pinyin</em>, <em>Dịch Việt</em> hoặc nghe phát âm từng đoạn &amp; từ vựng trọng tâm.";
+        }
+        if (aiNoticeEl) {
+          aiNoticeEl.innerHTML = zh
+            ? "<span>🖼️</span><span>标有“AI 艺术配图”的图片由 AI 生成，仅作文化阅读示意</span>"
+            : "<span>🖼️</span><span>Ảnh gắn nhãn “AI minh họa” là tranh AI minh họa nghệ thuật</span>";
+        }
+
+        const allArticles = getArticles();
+        const cats = getCategories();
+        if (catBar) {
+          catBar.innerHTML = cats.map(c => {
+            const active = CULTURE_STATE.category === c.id;
+            const count = c.id === "all"
+              ? allArticles.length
+              : allArticles.filter(a => a.cat === c.id).length;
+            const label = zh ? (c.labelZh || c.zh || "") : (c.labelVi || c.vi || "");
+            return `<button type="button" data-culture-cat="${esc(c.id)}" onclick="window.setCultureCategory(this.dataset.cultureCat)"
+              class="${active
+                ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lanternRed text-white shadow transition"
+                : "px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm transition"
+              }">${esc(c.icon || "")} ${esc(label)} <span class="opacity-80">(${count})</span></button>`;
+          }).join("");
+        }
+
+        const items = getFilteredArticles();
+        if (!items.length) {
+          grid.innerHTML = `
+            <div class="col-span-full scroll-card rounded-3xl p-8 text-center border border-bambooLine space-y-2">
+              <div class="text-3xl">🏮</div>
+              <div class="text-sm font-black text-inkCharcoal">${zh ? "暂未找到匹配的文化阅读文章" : "Chưa tìm thấy bài đọc văn hóa phù hợp"}</div>
+              <button type="button" onclick="window.setCultureCategory('all'); const s=document.getElementById('mc-culture-search'); if(s){s.value='';} window.setCultureSearchQuery('');"
+                class="mt-2 px-4 py-1.5 rounded-xl bg-lanternRed text-white text-xs font-extrabold">
+                ${zh ? "显示全部文章" : "Xem lại tất cả bài đọc"}
+              </button>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(art => {
+          const imgSrc = safeLocalImage(art.image);
+          const isAi = art.isAiImage !== false;
+          const badge = zh ? art.badgeZh : art.badgeVi;
+          const lead = zh ? art.leadZh : art.leadVi;
+          const readLabel = zh
+            ? `⏱ 约 ${Number(art.readTimeMin || 2)} 分钟 · ${(art.paragraphs || []).length} 段`
+            : `⏱ ${Number(art.readTimeMin || 2)} phút đọc · ${(art.paragraphs || []).length} đoạn`;
+          const ctaLabel = zh ? "📖 开始精读 →" : "📖 Đọc bài văn hóa →";
+          const aiPill = isAi
+            ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm text-amber-100 text-[10px] font-bold border border-white/20">${zh ? "✨ AI 艺术配图" : "✨ AI minh họa"}</span>`
+            : "";
+          return `
+            <article data-culture-id="${esc(art.id)}" onclick="window.openCultureArticle(this.dataset.cultureId)"
+              role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openCultureArticle(this.dataset.cultureId);}"
+              class="group scroll-card rounded-3xl overflow-hidden border border-bambooLine hover:border-lanternRed hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between bg-white">
+              <div>
+                <div class="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-amber-50 via-paperWarm to-emerald-50 flex items-center justify-center">
+                  <div class="text-center px-4 select-none opacity-40">
+                    <div class="font-hanzi text-3xl font-black text-amber-900">${esc(art.titleZh)}</div>
+                  </div>
+                  ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(art.titleVi)} — ${esc(art.titleZh)}" loading="lazy" decoding="async"
+                    onerror="this.style.display='none';"
+                    class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />` : ""}
+                  <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent pointer-events-none"></div>
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-paper/95 text-inkCharcoal text-[11px] font-extrabold border border-bambooLine shadow-sm">${esc(badge)}</span>
+                  <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-lanternDark/90 text-white text-[10px] font-extrabold shadow-sm">${esc(art.level || "HSK 4")}</span>
+                  ${aiPill}
+                </div>
+
+                <div class="p-4 sm:p-5 space-y-2">
+                  <h3 class="font-hanzi text-lg sm:text-xl font-black text-inkCharcoal leading-snug group-hover:text-lanternDark transition">${esc(art.titleZh)}</h3>
+                  <div class="text-xs sm:text-sm font-extrabold text-lanternDark leading-snug" data-keep-vi="true">${esc(art.titleVi)}</div>
+                  <p class="text-xs text-stone-600 leading-relaxed pt-0.5" ${zh ? "" : 'data-keep-vi="true"'}>${esc(lead)}</p>
+                </div>
+              </div>
+
+              <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-bambooLine/60 flex items-center justify-between gap-2 text-xs">
+                <span class="text-stone-500 font-semibold">${esc(readLabel)}</span>
+                <span class="font-extrabold text-lanternDark group-hover:translate-x-0.5 transition-transform">${esc(ctaLabel)}</span>
+              </div>
+            </article>`;
+        }).join("");
+      };
+
+      function renderCultureReaderModal() {
+        const modal = document.getElementById("mc-culture-reader-modal");
+        const topMeta = document.getElementById("mc-reader-top-meta");
+        const body = document.getElementById("mc-reader-scroll-body");
+        const closeLabel = document.getElementById("mc-reader-close-label");
+        if (!modal || !body || !CULTURE_STATE.activeId) return;
+
+        const allArticles = getArticles();
+        const art = allArticles.find(a => a.id === CULTURE_STATE.activeId);
+        if (!art) return;
+
+        const zh = isZhMode();
+        const filtered = getFilteredArticles();
+        const navList = filtered.some(a => a.id === art.id) ? filtered : allArticles;
+        const idx = navList.findIndex(a => a.id === art.id);
+        const prevArt = idx > 0 ? navList[idx - 1] : null;
+        const nextArt = idx >= 0 && idx < navList.length - 1 ? navList[idx + 1] : null;
+
+        if (closeLabel) closeLabel.textContent = zh ? "关闭" : "Đóng";
+        if (topMeta) {
+          topMeta.innerHTML = `
+            <span class="px-2.5 py-0.5 rounded-full bg-paperWarm border border-bambooLine text-inkCharcoal">${esc(zh ? art.badgeZh : art.badgeVi)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-lanternDark text-white">${esc(art.level || "HSK 4")}</span>
+            <span class="text-stone-500 font-semibold">${zh ? `约 ${Number(art.readTimeMin || 2)} 分钟` : `${Number(art.readTimeMin || 2)} phút đọc`}</span>
+          `;
+        }
+
+        const imgSrc = safeLocalImage(art.image);
+        const isAi = art.isAiImage !== false;
+        const customCap = zh ? art.imageCaptionZh : art.imageCaptionVi;
+        const captionText = isAi
+          ? (zh
+              ? "🖼️ AI 艺术配图 — 本插图由人工智能生成，仅作文化阅读艺术示意，非历史实拍资料。"
+              : "🖼️ Ảnh minh họa do AI tạo — chỉ mang tính chất minh họa nghệ thuật, không phải tư liệu lịch sử chụp thật.")
+          : (customCap || "");
+
+        const hanziSizeClass = CULTURE_STATE.fontScale === 2
+          ? "text-xl sm:text-2xl leading-[2.1]"
+          : (CULTURE_STATE.fontScale === 0 ? "text-sm sm:text-base leading-relaxed" : "text-base sm:text-lg leading-[1.95]");
+
+        const paragraphsHtml = (Array.isArray(art.paragraphs) ? art.paragraphs : []).map((p, i) => `
+          <div class="rounded-2xl bg-white border border-bambooLine/80 p-4 sm:p-5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black tracking-wider uppercase text-amber-800/75 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/80">
+                ${zh ? `第 ${i + 1} 段` : `Đoạn ${String(i + 1).padStart(2, "0")}`}
+              </span>
+              <button type="button" data-para-idx="${i}" onclick="window.speakCultureParagraph(Number(this.dataset.paraIdx))"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-lanternDark text-xs font-bold transition flex items-center gap-1">
+                <span>🔊</span>
+                <span>${zh ? "朗读本段" : "Nghe đoạn này"}</span>
+              </button>
+            </div>
+            <p class="font-hanzi ${hanziSizeClass} text-inkCharcoal font-semibold tracking-wide">${esc(p.zh)}</p>
+            ${CULTURE_STATE.showPinyin ? `<p class="text-xs sm:text-sm text-emerald-800/90 leading-relaxed font-medium bg-emerald-50/60 px-3 py-2 rounded-xl border border-emerald-200/60">${esc(p.pinyin)}</p>` : ""}
+            ${CULTURE_STATE.showVi ? `<p class="text-xs sm:text-sm text-stone-700 leading-relaxed bg-paperWarm/75 px-3 py-2 rounded-xl border border-bambooLine/80" data-keep-vi="true"><strong class="text-amber-900">Dịch:</strong> ${esc(p.vi)}</p>` : ""}
+          </div>
+        `).join("");
+
+        const vocabHtml = (Array.isArray(art.vocab) ? art.vocab : []).map(v => {
+          const hanzi = v[0] || "";
+          const py = v[1] || "";
+          const meaning = v[2] || "";
+          return `
+            <button type="button" data-zh="${esc(hanzi)}" onclick="window.speakCultureWord(this.dataset.zh)"
+              class="text-left p-3 rounded-2xl bg-white hover:bg-emerald-50/70 border border-bambooLine hover:border-lanternRed transition flex flex-col gap-0.5 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-hanzi text-base font-black text-inkCharcoal">${esc(hanzi)}</span>
+                <span class="text-xs text-lanternDark">🔊</span>
+              </div>
+              <div class="text-[11px] font-semibold text-emerald-800">${esc(py)}</div>
+              <div class="text-xs text-stone-600 leading-snug" data-keep-vi="true">${esc(meaning)}</div>
+            </button>`;
+        }).join("");
+
+        const noteText = zh ? art.culturalNoteZh : art.culturalNoteVi;
+
+        body.innerHTML = `
+          ${imgSrc ? `
+            <figure class="space-y-2">
+              <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-bambooLine bg-paperWarm shadow-sm">
+                <img src="${esc(imgSrc)}" alt="${esc(art.titleVi)} — ${esc(art.titleZh)}"
+                  onerror="this.parentElement.parentElement.style.display='none';"
+                  class="w-full h-full object-cover" />
+                ${isAi ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-amber-100 text-[11px] font-extrabold border border-white/20">${zh ? "✨ AI 艺术配图" : "✨ Ảnh minh họa AI"}</span>` : ""}
+              </div>
+              ${captionText ? `<figcaption class="text-[11px] sm:text-xs text-amber-900/90 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 leading-relaxed font-medium">${esc(captionText)}</figcaption>` : ""}
+            </figure>
+          ` : ""}
+
+          <header class="space-y-1.5 border-b border-bambooLine/80 pb-4">
+            <h2 id="mc-reader-title-zh" class="font-hanzi text-2xl sm:text-3xl font-black text-inkCharcoal leading-snug">${esc(art.titleZh)}</h2>
+            ${CULTURE_STATE.showPinyin && art.titlePinyin ? `<div class="text-xs sm:text-sm font-semibold text-emerald-800">${esc(art.titlePinyin)}</div>` : ""}
+            <div class="text-base sm:text-lg font-extrabold text-lanternDark" data-keep-vi="true">${esc(art.titleVi)}</div>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed pl-3.5 border-l-4 border-amber-400 bg-paperWarm/50 py-2 pr-3 rounded-r-xl mt-2" ${zh ? "" : 'data-keep-vi="true"'}>
+              ${esc(zh ? art.leadZh : art.leadVi)}
+            </p>
+          </header>
+
+          <!-- Thanh công cụ luyện đọc hiểu -->
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-paperWarm/90 border border-bambooLine">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="window.toggleCulturePinyin()"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${CULTURE_STATE.showPinyin
+                  ? "bg-lanternRed text-white border-lanternDark shadow-sm"
+                  : "bg-white text-inkCharcoal border-bambooLine hover:bg-emerald-50"}">
+                🔤 ${CULTURE_STATE.showPinyin ? (zh ? "隐藏拼音" : "Ẩn Pinyin") : (zh ? "显示拼音" : "Hiện Pinyin")}
+              </button>
+              <button type="button" onclick="window.toggleCultureVi()"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${CULTURE_STATE.showVi
+                  ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                  : "bg-white text-inkCharcoal border-bambooLine hover:bg-amber-50"}">
+                🇻🇳 ${CULTURE_STATE.showVi ? (zh ? "隐藏越语译文" : "Ẩn Dịch Việt") : (zh ? "显示越语译文" : "Hiện Dịch Việt")}
+              </button>
+              <button type="button" onclick="window.speakCultureFullArticle()"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
+                🔊 ${zh ? "朗读全文" : "Nghe cả bài"}
+              </button>
+              <button type="button" onclick="window.stopCultureSpeech()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-bambooLine transition">
+                ⏹ ${zh ? "停止" : "Dừng"}
+              </button>
+            </div>
+            <div class="inline-flex items-center gap-1 bg-white rounded-xl border border-bambooLine p-0.5">
+              <button type="button" onclick="window.stepCultureFontSize(-1)" title="Cỡ chữ nhỏ hơn"
+                class="px-2.5 py-1 rounded-lg text-xs font-black text-inkCharcoal hover:bg-paperWarm">A-</button>
+              <button type="button" onclick="window.stepCultureFontSize(1)" title="Cỡ chữ lớn hơn"
+                class="px-2.5 py-1 rounded-lg text-xs font-black text-inkCharcoal hover:bg-paperWarm">A+</button>
+            </div>
+          </div>
+
+          <!-- Nội dung 3 đoạn văn song ngữ -->
+          <div class="space-y-3.5">${paragraphsHtml}</div>
+
+          <!-- Từ vựng văn hóa trọng tâm -->
+          ${vocabHtml ? `
+            <section class="space-y-2.5 pt-2">
+              <h3 class="text-sm sm:text-base font-black text-inkCharcoal flex items-center gap-2">
+                <span>🏷️</span>
+                <span>${zh ? "文化关键词（点击听发音）" : "Từ vựng văn hóa trọng tâm (bấm để nghe phát âm)"}</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${vocabHtml}</div>
+            </section>
+          ` : ""}
+
+          <!-- Góc nhìn văn hóa & HSK -->
+          ${noteText ? `
+            <aside class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-50/90 to-paperWarm border border-emerald-200/80 space-y-1.5">
+              <div class="text-xs sm:text-sm font-black text-lanternDark flex items-center gap-1.5">
+                <span>💡</span>
+                <span>${zh ? "文化延伸与 HSK 阅读提示" : "Góc nhìn văn hóa & Mở rộng đọc hiểu HSK"}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed" ${zh ? "" : 'data-keep-vi="true"'}>${esc(noteText)}</p>
+            </aside>
+          ` : ""}
+
+          <!-- Điều hướng bài trước / bài sau -->
+          <footer class="pt-3 border-t border-bambooLine flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            ${prevArt ? `
+              <button type="button" data-culture-id="${esc(prevArt.id)}" onclick="window.openCultureArticle(this.dataset.cultureId)"
+                class="px-4 py-2.5 rounded-2xl bg-white hover:bg-paperWarm border border-bambooLine text-left transition flex-1">
+                <div class="text-[10px] font-bold text-stone-500">← ${zh ? "上一篇" : "Bài trước"}</div>
+                <div class="text-xs font-black text-inkCharcoal truncate">${esc(prevArt.titleZh)} · ${esc(prevArt.titleVi)}</div>
+              </button>
+            ` : `<div class="hidden sm:block flex-1"></div>`}
+            ${nextArt ? `
+              <button type="button" data-culture-id="${esc(nextArt.id)}" onclick="window.openCultureArticle(this.dataset.cultureId)"
+                class="px-4 py-2.5 rounded-2xl bg-white hover:bg-paperWarm border border-bambooLine text-right transition flex-1">
+                <div class="text-[10px] font-bold text-stone-500">${zh ? "下一篇" : "Bài tiếp theo"} →</div>
+                <div class="text-xs font-black text-inkCharcoal truncate">${esc(nextArt.titleZh)} · ${esc(nextArt.titleVi)}</div>
+              </button>
+            ` : `<div class="hidden sm:block flex-1"></div>`}
+          </footer>
+        `;
+      }
+
+      window.openCultureArticle = function(id) {
+        if (!id) return;
+        stopReadingSpeech();
+        CULTURE_STATE.activeId = String(id);
+        renderCultureReaderModal();
+        const modal = document.getElementById("mc-culture-reader-modal");
+        const scrollBody = document.getElementById("mc-reader-scroll-body");
+        if (modal) modal.classList.remove("hidden");
+        if (scrollBody) scrollBody.scrollTop = 0;
+        document.body.style.overflow = "hidden";
+      };
+
+      window.closeCultureArticle = function() {
+        stopReadingSpeech();
+        CULTURE_STATE.activeId = null;
+        const modal = document.getElementById("mc-culture-reader-modal");
+        if (modal) modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      };
+
+      window.toggleCulturePinyin = function() {
+        CULTURE_STATE.showPinyin = !CULTURE_STATE.showPinyin;
+        renderCultureReaderModal();
+      };
+
+      window.toggleCultureVi = function() {
+        CULTURE_STATE.showVi = !CULTURE_STATE.showVi;
+        renderCultureReaderModal();
+      };
+
+      window.stepCultureFontSize = function(delta) {
+        CULTURE_STATE.fontScale = Math.max(0, Math.min(2, CULTURE_STATE.fontScale + Number(delta || 0)));
+        renderCultureReaderModal();
+      };
+
+      window.speakCultureParagraph = function(idx) {
+        const art = getArticles().find(a => a.id === CULTURE_STATE.activeId);
+        if (!art || !Array.isArray(art.paragraphs) || !art.paragraphs[idx]) return;
+        speakZhText(art.paragraphs[idx].zh, 0.9);
+      };
+
+      window.speakCultureFullArticle = function() {
+        const art = getArticles().find(a => a.id === CULTURE_STATE.activeId);
+        if (!art || !Array.isArray(art.paragraphs)) return;
+        const fullText = [art.titleZh, ...art.paragraphs.map(p => p.zh)].filter(Boolean).join("。");
+        speakZhText(fullText, 0.9);
+      };
+
+      window.stopCultureSpeech = stopReadingSpeech;
+
+      window.speakCultureWord = function(zhText) {
+        speakZhText(zhText, 0.88);
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && CULTURE_STATE.activeId) {
+          window.closeCultureArticle();
+        }
+      });
+
+      const origToggleLang = window.toggleSiteLanguageZh;
+      if (typeof origToggleLang === "function") {
+        window.toggleSiteLanguageZh = function() {
+          const res = origToggleLang.apply(this, arguments);
+          setTimeout(() => {
+            updateMainTabsUI();
+            if (CULTURE_STATE.mainTab === "culture") window.renderCultureMagazine();
+            if (CULTURE_STATE.activeId) renderCultureReaderModal();
+          }, 40);
+          return res;
+        };
+      }
+
+      function initCultureUI() {
+        updateMainTabsUI();
+        window.renderCultureMagazine();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initCultureUI);
+      } else {
+        initCultureUI();
       }
     })();
     </script>
