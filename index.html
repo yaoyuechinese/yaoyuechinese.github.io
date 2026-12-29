@@ -6806,10 +6806,10 @@
             : BASE_PUBLISHED_CSV;
 
           if (!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\//i.test(url)) return { level: tab.level, items: [] };
-          const res = await fetch(url, { cache: "no-store", redirect: "manual" });
-          if (res.type === "opaqueredirect" || res.status === 0) return { level: tab.level, items: [] };
+          const res = await fetch(url, { cache: "no-store", redirect: "follow" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
+          if (/^\s*(?:<!doctype\s+html|<html\b)/i.test(text)) return { level: tab.level, items: [] };
           return { level: tab.level, items: parseSheetLevelCSV(text, tab.level) };
         });
 
@@ -17331,10 +17331,11 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const gidPayloads = await Promise.all(gidsToCheck.map(async (gid) => {
           const url = `${basePub}?gid=${encodeURIComponent(gid)}&single=true&output=csv`;
           try {
-            const res = await fetch(url, { cache: "no-store", redirect: "manual" });
-          if (res.type === "opaqueredirect" || res.status === 0) return null;
+            const res = await fetch(url, { cache: "no-store", redirect: "follow" });
             if (!res.ok) return null;
-            return await res.text();
+            const text = await res.text();
+            if (/^\s*(?:<!doctype\s+html|<html\b)/i.test(text)) return null;
+            return text;
           } catch (innerErr) {
             return null;
           }
@@ -43246,12 +43247,19 @@ function ygSetSessionToken(tok) {
         const map = new Map();
         const isAnonId = (em) => /^u_[a-z0-9]{4,}$/i.test(String(em || "").trim());
         const realNameSet = new Set();
+        const anonMaxStreakByName = new Map();
         const collectRealNames = (arr) => {
           if (!Array.isArray(arr)) return;
           arr.forEach(p => {
             const em = String((p && p.email) || "").trim().toLowerCase();
             const nm = String((p && p.fullName) || "").trim().toLowerCase();
-            if (em && em.includes("@") && nm) realNameSet.add(nm);
+            if (!em || !nm) return;
+            if (em.includes("@")) {
+              realNameSet.add(nm);
+            } else if (isAnonId(em)) {
+              const st = Number(p.streak) || 0;
+              if (st > (anonMaxStreakByName.get(nm) || 0)) anonMaxStreakByName.set(nm, st);
+            }
           });
         };
         collectRealNames(state.profiles);
@@ -43301,6 +43309,13 @@ function ygSetSessionToken(tok) {
         if (Array.isArray(incomingList)) {
           incomingList.forEach(p => upsert(p, true));
         }
+        map.forEach(item => {
+          if (item && String(item.email || "").includes("@")) {
+            const nm = String(item.fullName || "").trim().toLowerCase();
+            const boost = anonMaxStreakByName.get(nm) || 0;
+            if (boost > (Number(item.streak) || 0)) item.streak = boost;
+          }
+        });
         const meProf = getLocalMeProfile();
         if (meProf) {
           const prevMe = map.get(meProf.email);
