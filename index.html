@@ -10984,28 +10984,100 @@
         return document.documentElement.getAttribute("data-site-lang") === "zh";
       }
 
-      // Tách Pinyin theo đúng số chữ Hán của từ (hỗ trợ cả dạng có dấu cách, gạch nối thành ngữ như "yìzhēn-jiànxiě", NFC/NFD, âm uốn lưỡi r)
-      function splitPinyinSyllables(pinyin, charCount) {
-        const clean = String(pinyin || "").normalize("NFC").split("|")[0].split("/")[0].replace(/[（(][^）)]*[）)]/g, "").trim();
+      // Chuẩn hóa chữ Hán & Pinyin cho bài Chọn Nét Thiếu:
+      // - Giữ nguyên phần từ tố / 词缀 chính (vd: "们（朋友们）" -> chữ chính "们" / "men", ví dụ "朋友们")
+      // - Bỏ nhãn từ loại trong ngoặc (vd: "称（动）", "一下儿（副）", "头 (名，量）")
+      // - Giữ chữ tùy chọn nằm giữa từ (vd: "有（一）些" -> "有一些" / "yǒu yì xiē")
+      // - Chuẩn hóa dấu thanh 3 breve (ă/ĕ/ĭ/ŏ/ŭ -> ǎ/ě/ǐ/ǒ/ǔ), xử lý "/" từ ly hợp & dấu "…"
+      function normalizeWordForMissingStroke(rawHanzi, rawPinyin) {
+        const BREVE_TO_CARON = {
+          "ă":"ǎ","ĕ":"ě","ĭ":"ǐ","ŏ":"ǒ","ŭ":"ǔ",
+          "Ă":"Ǎ","Ĕ":"Ě","Ĭ":"Ǐ","Ŏ":"Ǒ","Ŭ":"Ǔ"
+        };
+        const POS_TAG_RE = /^(?:[动名量副形介代连助叹数拟声词前缀后缀]+(?:[，,、/\s]+[动名量副形介代连助叹数拟声词前缀后缀]+)*)$/;
+
+        const hzPrimary = String(rawHanzi || "").split("|")[0].trim();
+        let py = String(rawPinyin || "").normalize("NFC").replace(/[ăĕĭŏŭĂĔĬŎŬ]/g, ch => BREVE_TO_CARON[ch] || ch);
+        py = py.split("|")[0].trim().replace(/^\/+|\/+$/g, "").trim();
+
+        let hzClean = hzPrimary;
+        let pyClean = py;
+        let usageExample = "";
+
+        // Phân biệt ngoặc tùy chọn nằm GIỮA từ (vd: 有（一）些, 有（一）点儿, 差（一）点儿)
+        // với ngoặc ở cuối/đầu dùng để ghi nhãn từ loại (动/名/量/副) hoặc ví dụ cách dùng 词缀 (朋友们/科学家)
+        if (/[\u4e00-\u9fff]\s*[（(][^）)]+[）)]\s*[\u4e00-\u9fff]/.test(hzPrimary)) {
+          hzClean = hzPrimary.replace(/[（()）]/g, "");
+          pyClean = py.replace(/[（()）]/g, " ");
+        } else {
+          const mNote = hzPrimary.match(/[（(]([^）)]+)[）)]/);
+          if (mNote) {
+            const inner = mNote[1].trim();
+            if (inner && !POS_TAG_RE.test(inner) && /[\u4e00-\u9fff]/.test(inner)) {
+              usageExample = inner;
+            }
+          }
+          hzClean = hzPrimary.replace(/[（(][^）)]*[）)]/g, "");
+          pyClean = py.replace(/[（(][^）)]*[）)]/g, "");
+        }
+
+        const chars = Array.from(hzClean).filter(c => /[\u4e00-\u9fff]/.test(c));
+        pyClean = pyClean.replace(/(?:\.\.\.|…)+/g, " ").trim();
+
+        if (pyClean.includes("/")) {
+          const firstSlashSeg = pyClean.split("/")[0].trim();
+          if ((/\s*\/\s*\/\s*|\s+\/\s+/.test(pyClean) && firstSlashSeg.includes(" ")) || chars.length <= 1) {
+            pyClean = firstSlashSeg;
+          } else {
+            // Từ ly hợp hoặc dấu phân cách âm tiết (vd: "gàn/huór", "kāi//yè")
+            pyClean = pyClean.replace(/\/+/g, " ").trim();
+          }
+        }
+
+        return { chars, pinyinClean: pyClean, usageExample };
+      }
+
+      // Tách Pinyin chính xác theo từng chữ Hán (chuẩn Maximum Onset, không cướp r/n/g sang ô trái, chỉ cho 'r' tại chữ '儿')
+      function splitPinyinSyllables(pinyin, charsOrCount) {
+        const isCharArr = Array.isArray(charsOrCount);
+        const chars = isCharArr ? charsOrCount : null;
+        const charCount = isCharArr ? chars.length : Math.max(0, Number(charsOrCount) || 0);
+        if (charCount === 0) return [];
+
+        const BREVE_TO_CARON = {
+          "ă":"ǎ","ĕ":"ě","ĭ":"ǐ","ŏ":"ǒ","ŭ":"ǔ",
+          "Ă":"Ǎ","Ĕ":"Ě","Ĭ":"Ǐ","Ŏ":"Ǒ","Ŭ":"Ǔ"
+        };
+        let clean = String(pinyin || "").normalize("NFC").replace(/[ăĕĭŏŭĂĔĬŎŬ]/g, ch => BREVE_TO_CARON[ch] || ch);
+        clean = clean.split("|")[0].trim().replace(/^\/+|\/+$/g, "").replace(/[（(][^）)]*[）)]/g, "").replace(/(?:\.\.\.|…)+/g, " ").trim();
+        if (clean.includes("/")) {
+          const firstSeg = clean.split("/")[0].trim();
+          clean = ((/\s*\/\s*\/\s*|\s+\/\s+/.test(clean) && firstSeg.includes(" ")) || charCount <= 1)
+            ? firstSeg
+            : clean.replace(/\/+/g, " ").trim();
+        }
         if (!clean) return Array(charCount).fill("");
-        const spaceParts = clean.split(/[\s'’‘·\-–—_,，、]+/).filter(Boolean);
-        if (spaceParts.length === charCount) return spaceParts;
         if (charCount === 1) return [clean];
 
         const stripMap = {
-          "ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
-          "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
-          "ū":"u","ú":"u","ǔ":"u","ù":"u","ǖ":"v","ǘ":"v","ǚ":"v","ǜ":"v","ü":"v"
+          "ā":"a","á":"a","ǎ":"a","à":"a","ă":"a",
+          "ē":"e","é":"e","ě":"e","è":"e","ĕ":"e",
+          "ī":"i","í":"i","ǐ":"i","ì":"i","ĭ":"i",
+          "ō":"o","ó":"o","ǒ":"o","ò":"o","ŏ":"o",
+          "ū":"u","ú":"u","ǔ":"u","ù":"u","ŭ":"u",
+          "ǖ":"v","ǘ":"v","ǚ":"v","ǜ":"v","ü":"v",
+          "ǹ":"n","ń":"n","ň":"n","ḿ":"m"
         };
+        const TONE_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜǹńňḿ]/gi;
         const VALID_SYLS = new Set([
-          "a","o","e","er","ai","ei","ao","ou","an","en","ang","eng",
+          "a","o","e","er","ai","ei","ao","ou","an","en","ang","eng","ng","n","m","hm","hng",
           "ba","bo","bai","bei","bao","ban","ben","bang","beng","bi","bie","biao","bian","bin","bing","bu",
           "pa","po","pai","pei","pao","pou","pan","pen","pang","peng","pi","pie","piao","pian","pin","ping","pu",
           "ma","mo","me","mai","mei","mao","mou","man","men","mang","meng","mi","mie","miao","miu","mian","min","ming","mu",
           "fa","fo","fei","fou","fan","fen","fang","feng","fu",
-          "da","de","dai","dei","dao","dou","dan","den","dang","deng","dong","di","dia","die","diao","diu","dian","ding","du","duo","dui","duan","dun",
+          "da","de","dai","dei","dao","dou","dan","den","dang","deng","dong","di","dia","die","diao","diu","dian","diang","ding","du","duo","dui","duan","dun",
           "ta","te","tai","tei","tao","tou","tan","tang","teng","tong","ti","tie","tiao","tian","ting","tu","tuo","tui","tuan","tun",
-          "na","ne","nai","nei","nao","nou","nan","nen","nang","neng","nong","ni","nie","niao","niu","nian","nin","niang","ning","nu","nuo","nuan","nv","nve","nue",
+          "na","ne","nai","nei","nao","nou","nan","nen","nang","neng","nong","ni","nie","niao","niu","nian","nin","niang","ning","nu","nuo","nuan","nun","nv","nve","nue",
           "la","le","lo","lai","lei","lao","lou","lan","lang","leng","long","li","lia","lie","liao","liu","lian","lin","liang","ling","lu","luo","luan","lun","lv","lve","lue",
           "ga","ge","gai","gei","gao","gou","gan","gen","gang","geng","gong","gu","gua","guo","guai","gui","guan","gun","guang",
           "ka","ke","kai","kei","kao","kou","kan","ken","kang","keng","kong","ku","kua","kuo","kuai","kui","kuan","kun","kuang",
@@ -11019,57 +11091,92 @@
           "re","ri","rao","rou","ran","ren","rang","reng","rong","ru","rua","ruo","rui","ruan","run",
           "za","ze","zi","zai","zei","zao","zou","zan","zen","zang","zeng","zong","zu","zuo","zui","zuan","zun",
           "ca","ce","ci","cai","cao","cou","can","cen","cang","ceng","cong","cu","cuo","cui","cuan","cun",
-          "sa","se","si","sai","sao","sou","san","sen","sang","seng","song","su","suo","sui","suan","sun",
+          "sa","se","si","sai","sei","sao","sou","san","sen","sang","seng","song","su","suo","sui","suan","sun",
           "yi","ya","yo","ye","yai","yao","you","yan","yin","yang","ying","yong","yu","yue","yuan","yun",
           "wa","wo","wai","wei","wan","wen","wang","weng","wu"
         ]);
 
-        // Hàm DP tách 1 đoạn viết liền thành đúng targetCnt âm tiết (hỗ trợ cả âm uốn lưỡi -r và đứng riêng r)
-        function splitChunk(chunkStr, targetCnt) {
+        const toAscii = (str) => Array.from(str).map(ch => stripMap[ch.toLowerCase()] || ch.toLowerCase()).join("");
+
+        function isSylForChar(asciiSub, chIdx) {
+          if (asciiSub === "r") {
+            return chars ? chars[chIdx] === "儿" : true;
+          }
+          if (VALID_SYLS.has(asciiSub)) return true;
+          // Chỉ cho phép âm tiết gắn đuôi -r khi KHÔNG có mảng chars (chế độ cũ) và không còn cách tách chuẩn hơn
+          if (!chars && asciiSub.length >= 2 && asciiSub.endsWith("r") && VALID_SYLS.has(asciiSub.slice(0, -1))) {
+            return true;
+          }
+          return false;
+        }
+
+        // DP có tính điểm phạt theo quy tắc Maximum Onset (không cướp phụ âm n/g/r của âm tiết đứng sau)
+        function splitChunk(chunkStr, startCharIdx, targetCnt) {
           const rawChars = Array.from(chunkStr);
-          const ascii = rawChars.map(ch => stripMap[ch.toLowerCase()] || ch.toLowerCase()).join("");
+          const ascii = toAscii(chunkStr);
           const n = ascii.length;
           const memo = {};
-          function isSyl(s) {
-            if (VALID_SYLS.has(s)) return true;
-            if (s === "r") return true;
-            if (s.length >= 2 && s.endsWith("r") && VALID_SYLS.has(s.slice(0, -1))) return true;
-            return false;
-          }
-          function dp(pos, rem) {
-            const key = pos + ":" + rem;
+
+          function dp(pos, offset, prevEndedCoda) {
+            const key = pos + ":" + offset + ":" + (prevEndedCoda ? 1 : 0);
             if (key in memo) return memo[key];
-            if (rem === 0) return pos === n ? [] : null;
+            if (offset === targetCnt) return pos === n ? { cost: 0, list: [] } : null;
             if (pos >= n) return null;
-            for (let len = Math.min(7, n - pos); len >= 1; len--) {
+
+            let best = null;
+            const chIdx = startCharIdx + offset;
+            const maxLen = Math.min(6, n - pos);
+            for (let len = 1; len <= maxLen; len++) {
               const sub = ascii.slice(pos, pos + len);
-              if (isSyl(sub)) {
-                const rest = dp(pos + len, rem - 1);
-                if (rest !== null) {
-                  memo[key] = [rawChars.slice(pos, pos + len).join(""), ...rest];
-                  return memo[key];
+              if (!isSylForChar(sub, chIdx)) continue;
+              const rawSub = rawChars.slice(pos, pos + len).join("");
+
+              let pen = 0;
+              // Phạt nặng (+100) nếu âm tiết trước kết thúc bằng n/ng và âm tiết sau mở bằng nguyên âm (tránh cướp n/g như kěn+éng, yáng+é)
+              if (prevEndedCoda && /^[aeiouv]/.test(sub)) pen += 100;
+              // Phạt nặng (+120) nếu ở chế độ không có mảng chars mà dùng đuôi -r giả
+              if (!chars && (sub === "r" || (sub.length >= 2 && sub.endsWith("r") && sub !== "er"))) pen += 120;
+              // Phạt (+50) nếu 1 âm tiết chứa >1 dấu thanh
+              const toneMatches = rawSub.match(TONE_RE);
+              if (toneMatches && toneMatches.length > 1) pen += 50;
+
+              const endedCoda = sub.endsWith("n") || sub.endsWith("ng");
+              const rest = dp(pos + len, offset + 1, endedCoda);
+              if (rest !== null) {
+                const totalCost = pen + rest.cost;
+                if (best === null || totalCost < best.cost || (totalCost === best.cost && len > best.firstLen)) {
+                  best = { cost: totalCost, firstLen: len, list: [rawSub, ...rest.list] };
                 }
               }
             }
-            memo[key] = null;
-            return null;
+            memo[key] = best ? { cost: best.cost, list: best.list } : null;
+            return memo[key];
           }
-          return dp(0, targetCnt);
+
+          const ans = dp(0, 0, false);
+          return ans ? ans.list : null;
         }
 
-        // Ưu tiên tách tôn trọng dấu cách / gạch nối (vd: "yìzhēn-jiànxiě" -> 2 cụm, mỗi cụm 2 âm tiết)
+        const spaceParts = clean.split(/[\s'’‘·\-–—_,，、]+/).filter(Boolean);
+        if (spaceParts.length === charCount) {
+          const allValid = spaceParts.every((p, idx) => isSylForChar(toAscii(p), idx));
+          if (allValid) return spaceParts;
+        }
+
+        // Ưu tiên tách tôn trọng dấu cách / dấu cách âm ' / gạch nối thành ngữ (vd: "yìzhēn-jiànxiě", "xīn'ān-lǐdé")
         if (spaceParts.length > 1 && spaceParts.length < charCount) {
           const chunkMemo = {};
-          function splitGroups(gIdx, rem) {
-            const k = gIdx + ":" + rem;
+          function splitGroups(gIdx, charPos) {
+            const k = gIdx + ":" + charPos;
             if (k in chunkMemo) return chunkMemo[k];
+            const rem = charCount - charPos;
             if (gIdx === spaceParts.length) return rem === 0 ? [] : null;
             const leftGroups = spaceParts.length - gIdx - 1;
             const maxTake = rem - leftGroups;
             for (let take = 1; take <= maxTake; take++) {
-              const partRes = splitChunk(spaceParts[gIdx], take);
+              const partRes = splitChunk(spaceParts[gIdx], charPos, take);
               if (partRes) {
-                const rest = splitGroups(gIdx + 1, rem - take);
+                const rest = splitGroups(gIdx + 1, charPos + take);
                 if (rest) {
                   chunkMemo[k] = [...partRes, ...rest];
                   return chunkMemo[k];
@@ -11079,12 +11186,12 @@
             chunkMemo[k] = null;
             return null;
           }
-          const grpRes = splitGroups(0, charCount);
+          const grpRes = splitGroups(0, 0);
           if (grpRes && grpRes.length === charCount) return grpRes;
         }
 
         const joined = clean.replace(/[\s'’‘·\-–—_,，、]+/g, "");
-        const splitRes = splitChunk(joined, charCount);
+        const splitRes = splitChunk(joined, 0, charCount);
         if (splitRes && splitRes.length === charCount) return splitRes;
 
         // Fallback gọn đẹp: 1 thanh Pinyin duy nhất trải ngang toàn bộ từ (không dồn lệch vào ô đầu)
@@ -11122,7 +11229,8 @@
       function analyzeWord(wordObj, rng) {
         if (!wordObj) return null;
         const rawHz = String(wordObj.primaryHanzi || wordObj.hanzi || "").trim();
-        const chars = Array.from(rawHz).filter(c => /[\u4e00-\u9fff]/.test(c));
+        const norm = normalizeWordForMissingStroke(rawHz, wordObj.pinyin || "");
+        const chars = norm.chars;
         if (chars.length === 0 || chars.length > 4) return null;
 
         let chosenIdx = -1;
@@ -11140,15 +11248,16 @@
         if (!partTuple) return null;
 
         const [keep, miss, layout] = partTuple;
-        const syllables = splitPinyinSyllables(wordObj.pinyin || "", chars.length);
+        const syllables = splitPinyinSyllables(norm.pinyinClean, chars);
         const spanAllPy = syllables.filter(Boolean).length === 1 && chars.length > 1;
         return {
           wordId: wordObj.id || "",
           hanzi: chars.join(""),
+          usageExample: norm.usageExample || "",
           chars,
           syllables,
           spanAllPy,
-          pinyin: String(wordObj.pinyin || "").split("|")[0].trim(),
+          pinyin: norm.pinyinClean || String(wordObj.pinyin || "").split("|")[0].trim(),
           meaning: String(wordObj.meaning || "").trim(),
           level: wordObj.level || "HSK 1",
           charIdx: chosenIdx,
@@ -11166,11 +11275,14 @@
         const seen = new Set();
         const pushIfValid = (w) => {
           const hz = String((w && (w.primaryHanzi || w.hanzi)) || "").trim();
-          if (!hz || seen.has(hz)) return;
-          const chars = Array.from(hz).filter(c => /[\u4e00-\u9fff]/.test(c));
+          if (!hz) return;
+          const norm = normalizeWordForMissingStroke(hz, (w && w.pinyin) || "");
+          const chars = norm.chars;
+          const key = chars.join("");
+          if (!key || seen.has(key)) return;
           if (chars.length === 0 || chars.length > 4) return;
           if (!chars.some(c => Boolean(CHAR_PARTS[c]))) return;
-          seen.add(hz);
+          seen.add(key);
           list.push(w);
         };
         if (Array.isArray(vocabPool)) vocabPool.forEach(pushIfValid);
@@ -11295,22 +11407,31 @@
         }).join("");
 
         const fullHeader = q.spanAllPy ? `<div class="tzg-py-full">${escapeHtml(q.pinyin)}</div>` : "";
-        return `<div class="tzg-word ${sizeCls}">${fullHeader}<div class="tzg-row">${cellsHtml}</div></div>`;
+        const maskedUsage = q.usageExample
+          ? (revealed ? q.usageExample : q.usageExample.split(q.targetChar).join("□"))
+          : "";
+        const usageNoteHtml = maskedUsage
+          ? `<div class="text-[11px] font-bold text-stone-500 bg-sky-50/70 border-t border-sky-200/80 px-2 py-0.5 text-center font-hanzi">例：${escapeHtml(maskedUsage)}</div>`
+          : "";
+        return `<div class="tzg-word ${sizeCls}">${fullHeader}<div class="tzg-row">${cellsHtml}</div>${usageNoteHtml}</div>`;
       }
 
       function formatExplain(q) {
         const zh = isZhUi();
         const pName = q.partInfo ? (zh ? `（${q.partInfo.zh}）` : ` (${q.partInfo.vi})`) : "";
+        const usageSuffix = q.usageExample ? `（例：${escapeHtml(q.usageExample)}）` : "";
         if (zh) {
-          return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} · <b>${escapeHtml(q.hanzi)}</b> (${escapeHtml(q.pinyin)})`;
+          return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} · <b>${escapeHtml(q.hanzi)}</b>${usageSuffix} (${escapeHtml(q.pinyin)})`;
         }
-        return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} → <b>${escapeHtml(q.hanzi)}</b> (${escapeHtml(q.pinyin)}): ${escapeHtml(q.meaning)}`;
+        return `<b>${escapeHtml(q.targetChar)}</b> = <span class="font-hanzi font-black">${escapeHtml(q.keep)}</span> + <span class="font-hanzi font-black text-emerald-700">${escapeHtml(q.miss)}</span>${escapeHtml(pName)} → <b>${escapeHtml(q.hanzi)}</b>${usageSuffix} (${escapeHtml(q.pinyin)}): ${escapeHtml(q.meaning)}`;
       }
 
       return {
         CHAR_PARTS,
         PART_NAMES,
         CURATED_WORDS,
+        normalizeWordForMissingStroke,
+        splitPinyinSyllables,
         analyzeWord,
         buildQuestion,
         buildHsk30Set,
@@ -18250,14 +18371,20 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return cleanedLines.join("\n");
     }
 
-        function splitTwoSyllablePinyin(pyRaw) {
+    function splitTwoSyllablePinyin(pyRaw) {
       const clean = String(pyRaw || "").trim();
+      if (!clean) return ["", ""];
+      if (window.MissingStrokeEngine && typeof window.MissingStrokeEngine.splitPinyinSyllables === "function") {
+        const parts = window.MissingStrokeEngine.splitPinyinSyllables(clean, 2);
+        if (Array.isArray(parts) && parts.length === 2 && parts[0] && parts[1]) {
+          return [parts[0], parts[1]];
+        }
+      }
       if (clean.includes(" ")) {
         const parts = clean.split(/\s+/);
         return [parts[0] || "", parts.slice(1).join(" ") || ""];
       }
-      // Split 2-syllable joined pinyin like "xiězì", "zhèyàng", "fángjiān", "xiǎoshí", "méiyǒu", "shénme"
-      const m = clean.match(/^([bcdfghjklmnpqrstwxyz]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng|n|r)?)([bcdfghjklmnpqrstwxyz]+[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+.*)$/i);
+      const m = clean.match(/^([bcdfghjklmnpqrstwxyz]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng|n|r)?)([bcdfghjklmnpqrstwxyz]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+.*)$/i);
       if (m) return [m[1], m[2]];
       return [clean, ""];
     }
