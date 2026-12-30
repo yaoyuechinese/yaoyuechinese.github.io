@@ -1839,8 +1839,8 @@
         <!-- Tài khoản Người dùng / Đăng nhập - Đăng ký -->
         <button onclick="openAuthModal()" id="header-auth-btn"
           class="flex items-center gap-1.5 bg-black/35 hover:bg-black/55 border border-amber-300/60 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-amber-200 transition shadow-sm whitespace-nowrap shrink-0"
-          title="Hồ sơ cá nhân, điểm XP & đăng xuất">
-          <i class="fa-solid fa-user-circle text-amber-300"></i>
+          title="Hồ sơ cá nhân, nhân vật thi nhân, điểm XP & đăng xuất">
+          <span id="header-user-avatar-slot" class="inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-user-circle text-amber-300"></i></span>
           <span id="header-user-label" class="max-w-[120px] truncate">Đăng nhập / Đăng ký</span>
         </button>
 
@@ -4276,6 +4276,16 @@
               <button type="button" onclick="toggleMemberHskCertEditor()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-bambooLine text-[10px] font-extrabold text-lanternDark cursor-pointer">✏️ Cập nhật</button>
             </div>
             <div id="member-hsk-cert-editor" class="hidden pt-1 space-y-1.5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 mt-1 border-t border-dashed border-bambooLine/80">
+              <div class="flex items-center gap-2">
+                <span id="member-profile-char-avatar" class="inline-flex items-center justify-center shrink-0"></span>
+                <span>🎭 Nhân vật hoạt cảnh: <b id="member-profile-character" class="text-emerald-800">Nam Thi Sĩ (书生)</b></span>
+              </div>
+              <button type="button" onclick="closeAuthModal(); openCharacterSelectModal({ mode: 'switch' });"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-[10.5px] font-extrabold text-amber-950 cursor-pointer transition">
+                🔄 Đổi nhân vật
+              </button>
+            </div>
             <div>🐉 Kinh nghiệm đám mây: <b id="member-profile-xp" class="text-lanternRed">0 XP</b></div>
           </div>
         </div>
@@ -4362,6 +4372,83 @@
         </div>
       </div>
       </div><!-- /tp-form-single -->
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHỌN NHÂN VẬT THI NHÂN (NAM THI SĨ / NỮ THI NHÂN) ==================== -->
+  <div id="character-select-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-paperBase border-2 border-amber-400/80 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in my-auto">
+      <div class="bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#0f3d3e] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-amber-300/40">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🏮</span>
+            <h3 id="char-modal-title" class="font-extrabold text-base sm:text-lg text-amber-200 leading-tight" data-keep-vi="true">Chọn Hình Tượng Thi Nhân Đồng Hành</h3>
+          </div>
+          <p id="char-modal-subtitle" class="text-[11px] sm:text-xs text-emerald-100/90 mt-0.5" data-keep-vi="true">
+            Nhân vật bạn chọn sẽ xuất hiện xuyên suốt hoạt cảnh 4 mùa, hồ sơ cá nhân và khung chat cùng Diệu Diệu (có thể đổi lại bất cứ lúc nào).
+          </p>
+        </div>
+        <button id="char-modal-close-btn" type="button" onclick="closeCharacterSelectModal(true)"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-amber-100 flex items-center justify-center shrink-0 cursor-pointer transition"
+          title="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Thẻ Nam Thi Sĩ -->
+          <button type="button" id="char-card-male" onclick="previewSelectScholarCharacter('male')"
+            class="group relative text-left rounded-2xl border-2 border-bambooLine bg-white hover:border-amber-400 p-3 transition shadow-sm cursor-pointer flex flex-col gap-2.5 focus:outline-none">
+            <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-emerald-900/40 aspect-[16/11] w-full">
+              <canvas id="char-preview-canvas-male" width="320" height="220" class="w-full h-full block"></canvas>
+              <span id="char-badge-male" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">✓ Đang chọn</span>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm sm:text-base text-inkCharcoal flex items-center gap-1.5" data-keep-vi="true">
+                  <span id="char-card-male-title">Nam Thi Sĩ</span>
+                  <span class="text-xs font-serif text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">书生</span>
+                </div>
+                <p id="char-card-male-desc" class="text-[11px] text-stone-600 mt-1 leading-relaxed" data-keep-vi="true">
+                  Búi tóc ngọc quan, trâm ngọc ngang, trường bào Hán phục mực lam phóng khoáng, tay cầm quạt xếp thưởng trà ngâm thơ.
+                </p>
+              </div>
+            </div>
+          </button>
+
+          <!-- Thẻ Nữ Thi Nhân -->
+          <button type="button" id="char-card-female" onclick="previewSelectScholarCharacter('female')"
+            class="group relative text-left rounded-2xl border-2 border-bambooLine bg-white hover:border-rose-400 p-3 transition shadow-sm cursor-pointer flex flex-col gap-2.5 focus:outline-none">
+            <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-rose-900/40 aspect-[16/11] w-full">
+              <canvas id="char-preview-canvas-female" width="320" height="220" class="w-full h-full block"></canvas>
+              <span id="char-badge-female" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-rose-400 text-white text-[10px] font-black shadow">✓ Đang chọn</span>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm sm:text-base text-inkCharcoal flex items-center gap-1.5" data-keep-vi="true">
+                  <span id="char-card-female-title">Nữ Thi Nhân</span>
+                  <span class="text-xs font-serif text-rose-800 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-md">才女</span>
+                </div>
+                <p id="char-card-female-desc" class="text-[11px] text-stone-600 mt-1 leading-relaxed" data-keep-vi="true">
+                  Tóc búi phi tiên kèm suối tóc dài bay gió, trâm hoa bộ dao rủ nhẹ, dải lụa phi bạch uyển chuyển, tay cầm quạt tròn lụa.
+                </p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-bambooLine/70">
+          <button id="char-modal-later-btn" type="button" onclick="closeCharacterSelectModal(true)"
+            class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-xs cursor-pointer transition" data-keep-vi="true">
+            Để sau
+          </button>
+          <button id="char-modal-confirm-btn" type="button" onclick="confirmScholarCharacterSelection()"
+            class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#059669] to-[#047857] hover:from-[#047857] hover:to-[#065f46] text-white font-black text-xs sm:text-sm shadow-md cursor-pointer transition flex items-center justify-center gap-2" data-keep-vi="true">
+            <span>✨ Xác nhận nhân vật & Bắt đầu học</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -22089,6 +22176,12 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           }
         }, 1600);
       }
+      // Tài khoản cũ đã đăng nhập sẵn từ trước nhưng chưa từng chọn nhân vật -> hiện bảng chọn 1 lần
+      if (currentAuthUser && currentAuthUser.email && typeof maybePromptCharacterSelection === "function") {
+        setTimeout(() => {
+          maybePromptCharacterSelection(false);
+        }, 700);
+      }
     }
 
     function updateServerBadgeUI() {
@@ -22212,6 +22305,10 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           lbl.textContent = `${roleTag}${currentAuthUser.fullName}`;
           btn.className = "flex items-center gap-1.5 bg-emerald-800/70 hover:bg-emerald-800 border border-amber-300/70 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-200 transition shadow-sm";
         }
+        const avatarSlot = document.getElementById("header-user-avatar-slot");
+        if (avatarSlot && typeof renderScholarMiniAvatarSvg === "function") {
+          avatarSlot.innerHTML = renderScholarMiniAvatarSvg(getActiveScholarCharacter(), 20);
+        }
         rebuildFiltersAndRender();
         renderExamIndexGrid();
         selectLearningTrack('hub');
@@ -22220,14 +22317,22 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.onEnterHome === "function") {
           window.YaoYueHonorBoard.onEnterHome();
         }
-        const startedTour = (window.YaoYueTour && typeof window.YaoYueTour.maybeAutoStart === "function")
-          ? window.YaoYueTour.maybeAutoStart()
-          : false;
-        if (!startedTour && typeof maybeShowDailyBeeWelcome === "function") maybeShowDailyBeeWelcome();
+        const charModalOpen = Boolean(document.getElementById("character-select-modal") && !document.getElementById("character-select-modal").classList.contains("hidden"));
+        const willPromptChar = !charModalOpen && typeof shouldPromptCharacterSelectionNow === "function" && shouldPromptCharacterSelectionNow();
+        if (!charModalOpen && !willPromptChar) {
+          const startedTour = (window.YaoYueTour && typeof window.YaoYueTour.maybeAutoStart === "function")
+            ? window.YaoYueTour.maybeAutoStart()
+            : false;
+          if (!startedTour && typeof maybeShowDailyBeeWelcome === "function") maybeShowDailyBeeWelcome();
+        }
       } else {
         if (window.YaoYueTour && typeof window.YaoYueTour.close === "function") window.YaoYueTour.close(false);
         if (landing) landing.classList.remove("hidden");
         if (appShell) appShell.classList.add("hidden");
+        const avatarSlot = document.getElementById("header-user-avatar-slot");
+        if (avatarSlot) {
+          avatarSlot.innerHTML = '<i class="fa-solid fa-user-circle text-amber-300"></i>';
+        }
         if (lbl && btn) {
           lbl.textContent = "Đăng nhập / Đăng ký";
           btn.className = "flex items-center gap-1.5 bg-black/35 hover:bg-black/55 border border-amber-300/60 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-200 transition shadow-sm";
@@ -22261,6 +22366,20 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         const certEd = document.getElementById("member-hsk-cert-editor");
         if (certEd) certEd.classList.add("hidden");
         document.getElementById("member-profile-xp").textContent = `${userProgress.xp} XP (${userProgress.masteredIds.length} từ đã thuộc)`;
+        const charLblEl = document.getElementById("member-profile-character");
+        const charAvEl = document.getElementById("member-profile-char-avatar");
+        if (typeof getActiveScholarCharacter === "function") {
+          const curCh = getActiveScholarCharacter();
+          let isZhMem = false;
+          try { isZhMem = localStorage.getItem("yaoguang_site_lang_v1") === "zh"; } catch (e) {}
+          if (charLblEl && typeof getScholarCharacterLabel === "function") {
+            charLblEl.textContent = getScholarCharacterLabel(curCh, isZhMem);
+            charLblEl.className = curCh === "female" ? "text-rose-700" : "text-emerald-800";
+          }
+          if (charAvEl && typeof renderScholarMiniAvatarSvg === "function") {
+            charAvEl.innerHTML = renderScholarMiniAvatarSvg(curCh, 24);
+          }
+        }
 
                 const adminBtn = document.getElementById("member-open-admin-btn");
                 if (adminBtn) adminBtn.classList.toggle("hidden", !(typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()));
@@ -22854,6 +22973,13 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
               ...srvProg.unlockedHskLevels
             ]));
           }
+          if (srvProg.scholarCharacter === "male" || srvProg.scholarCharacter === "female") {
+            userProgress.scholarCharacter = srvProg.scholarCharacter;
+            currentAuthUser.scholarCharacter = srvProg.scholarCharacter;
+            if (typeof writeStoredScholarCharacterForEmail === "function") {
+              writeStoredScholarCharacterForEmail(email, srvProg.scholarCharacter);
+            }
+          }
         }
         if (resolvedLevel) userProgress.currentLevel = resolvedLevel;
         if (resolvedLevelUpdatedAt) userProgress.levelUpdatedAt = resolvedLevelUpdatedAt;
@@ -22878,6 +23004,9 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         closeAuthModal();
         selectLearningTrack("hub");
         showToast(`🏮 Xin chào ${currentAuthUser.fullName}!`, "lantern");
+        if (typeof maybePromptCharacterSelection === "function") {
+          setTimeout(() => maybePromptCharacterSelection(false), 320);
+        }
         if (window.AccessCtrl && typeof window.AccessCtrl.loadMyAccess === "function") {
           window.AccessCtrl.loadMyAccess(true);
         }
@@ -23109,6 +23238,16 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         } else {
           showToast(zh ? `✨ 欢迎 ${fullName} 加入耀越中文！` : `✨ Chào mừng ${fullName} đã tham gia YaoYue Chinese!`, "lantern");
         }
+        // Mở ngay giao diện Chọn Nhân Vật Thi Nhân (gợi ý sẵn theo giới tính vừa đăng ký) trước khi chính thức vào học
+        if (typeof openCharacterSelectModal === "function") {
+          setTimeout(() => {
+            openCharacterSelectModal({
+              mode: "onboarding",
+              suggested: gender === "女" ? "female" : "male",
+              isNewRegistration: true
+            });
+          }, 260);
+        }
       })();
     }
 
@@ -23160,6 +23299,17 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             userProgress.studyDays = res.progress.studyDays || userProgress.studyDays;
             if (res.progress.streak) userProgress.streak = res.progress.streak;
             userProgress.xp = Math.max(Number(userProgress.xp) || 0, Number(res.progress.xp) || 0);
+            if (!userProgress.scholarCharacter && (res.progress.scholarCharacter === "male" || res.progress.scholarCharacter === "female")) {
+              userProgress.scholarCharacter = res.progress.scholarCharacter;
+              if (currentAuthUser) currentAuthUser.scholarCharacter = res.progress.scholarCharacter;
+              if (typeof writeStoredScholarCharacterForEmail === "function" && currentAuthUser && currentAuthUser.email) {
+                writeStoredScholarCharacterForEmail(currentAuthUser.email, res.progress.scholarCharacter);
+              }
+              const avatarSlot = document.getElementById("header-user-avatar-slot");
+              if (avatarSlot && typeof renderScholarMiniAvatarSvg === "function") {
+                avatarSlot.innerHTML = renderScholarMiniAvatarSvg(res.progress.scholarCharacter, 20);
+              }
+            }
             try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(userProgress)); } catch (e) {}
             refreshStreakState();
             if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
@@ -23168,6 +23318,651 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         }
       } catch (e) {}
     }
+
+    // ==================== HỆ THỐNG CHỌN NHÂN VẬT THI NHÂN (NAM THI SĨ / NỮ THI NHÂN) ====================
+    const SCHOLAR_CHAR_STORAGE_KEY = "yaoguang_scholar_char_v1";
+    let __charSelectDraft = "male";
+    let __charSelectMode = "switch";
+    let __charPreviewRaf = 0;
+
+    function readStoredScholarCharacterForEmail(email) {
+      const em = String(email || "").trim().toLowerCase();
+      if (!em) return "";
+      try {
+        const map = JSON.parse(localStorage.getItem(SCHOLAR_CHAR_STORAGE_KEY) || "{}");
+        const val = map && map[em];
+        return (val === "male" || val === "female") ? val : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function writeStoredScholarCharacterForEmail(email, charType) {
+      const em = String(email || "").trim().toLowerCase();
+      if (!em || (charType !== "male" && charType !== "female")) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(SCHOLAR_CHAR_STORAGE_KEY) || "{}");
+        map[em] = charType;
+        localStorage.setItem(SCHOLAR_CHAR_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function hasExplicitScholarCharacter() {
+      if (typeof userProgress !== "undefined" && userProgress && (userProgress.scholarCharacter === "male" || userProgress.scholarCharacter === "female")) {
+        return true;
+      }
+      if (typeof currentAuthUser !== "undefined" && currentAuthUser) {
+        if (currentAuthUser.scholarCharacter === "male" || currentAuthUser.scholarCharacter === "female") return true;
+        if (currentAuthUser.email && readStoredScholarCharacterForEmail(currentAuthUser.email)) return true;
+      }
+      return false;
+    }
+
+    function getActiveScholarCharacter() {
+      if (typeof userProgress !== "undefined" && userProgress && (userProgress.scholarCharacter === "male" || userProgress.scholarCharacter === "female")) {
+        return userProgress.scholarCharacter;
+      }
+      if (typeof currentAuthUser !== "undefined" && currentAuthUser) {
+        if (currentAuthUser.scholarCharacter === "male" || currentAuthUser.scholarCharacter === "female") {
+          return currentAuthUser.scholarCharacter;
+        }
+        const stored = currentAuthUser.email ? readStoredScholarCharacterForEmail(currentAuthUser.email) : "";
+        if (stored) return stored;
+        if (String(currentAuthUser.gender || "").trim() === "女") return "female";
+      }
+      return "male";
+    }
+
+    function getScholarCharacterLabel(charType, zh = false) {
+      if (charType === "female") return zh ? "女才女 (Nữ Thi Nhân)" : "Nữ Thi Nhân (才女)";
+      return zh ? "男书生 (Nam Thi Sĩ)" : "Nam Thi Sĩ (书生)";
+    }
+
+    function renderScholarMiniAvatarSvg(charType, sizePx = 22) {
+      const sz = Math.max(16, Math.min(48, Number(sizePx) || 22));
+      if (charType === "female") {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="block rounded-full">
+          <circle cx="20" cy="20" r="19" fill="#2e133b" stroke="#fda4af" stroke-width="1.6"/>
+          <circle cx="20" cy="14" r="12" fill="#4c1d45" opacity="0.55"/>
+          <path d="M9 36 C10 27, 15 24, 20 24 C25 24, 30 27, 31 36 Z" fill="#881337"/>
+          <path d="M13 28 Q20 31 27 28" stroke="#fbcfe8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M12 19 C11 26, 12 31, 14 34 M28 19 C29 26, 28 31, 26 34" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <circle cx="15" cy="11.5" r="3.4" fill="#0f172a"/>
+          <circle cx="25" cy="11.5" r="3.4" fill="#0f172a"/>
+          <circle cx="20" cy="17.5" r="6.4" fill="#fde6d5"/>
+          <path d="M13.6 17 C14 11.5, 26 11.5, 26.4 17 C24.5 14, 15.5 14, 13.6 17 Z" fill="#0f172a"/>
+          <line x1="11.5" y1="10.8" x2="28.5" y2="12.2" stroke="#fde047" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="20" cy="11.2" r="2.1" fill="#fb7185"/>
+          <circle cx="27.8" cy="15.2" r="1.2" fill="#fef08a"/>
+          <circle cx="17.8" cy="17.8" r="0.85" fill="#1e293b"/>
+          <circle cx="22.2" cy="17.8" r="0.85" fill="#1e293b"/>
+          <path d="M18.6 20.6 Q20 21.7 21.4 20.6" stroke="#e11d48" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="block rounded-full">
+        <circle cx="20" cy="20" r="19" fill="#063b33" stroke="#fcd34d" stroke-width="1.6"/>
+        <circle cx="20" cy="14" r="12" fill="#065f46" opacity="0.55"/>
+        <path d="M8 36 C10 26.5, 14.5 24, 20 24 C25.5 24, 30 26.5, 32 36 Z" fill="#0f2f38"/>
+        <path d="M15 25 L20 31 L25 25" stroke="#fde68a" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="20" cy="10.2" r="3.4" fill="#0f172a"/>
+        <rect x="17.2" y="10.6" width="5.6" height="2.2" rx="1" fill="#fbbf24"/>
+        <line x1="13" y1="10.4" x2="27" y2="10.4" stroke="#fde047" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="20" cy="17.8" r="6.5" fill="#fde6d5"/>
+        <path d="M13.5 17 C14 11.8, 26 11.8, 26.5 17 C24.5 14.2, 15.5 14.2, 13.5 17 Z" fill="#0f172a"/>
+        <circle cx="17.7" cy="18" r="0.9" fill="#1e293b"/>
+        <circle cx="22.3" cy="18" r="0.9" fill="#1e293b"/>
+        <path d="M18.6 20.8 Q20 21.8 21.4 20.8" stroke="#92400e" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function shouldPromptCharacterSelectionNow() {
+      if (typeof currentAuthUser === "undefined" || !currentAuthUser || !currentAuthUser.email) return false;
+      if (hasExplicitScholarCharacter()) return false;
+      try {
+        const em = String(currentAuthUser.email).trim().toLowerCase();
+        if (sessionStorage.getItem("yaoguang_char_prompt_dismissed_" + em) === "1") return false;
+      } catch (e) {}
+      return true;
+    }
+
+    function drawScholarPreviewCardCanvas(canvasId, isFemale, t) {
+      const cv = document.getElementById(canvasId);
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      const w = cv.width;
+      const h = cv.height;
+      const breeze = Math.sin(t * 1.35);
+
+      // Nền đêm sơn thủy đặc trưng YaoYue
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      if (isFemale) {
+        sky.addColorStop(0, "#120c24");
+        sky.addColorStop(0.55, "#231438");
+        sky.addColorStop(1, "#0f172a");
+      } else {
+        sky.addColorStop(0, "#041c24");
+        sky.addColorStop(0.55, "#063434");
+        sky.addColorStop(1, "#031518");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Trăng tròn phát sáng nhẹ phía sau
+      const moonX = isFemale ? w * 0.72 : w * 0.28;
+      const moonY = h * 0.28;
+      const glow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 68);
+      glow.addColorStop(0, isFemale ? "rgba(254, 240, 138, 0.45)" : "rgba(254, 249, 195, 0.42)");
+      glow.addColorStop(0.5, isFemale ? "rgba(244, 114, 182, 0.14)" : "rgba(52, 211, 153, 0.14)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dãy núi xa mờ
+      ctx.fillStyle = isFemale ? "rgba(49, 25, 66, 0.65)" : "rgba(6, 52, 46, 0.7)";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h * 0.68);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.5, w * 0.52, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.46, w, h * 0.64);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cành tùng / cành mai góc trên
+      ctx.save();
+      ctx.strokeStyle = "#081218";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.22);
+      ctx.quadraticCurveTo(w * 0.16, h * 0.18 + breeze * 2, w * 0.3, h * 0.27 + breeze * 3);
+      ctx.stroke();
+      if (isFemale) {
+        [[w * 0.12, h * 0.18], [w * 0.2, h * 0.21], [w * 0.27, h * 0.26], [w * 0.16, h * 0.24]].forEach(([px, py]) => {
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.arc(px, py + breeze * 1.8, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffe4e6";
+          ctx.beginPath();
+          ctx.arc(px - 0.7, py - 0.7 + breeze * 1.8, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        [[w * 0.14, h * 0.18, 22, 6], [w * 0.25, h * 0.24, 20, 5.5]].forEach(([px, py, rx, ry]) => {
+          ctx.fillStyle = "rgba(3, 35, 28, 0.92)";
+          ctx.beginPath();
+          ctx.ellipse(px, py + breeze * 2, rx, ry, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+
+      // Mỏm đá sơn thủy phía dưới
+      ctx.fillStyle = isFemale ? "#150e24" : "#03221d";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.quadraticCurveTo(w * 0.18, h * 0.76, w * 0.5, h * 0.78);
+      ctx.quadraticCurveTo(w * 0.82, h * 0.8, w, h * 0.92);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = isFemale ? "rgba(251, 207, 232, 0.28)" : "rgba(254, 240, 138, 0.26)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, h * 0.82);
+      ctx.quadraticCurveTo(w * 0.48, h * 0.76, w * 0.84, h * 0.85);
+      ctx.stroke();
+
+      // Vẽ nhân vật thi nhân cỡ lớn (phóng to rõ nét để xem trước)
+      const sway = Math.sin(t * 1.2) * 1.4;
+      const fanWave = Math.sin(t * 2.6) * 0.32;
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.82);
+      ctx.scale(-1.55, 1.55);
+
+      // Tà áo Hán phục ngồi
+      ctx.fillStyle = isFemale ? "#2b133d" : "#0b242c";
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.quadraticCurveTo(-18, -16, -4, -27);
+      ctx.quadraticCurveTo(8, -35, 18, -23);
+      ctx.quadraticCurveTo(30, -10, 36, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dải lụa Phi Bạch (披帛) của Nữ Thi Nhân
+      if (isFemale) {
+        ctx.strokeStyle = "rgba(251, 207, 232, 0.62)";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(9, -34);
+        ctx.quadraticCurveTo(26 + breeze * 5, -40, 39 + breeze * 7, -26 + Math.sin(t * 1.8) * 3);
+        ctx.quadraticCurveTo(43 + breeze * 7, -16, 31 + breeze * 4, -7);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(18, -11);
+        ctx.quadraticCurveTo(32 + breeze * 4, -9, 44 + breeze * 6, -13 + Math.cos(t * 1.5) * 2.5);
+        ctx.stroke();
+      }
+
+      // Thân trên
+      ctx.fillStyle = isFemale ? "#3b1752" : "#10323a";
+      ctx.beginPath();
+      if (isFemale) {
+        ctx.moveTo(-9, -8);
+        ctx.quadraticCurveTo(-8 + sway, -33, 2 + sway, -41);
+        ctx.quadraticCurveTo(13 + sway, -37, 14.5, -8);
+      } else {
+        ctx.moveTo(-10, -8);
+        ctx.quadraticCurveTo(-10 + sway, -35, 2 + sway, -43);
+        ctx.quadraticCurveTo(16 + sway, -38, 16, -8);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Thắt eo Tề Hung cho Nữ / viền ánh trăng
+      if (isFemale) {
+        ctx.strokeStyle = "rgba(251, 113, 133, 0.72)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-7 + sway * 0.4, -22);
+        ctx.quadraticCurveTo(3 + sway * 0.4, -20, 14, -22);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = isFemale ? "rgba(251, 207, 232, 0.55)" : "rgba(254, 249, 195, 0.42)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(isFemale ? 14.5 : 16, -8);
+      ctx.quadraticCurveTo((isFemale ? 13.5 : 15) + sway, -36, 4 + sway, -43);
+      ctx.stroke();
+
+      // Tay cầm quạt (Quạt tròn lụa cho Nữ / Quạt xếp giấy cho Nam)
+      ctx.fillStyle = isFemale ? "#2b133d" : "#0b242c";
+      ctx.beginPath();
+      ctx.moveTo(-4 + sway * 0.5, -33);
+      ctx.quadraticCurveTo(-15, -26, -23, -28);
+      ctx.quadraticCurveTo(-16, -18, -6, -20);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-23, -28);
+      ctx.rotate(-0.42 + fanWave);
+      if (isFemale) {
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.lineTo(-4, -14);
+        ctx.stroke();
+        ctx.fillStyle = "#fff1f2";
+        ctx.beginPath();
+        ctx.arc(-6, -15, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(-8, -17, 1.9, 0, Math.PI * 2);
+        ctx.arc(-4.5, -13.5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.quadraticCurveTo(2 + Math.sin(t * 3.0) * 2, 9, 1 + Math.sin(t * 3.0) * 3, 13);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 16, -Math.PI * 0.85, -Math.PI * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+        [-0.7, -0.52, -0.34].forEach(a => {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a * Math.PI) * 15, Math.sin(a * Math.PI) * 15);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+
+      // Đầu & Tóc
+      if (isFemale) {
+        // Suối tóc dài
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.moveTo(4 + sway, -53);
+        ctx.quadraticCurveTo(15 + sway + breeze * 2, -41, 20 + breeze * 4.8, -19 + Math.sin(t * 1.6) * 2.2);
+        ctx.quadraticCurveTo(12 + breeze * 2.4, -15, 7 + sway, -24);
+        ctx.quadraticCurveTo(8 + sway, -38, 2 + sway, -47);
+        ctx.closePath();
+        ctx.fill();
+        // Đầu
+        ctx.beginPath();
+        ctx.arc(1 + sway, -50.5, 7.6, 0, Math.PI * 2);
+        ctx.fill();
+        // Song hoàn kế
+        ctx.beginPath();
+        ctx.ellipse(0 + sway, -59.5, 3.6, 4.4, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(6.4 + sway, -58.8, 3.7, 4.3, 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        // Trâm hoa mai & Bộ Dao
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-3 + sway, -61.5);
+        ctx.lineTo(12 + sway, -58);
+        ctx.stroke();
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(4.2 + sway, -59.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        const bySw = Math.sin(t * 2.5) * 1.2;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(11 + sway, -58);
+        ctx.lineTo(11.4 + sway + bySw, -54);
+        ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(11.4 + sway + bySw, -53.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Dải lụa hồng đào bay gió
+        ctx.strokeStyle = "rgba(251, 207, 232, 0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(8 + sway, -57);
+        ctx.quadraticCurveTo(23 + breeze * 4.5, -54, 38 + breeze * 8.5, -58 + Math.sin(t * 2.0) * 3.5);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.55)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(8 + sway, -55);
+        ctx.quadraticCurveTo(20 + breeze * 3.5, -49, 32 + breeze * 6.5, -51 + Math.cos(t * 1.8) * 2.8);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#06151f";
+        ctx.beginPath();
+        ctx.arc(1 + sway, -51, 8.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(4 + sway, -60, 4.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-2 + sway, -61);
+        ctx.lineTo(11 + sway, -59);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.62)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(8 + sway, -58);
+        ctx.quadraticCurveTo(22 + breeze * 4, -55, 36 + breeze * 8, -59 + Math.sin(t * 1.9) * 3);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(8 + sway, -56);
+        ctx.quadraticCurveTo(19 + breeze * 3, -50, 30 + breeze * 6, -52 + Math.cos(t * 1.7) * 2.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Đom đóm / cánh hoa mai bay lấp lánh nhẹ
+      for (let i = 0; i < 6; i++) {
+        const p = (t * 0.16 + i * 0.17) % 1;
+        const fx = (w * (0.12 + i * 0.15) + Math.sin(t * 1.3 + i * 2) * 14) % w;
+        const fy = isFemale ? (p * h * 0.85) : (h * 0.82 - p * h * 0.65);
+        const fa = Math.sin(p * Math.PI) * 0.78;
+        ctx.fillStyle = isFemale ? `rgba(251, 113, 133, ${fa})` : `rgba(253, 224, 71, ${fa})`;
+        ctx.beginPath();
+        if (isFemale) ctx.ellipse(fx, fy, 2.4, 1.4, t + i, 0, Math.PI * 2);
+        else ctx.arc(fx, fy, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function stopCharacterPreviewLoop() {
+      if (__charPreviewRaf) {
+        cancelAnimationFrame(__charPreviewRaf);
+        __charPreviewRaf = 0;
+      }
+    }
+
+    function startCharacterPreviewLoop() {
+      stopCharacterPreviewLoop();
+      const startTs = performance.now();
+      function frame(now) {
+        const modal = document.getElementById("character-select-modal");
+        if (!modal || modal.classList.contains("hidden")) {
+          __charPreviewRaf = 0;
+          return;
+        }
+        const t = (now - startTs) * 0.001;
+        drawScholarPreviewCardCanvas("char-preview-canvas-male", false, t);
+        drawScholarPreviewCardCanvas("char-preview-canvas-female", true, t);
+        __charPreviewRaf = requestAnimationFrame(frame);
+      }
+      __charPreviewRaf = requestAnimationFrame(frame);
+    }
+
+    function previewSelectScholarCharacter(charType) {
+      __charSelectDraft = charType === "female" ? "female" : "male";
+      const maleCard = document.getElementById("char-card-male");
+      const femCard = document.getElementById("char-card-female");
+      const maleBadge = document.getElementById("char-badge-male");
+      const femBadge = document.getElementById("char-badge-female");
+      if (maleCard) {
+        maleCard.className = __charSelectDraft === "male"
+          ? "group relative text-left rounded-2xl border-2 border-emerald-600 ring-2 ring-amber-400 bg-emerald-50/60 p-3 transition shadow-md cursor-pointer flex flex-col gap-2.5 focus:outline-none"
+          : "group relative text-left rounded-2xl border-2 border-bambooLine bg-white hover:border-amber-400 p-3 transition shadow-sm cursor-pointer flex flex-col gap-2.5 focus:outline-none opacity-85 hover:opacity-100";
+      }
+      if (femCard) {
+        femCard.className = __charSelectDraft === "female"
+          ? "group relative text-left rounded-2xl border-2 border-rose-500 ring-2 ring-rose-300 bg-rose-50/60 p-3 transition shadow-md cursor-pointer flex flex-col gap-2.5 focus:outline-none"
+          : "group relative text-left rounded-2xl border-2 border-bambooLine bg-white hover:border-rose-400 p-3 transition shadow-sm cursor-pointer flex flex-col gap-2.5 focus:outline-none opacity-85 hover:opacity-100";
+      }
+      if (maleBadge) maleBadge.classList.toggle("hidden", __charSelectDraft !== "male");
+      if (femBadge) femBadge.classList.toggle("hidden", __charSelectDraft !== "female");
+    }
+
+    function openCharacterSelectModal(opts = {}) {
+      const modal = document.getElementById("character-select-modal");
+      if (!modal) return;
+      let zh = false;
+      try { zh = localStorage.getItem("yaoguang_site_lang_v1") === "zh"; } catch (e) {}
+
+      __charSelectMode = opts.mode || "switch";
+      const isNewReg = Boolean(opts.isNewRegistration);
+      const suggested = (opts.suggested === "male" || opts.suggested === "female")
+        ? opts.suggested
+        : getActiveScholarCharacter();
+
+      const titleEl = document.getElementById("char-modal-title");
+      const subEl = document.getElementById("char-modal-subtitle");
+      const maleTitle = document.getElementById("char-card-male-title");
+      const maleDesc = document.getElementById("char-card-male-desc");
+      const femTitle = document.getElementById("char-card-female-title");
+      const femDesc = document.getElementById("char-card-female-desc");
+      const maleBadge = document.getElementById("char-badge-male");
+      const femBadge = document.getElementById("char-badge-female");
+      const laterBtn = document.getElementById("char-modal-later-btn");
+      const confirmBtn = document.getElementById("char-modal-confirm-btn");
+
+      if (titleEl) {
+        titleEl.textContent = __charSelectMode === "onboarding"
+          ? (zh ? "选择你的国风诗人形象" : "Chọn Hình Tượng Thi Nhân Đồng Hành")
+          : (zh ? "切换陪伴诗人形象" : "Đổi Hình Tượng Thi Nhân");
+      }
+      if (subEl) {
+        subEl.textContent = zh
+          ? "你选择的形象将同步呈现在四季山河背景、个人头像与 AI 对话中（可随时在个人资料中更改）。"
+          : "Nhân vật bạn chọn sẽ xuất hiện xuyên suốt hoạt cảnh 4 mùa, hồ sơ cá nhân và khung chat cùng Diệu Diệu (có thể đổi lại bất cứ lúc nào).";
+      }
+      if (maleTitle) maleTitle.textContent = zh ? "男书生" : "Nam Thi Sĩ";
+      if (maleDesc) {
+        maleDesc.textContent = zh
+          ? "玉冠束发、横插玉簪，墨青汉服长袍洒脱飘逸，执折扇临风品茗吟诗。"
+          : "Búi tóc ngọc quan, trâm ngọc ngang, trường bào Hán phục mực lam phóng khoáng, tay cầm quạt xếp thưởng trà ngâm thơ.";
+      }
+      if (femTitle) femTitle.textContent = zh ? "女才女" : "Nữ Thi Nhân";
+      if (femDesc) {
+        femDesc.textContent = zh
+          ? "飞仙双环髻配长发随风，花钗步摇轻晃，披帛飘逸，执团扇雅韵悠然。"
+          : "Tóc búi phi tiên kèm suối tóc dài bay gió, trâm hoa bộ dao rủ nhẹ, dải lụa phi bạch uyển chuyển, tay cầm quạt tròn lụa.";
+      }
+      if (maleBadge) maleBadge.textContent = zh ? "✓ 已选" : "✓ Đang chọn";
+      if (femBadge) femBadge.textContent = zh ? "✓ 已选" : "✓ Đang chọn";
+      if (laterBtn) {
+        laterBtn.textContent = __charSelectMode === "onboarding"
+          ? (zh ? "稍后再选" : "Để sau")
+          : (zh ? "关闭" : "Đóng");
+        laterBtn.classList.toggle("hidden", isNewReg);
+      }
+      if (confirmBtn) {
+        confirmBtn.textContent = __charSelectMode === "onboarding"
+          ? (zh ? "✨ 确认形象并开始学习" : "✨ Xác nhận nhân vật & Bắt đầu học")
+          : (zh ? "✨ 保存人物切换" : "✨ Lưu thay đổi nhân vật");
+      }
+
+      previewSelectScholarCharacter(suggested);
+      modal.classList.remove("hidden");
+      startCharacterPreviewLoop();
+    }
+
+    function resumePostCharacterOnboarding_() {
+      if (__charSelectMode !== "onboarding") return;
+      const startedTour = (window.YaoYueTour && typeof window.YaoYueTour.maybeAutoStart === "function")
+        ? window.YaoYueTour.maybeAutoStart()
+        : false;
+      if (!startedTour && typeof maybeShowDailyBeeWelcome === "function") {
+        maybeShowDailyBeeWelcome();
+      }
+    }
+
+    function closeCharacterSelectModal(markDismissed = true) {
+      const modal = document.getElementById("character-select-modal");
+      if (modal) modal.classList.add("hidden");
+      stopCharacterPreviewLoop();
+      if (markDismissed && typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.email) {
+        try {
+          const em = String(currentAuthUser.email).trim().toLowerCase();
+          sessionStorage.setItem("yaoguang_char_prompt_dismissed_" + em, "1");
+        } catch (e) {}
+      }
+      resumePostCharacterOnboarding_();
+    }
+
+    async function saveScholarCharacterChoice(charType, closeModalAfter = false) {
+      const chosen = charType === "female" ? "female" : "male";
+      let zh = false;
+      try { zh = localStorage.getItem("yaoguang_site_lang_v1") === "zh"; } catch (e) {}
+
+      if (typeof userProgress !== "undefined" && userProgress) {
+        userProgress.scholarCharacter = chosen;
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(userProgress)); } catch (e) {}
+      }
+      if (typeof currentAuthUser !== "undefined" && currentAuthUser) {
+        currentAuthUser.scholarCharacter = chosen;
+        try {
+          localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
+          const em = String(currentAuthUser.email || "").trim().toLowerCase();
+          if (em) {
+            writeStoredScholarCharacterForEmail(em, chosen);
+            const localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
+            if (localUsers && localUsers[em]) {
+              localUsers[em].scholarCharacter = chosen;
+              localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
+            }
+          }
+        } catch (e) {}
+      }
+
+      const avatarSlot = document.getElementById("header-user-avatar-slot");
+      if (avatarSlot) {
+        avatarSlot.innerHTML = renderScholarMiniAvatarSvg(chosen, 20);
+      }
+      const charLblEl = document.getElementById("member-profile-character");
+      if (charLblEl) {
+        charLblEl.textContent = getScholarCharacterLabel(chosen, zh);
+        charLblEl.className = chosen === "female" ? "text-rose-700" : "text-emerald-800";
+      }
+      const charAvEl = document.getElementById("member-profile-char-avatar");
+      if (charAvEl) {
+        charAvEl.innerHTML = renderScholarMiniAvatarSvg(chosen, 24);
+      }
+      if (typeof window.renderSkyPickerPopover === "function") {
+        window.renderSkyPickerPopover();
+      }
+      if (closeModalAfter) {
+        const modal = document.getElementById("character-select-modal");
+        if (modal) modal.classList.add("hidden");
+        stopCharacterPreviewLoop();
+      }
+
+      const label = getScholarCharacterLabel(chosen, zh);
+      showToast(
+        chosen === "female"
+          ? (zh ? `🌸 已切换为 ${label}！山河画卷已焕然一新。` : `🌸 Đã chọn hình tượng ${label}! Hoạt cảnh đã chuyển ngay sang Nữ Thi Nhân.`)
+          : (zh ? `🎋 已切换为 ${label}！山河画卷已焕然一新。` : `🎋 Đã chọn hình tượng ${label}! Hoạt cảnh đã chuyển ngay sang Nam Thi Sĩ.`),
+        "lantern"
+      );
+
+      if (typeof syncUserProgressToCloud === "function") {
+        syncUserProgressToCloud(false);
+      }
+      if (closeModalAfter) {
+        resumePostCharacterOnboarding_();
+      }
+    }
+
+    function confirmScholarCharacterSelection() {
+      saveScholarCharacterChoice(__charSelectDraft, true);
+    }
+
+    function maybePromptCharacterSelection(isNewRegistration = false) {
+      if (typeof currentAuthUser === "undefined" || !currentAuthUser || !currentAuthUser.email) return false;
+      if (!isNewRegistration && !shouldPromptCharacterSelectionNow()) return false;
+      const authModal = document.getElementById("auth-modal");
+      if (authModal && !authModal.classList.contains("hidden")) return false;
+      const suggested = String(currentAuthUser.gender || "").trim() === "女" ? "female" : "male";
+      openCharacterSelectModal({
+        mode: "onboarding",
+        suggested,
+        isNewRegistration
+      });
+      return true;
+    }
+
+    window.getActiveScholarCharacter = getActiveScholarCharacter;
+    window.getScholarCharacterLabel = getScholarCharacterLabel;
+    window.renderScholarMiniAvatarSvg = renderScholarMiniAvatarSvg;
+    window.openCharacterSelectModal = openCharacterSelectModal;
+    window.closeCharacterSelectModal = closeCharacterSelectModal;
+    window.previewSelectScholarCharacter = previewSelectScholarCharacter;
+    window.confirmScholarCharacterSelection = confirmScholarCharacterSelection;
+    window.saveScholarCharacterChoice = saveScholarCharacterChoice;
+    window.maybePromptCharacterSelection = maybePromptCharacterSelection;
 
     function renderAdminMockExamScoresTable() {
       const examsWrap = document.getElementById("admin-exams-table-wrap");
@@ -24715,6 +25510,36 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             </div>
           </div>
 
+          <div class="p-2.5 rounded-2xl bg-amber-50/85 border border-amber-200/90 space-y-1.5 text-[11px]" data-keep-vi="true">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-amber-950">🎭 ${zh ? "5. 陪伴诗人形象" : "5. Nhân vật thi nhân"}</span>
+              <button type="button" onclick="closeSkyPickerPopover(); openCharacterSelectModal({ mode: 'switch' });"
+                class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[10px] font-extrabold text-amber-900 cursor-pointer transition">
+                ${zh ? "预览切换" : "Xem & Đổi"}
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${(() => {
+                const curChar = (typeof window.getActiveScholarCharacter === "function") ? window.getActiveScholarCharacter() : "male";
+                const opts = [
+                  { key: "male", icon: "🎋", vi: "Nam Thi Sĩ (书生)", zh: "男书生" },
+                  { key: "female", icon: "🌸", vi: "Nữ Thi Nhân (才女)", zh: "女才女" }
+                ];
+                return opts.map(o => `
+                  <button type="button" onclick="saveScholarCharacterChoice('${o.key}', false)"
+                    class="py-1.5 px-2 rounded-xl text-[10.5px] font-extrabold border transition cursor-pointer flex items-center justify-center gap-1 ${
+                      curChar === o.key
+                        ? (o.key === "female" ? "bg-rose-600 text-white border-rose-600 shadow-xs" : "bg-[#059669] text-white border-[#059669] shadow-xs")
+                        : "bg-white hover:bg-paperWarm text-inkCharcoal border-bambooLine"
+                    }">
+                    <span>${o.icon}</span>
+                    <span class="truncate">${zh ? o.zh : o.vi}</span>
+                  </button>
+                `).join("");
+              })()}
+            </div>
+          </div>
+
           <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-950 leading-relaxed space-y-1" data-keep-vi="true">
             <div>
               <b>🎭 ${zh ? "当前活动：" : "Hoạt cảnh hiện tại:"}</b>
@@ -25674,49 +26499,77 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         ctx.bezierCurveTo(-66 + breeze * 4, -8, -56 - breeze * 4, -22, -63 + breeze * 6, -38);
         ctx.stroke();
 
-        // 6. Nhân vật cổ trang ngồi xếp bằng gảy cổ cầm (dáng thanh tao có viền ánh trăng)
+        // 6. Nhân vật cổ trang ngồi xếp bằng gảy cổ cầm (tự biến hóa Nam Thi Sĩ / Nữ Thi Nhân)
+        const isFemaleScholar = typeof window.getActiveScholarCharacter === "function" && window.getActiveScholarCharacter() === "female";
         ctx.save();
         ctx.translate(14, 14);
 
         // Tà áo Hán phục trải rộng trên phiến đá
-        ctx.fillStyle = "#071a24";
+        ctx.fillStyle = isFemaleScholar ? "#1e102b" : "#071a24";
         ctx.beginPath();
-        ctx.moveTo(-22, 0);
+        ctx.moveTo(isFemaleScholar ? -25 : -22, 0);
         ctx.quadraticCurveTo(-18, -14, -4, -26);
         ctx.quadraticCurveTo(6, -34, 16, -24);
-        ctx.quadraticCurveTo(28, -10, 34, 0);
+        ctx.quadraticCurveTo(28, -10, isFemaleScholar ? 37 : 34, 0);
         ctx.closePath();
         ctx.fill();
 
-        // Dải lụa thắt lưng & tà áo bay nhẹ trong gió đêm
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
-        ctx.lineWidth = 2.4;
+        // Dải lụa thắt lưng / phi bạch bay nhẹ trong gió đêm
+        ctx.strokeStyle = isFemaleScholar ? "rgba(251, 207, 232, 0.56)" : "rgba(148, 163, 184, 0.32)";
+        ctx.lineWidth = isFemaleScholar ? 2.6 : 2.4;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(18, -12);
-        ctx.quadraticCurveTo(32 + breeze * 4, -10, 44 + breeze * 7, -14 + Math.cos(tick * 1.4) * 3);
+        ctx.quadraticCurveTo(32 + breeze * 4, -10, 46 + breeze * 8, -15 + Math.cos(tick * 1.4) * 3.5);
         ctx.stroke();
+
+        // Dải lụa Phi Bạch (披帛) vòng qua vai bay bổng đặc trưng của Nữ Thi Nhân
+        if (isFemaleScholar) {
+          ctx.strokeStyle = "rgba(244, 114, 182, 0.44)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(11, -33);
+          ctx.quadraticCurveTo(27 + breeze * 5, -39, 39 + breeze * 7, -27 + Math.sin(tick * 1.6) * 3);
+          ctx.quadraticCurveTo(44 + breeze * 8, -18, 34 + breeze * 5, -8);
+          ctx.stroke();
+        }
 
         // Thân trên hơi cúi nhẹ nhập tâm vào tiếng đàn
         const sway = Math.sin(tick * 0.9) * 1.2;
-        ctx.fillStyle = "#081d29";
+        ctx.fillStyle = isFemaleScholar ? "#2a153a" : "#081d29";
         ctx.beginPath();
-        ctx.moveTo(-10, -8);
-        ctx.quadraticCurveTo(-10 + sway, -34, 2 + sway, -42);
-        ctx.quadraticCurveTo(15 + sway, -38, 16, -8);
+        if (isFemaleScholar) {
+          ctx.moveTo(-9, -8);
+          ctx.quadraticCurveTo(-8 + sway, -32, 2 + sway, -41);
+          ctx.quadraticCurveTo(13 + sway, -37, 14.5, -8);
+        } else {
+          ctx.moveTo(-10, -8);
+          ctx.quadraticCurveTo(-10 + sway, -34, 2 + sway, -42);
+          ctx.quadraticCurveTo(15 + sway, -38, 16, -8);
+        }
         ctx.closePath();
         ctx.fill();
 
+        // Dải lụa Tề Hung (thắt eo cao) ánh hồng phấn trên Hán phục Nữ Thi Nhân
+        if (isFemaleScholar) {
+          ctx.strokeStyle = "rgba(251, 113, 133, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-7 + sway * 0.4, -22);
+          ctx.quadraticCurveTo(3 + sway * 0.4, -20, 14, -22);
+          ctx.stroke();
+        }
+
         // Viền ánh trăng bạc chạy dọc sống lưng & vai áo
-        ctx.strokeStyle = "rgba(254, 249, 195, 0.32)";
+        ctx.strokeStyle = isFemaleScholar ? "rgba(251, 207, 232, 0.45)" : "rgba(254, 249, 195, 0.32)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(16, -8);
-        ctx.quadraticCurveTo(15 + sway, -36, 4 + sway, -43);
+        ctx.moveTo(isFemaleScholar ? 14.5 : 16, -8);
+        ctx.quadraticCurveTo((isFemaleScholar ? 13.5 : 15) + sway, -36, 4 + sway, -42.5);
         ctx.stroke();
 
         // Tay áo rộng & hai bàn tay gảy đàn chuyển động mềm mại
-        ctx.fillStyle = "#071a24";
+        ctx.fillStyle = isFemaleScholar ? "#1e102b" : "#071a24";
         ctx.beginPath();
         ctx.moveTo(-4 + sway, -34);
         ctx.quadraticCurveTo(-18, -24, -34 + slideX, -15 + playBob * 0.8);
@@ -25731,33 +26584,93 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         ctx.lineTo(-34 + slideX * 0.5, -13 + playBob * 1.1);
         ctx.stroke();
 
-        // Đầu, búi tóc cổ trang, trâm cài & dải lụa tóc bay gió
-        ctx.fillStyle = "#06151f";
-        ctx.beginPath();
-        ctx.arc(1 + sway, -51, 8.2, 0, Math.PI * 2);
-        ctx.fill();
-        // Búi tóc đỉnh đầu
-        ctx.beginPath();
-        ctx.arc(4 + sway, -60, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        // Trâm ngọc mảnh ánh vàng
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(-2 + sway, -61);
-        ctx.lineTo(11 + sway, -59);
-        ctx.stroke();
-        // Dải lụa buộc tóc bay nhẹ ra phía sau
-        ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(8 + sway, -58);
-        ctx.quadraticCurveTo(22 + breeze * 4, -55, 36 + breeze * 8, -59 + Math.sin(tick * 1.8) * 3);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(8 + sway, -56);
-        ctx.quadraticCurveTo(19 + breeze * 3, -50, 30 + breeze * 6, -52 + Math.cos(tick * 1.6) * 2.5);
-        ctx.stroke();
+        // Đầu, kiểu tóc cổ trang, trâm cài & dải lụa bay gió
+        if (isFemaleScholar) {
+          // Suối tóc đen dài xõa mềm mại phía sau lưng
+          ctx.fillStyle = "#090d16";
+          ctx.beginPath();
+          ctx.moveTo(4 + sway, -53);
+          ctx.quadraticCurveTo(15 + sway + breeze * 1.8, -42, 19 + breeze * 4.5, -20 + Math.sin(tick * 1.5) * 2);
+          ctx.quadraticCurveTo(12 + breeze * 2.5, -16, 7 + sway, -24);
+          ctx.quadraticCurveTo(8 + sway, -38, 2 + sway, -47);
+          ctx.closePath();
+          ctx.fill();
+
+          // Đầu nhỏ nhắn thanh tú
+          ctx.fillStyle = "#090d16";
+          ctx.beginPath();
+          ctx.arc(1 + sway, -50.5, 7.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Búi tóc Phi Tiên / Song Hoàn (双环髻) mềm mại
+          ctx.beginPath();
+          ctx.ellipse(0.5 + sway, -59.5, 3.6, 4.4, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(6.5 + sway, -58.8, 3.7, 4.3, 0.42, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Trâm hoa mai ánh vàng + hạt Bộ Dao (步摇) khẽ đung đưa
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.82)";
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(-3 + sway, -61.5);
+          ctx.lineTo(12 + sway, -58);
+          ctx.stroke();
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.arc(4.5 + sway, -59.5, 2.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(11.5 + sway + Math.sin(tick * 2.3) * 1.1, -54.5, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.72)";
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(11 + sway, -58);
+          ctx.lineTo(11.5 + sway + Math.sin(tick * 2.3) * 1.1, -55);
+          ctx.stroke();
+
+          // Dải lụa buộc tóc màu hồng phấn ánh trăng bay mềm mại
+          ctx.strokeStyle = "rgba(251, 207, 232, 0.65)";
+          ctx.lineWidth = 1.45;
+          ctx.beginPath();
+          ctx.moveTo(8 + sway, -57);
+          ctx.quadraticCurveTo(23 + breeze * 4.5, -54, 38 + breeze * 8.5, -58 + Math.sin(tick * 1.8) * 3.5);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(8 + sway, -55);
+          ctx.quadraticCurveTo(20 + breeze * 3.5, -49, 32 + breeze * 6.5, -51 + Math.cos(tick * 1.6) * 2.8);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#06151f";
+          ctx.beginPath();
+          ctx.arc(1 + sway, -51, 8.2, 0, Math.PI * 2);
+          ctx.fill();
+          // Búi tóc đỉnh đầu (Ngọc quan thư sinh)
+          ctx.beginPath();
+          ctx.arc(4 + sway, -60, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          // Trâm ngọc mảnh ánh vàng
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(-2 + sway, -61);
+          ctx.lineTo(11 + sway, -59);
+          ctx.stroke();
+          // Dải lụa buộc tóc bay nhẹ ra phía sau
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(8 + sway, -58);
+          ctx.quadraticCurveTo(22 + breeze * 4, -55, 36 + breeze * 8, -59 + Math.sin(tick * 1.8) * 3);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(8 + sway, -56);
+          ctx.quadraticCurveTo(19 + breeze * 3, -50, 30 + breeze * 6, -52 + Math.cos(tick * 1.6) * 2.5);
+          ctx.stroke();
+        }
 
         ctx.restore();
 
@@ -25941,14 +26854,25 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         }
         ctx.restore();
 
-        const robeDark = isSunset ? "#261510"
-          : (isSnow || isBlizzard) ? "#1f2937"
-          : (isHeavyRain || isRain) ? "#0f1e29"
-          : "#132a2e";
-        const rimColor = isSunset ? "rgba(253, 186, 116, 0.52)"
-          : (isSnow || isBlizzard) ? "rgba(241, 245, 249, 0.5)"
-          : (isHeavyRain || isRain) ? "rgba(186, 230, 253, 0.35)"
-          : "rgba(254, 249, 195, 0.42)";
+        const isFemaleScholar = typeof window.getActiveScholarCharacter === "function" && window.getActiveScholarCharacter() === "female";
+        const robeDark = isFemaleScholar
+          ? (isSunset ? "#3c1628"
+            : (isSnow || isBlizzard) ? "#4c1428"
+            : (isHeavyRain || isRain) ? "#241636"
+            : "#2a1638")
+          : (isSunset ? "#261510"
+            : (isSnow || isBlizzard) ? "#1f2937"
+            : (isHeavyRain || isRain) ? "#0f1e29"
+            : "#132a2e");
+        const rimColor = isFemaleScholar
+          ? (isSunset ? "rgba(253, 186, 116, 0.62)"
+            : (isSnow || isBlizzard) ? "rgba(254, 205, 211, 0.62)"
+            : (isHeavyRain || isRain) ? "rgba(251, 207, 232, 0.46)"
+            : "rgba(251, 207, 232, 0.56)")
+          : (isSunset ? "rgba(253, 186, 116, 0.52)"
+            : (isSnow || isBlizzard) ? "rgba(241, 245, 249, 0.5)"
+            : (isHeavyRain || isRain) ? "rgba(186, 230, 253, 0.35)"
+            : "rgba(254, 249, 195, 0.42)");
 
         // Helper làm mượt chuyển động giữa các pha hành động (smoothstep 0..1)
         function smoothRange(v, a, b) {
@@ -25963,14 +26887,39 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           return 1 - smoothRange(v, c, d);
         }
 
-        // Helper vẽ đầu + búi tóc + trâm ngọc + dải lụa bay gió (có hỗ trợ nghiêng đầu tự nhiên)
+        // Helper vẽ đầu + kiểu tóc Nam Thi Sĩ / Nữ Thi Nhân + trâm ngọc/hoa bộ dao + suối tóc & phi bạch bay gió
         function drawScholarHead(hx, hy, withStrawHat = false, extraWind = 1, headTilt = 0) {
           ctx.save();
           ctx.translate(hx, hy);
           if (headTilt) ctx.rotate(headTilt);
-          ctx.fillStyle = "#0b1720";
+
+          // Nếu là Nữ Thi Nhân: vẽ suối tóc dài mềm mại & dải lụa Phi Bạch (披帛) bay nhẹ phía sau vai
+          if (isFemaleScholar) {
+            // Dải lụa Phi Bạch vòng qua sau cổ/vai bay trong gió
+            if (!withStrawHat) {
+              ctx.strokeStyle = isSunset ? "rgba(254, 215, 170, 0.58)" : "rgba(251, 207, 232, 0.52)";
+              ctx.lineWidth = 1.9;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(6, 13);
+              ctx.quadraticCurveTo(22 + breeze * 4.5 * extraWind, 8, 32 + breeze * 7 * extraWind, 19 + Math.sin(tick * 1.7) * 3);
+              ctx.quadraticCurveTo(36 + breeze * 7.5 * extraWind, 29, 24 + breeze * 4 * extraWind, 35);
+              ctx.stroke();
+            }
+            // Suối tóc đen dài buông xuống lưng & bay nhẹ trong gió
+            ctx.fillStyle = "#090d16";
+            ctx.beginPath();
+            ctx.moveTo(3.5, -1);
+            ctx.quadraticCurveTo(13 + breeze * 2 * extraWind, 10, 17 + breeze * 4.5 * extraWind, 30 + Math.sin(tick * 1.6) * 2.2);
+            ctx.quadraticCurveTo(10 + breeze * 2.2 * extraWind, 34, 6, 24);
+            ctx.quadraticCurveTo(7, 12, 1.5, 4);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.fillStyle = isFemaleScholar ? "#090d16" : "#0b1720";
           ctx.beginPath();
-          ctx.arc(0, 0, 8.0, 0, Math.PI * 2);
+          ctx.arc(0, 0, isFemaleScholar ? 7.6 : 8.0, 0, Math.PI * 2);
           ctx.fill();
           if (withStrawHat) {
             // Nón lá trúc cổ trang (斗笠) chắn mưa bão
@@ -25981,14 +26930,64 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             ctx.quadraticCurveTo(0, -6, -21, -3);
             ctx.closePath();
             ctx.fill();
-            ctx.strokeStyle = "rgba(253, 224, 71, 0.38)";
+            ctx.strokeStyle = isFemaleScholar ? "rgba(251, 207, 232, 0.55)" : "rgba(253, 224, 71, 0.38)";
             ctx.lineWidth = 1.0;
             ctx.beginPath();
             ctx.moveTo(-19, -3.5);
             ctx.quadraticCurveTo(0, -16, 19, -3.5);
             ctx.stroke();
+            // Dải lụa đỏ buộc nón bay gió cho Nữ Thi Nhân
+            if (isFemaleScholar) {
+              ctx.strokeStyle = "rgba(251, 113, 133, 0.72)";
+              ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              ctx.moveTo(6, 2);
+              ctx.quadraticCurveTo(18 + breeze * 4 * extraWind, 6, 28 + breeze * 6 * extraWind, 4 + Math.sin(tick * 2.2) * 2.5);
+              ctx.stroke();
+            }
+          } else if (isFemaleScholar) {
+            // Búi tóc Phi Tiên / Song Hoàn (双环髻)
+            ctx.beginPath();
+            ctx.ellipse(-1.2, -8.8, 3.5, 4.3, -0.35, 0, Math.PI * 2);
+            ctx.ellipse(5.2, -8.2, 3.6, 4.2, 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            // Trâm hoa mai vàng + hạt Bộ Dao (步摇) khẽ đung đưa
+            ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(-4, -10.5);
+            ctx.lineTo(11, -7.2);
+            ctx.stroke();
+            ctx.fillStyle = "#fb7185";
+            ctx.beginPath();
+            ctx.arc(3.5, -8.8, 2.0, 0, Math.PI * 2);
+            ctx.fill();
+            const buyaoSwing = Math.sin(tick * 2.4) * 1.1;
+            ctx.strokeStyle = "rgba(253, 224, 71, 0.75)";
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(10, -7.2);
+            ctx.lineTo(10.5 + buyaoSwing, -3.5);
+            ctx.stroke();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(10.5 + buyaoSwing, -3.0, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+            // Dải lụa tóc hồng phấn bay gió
+            ctx.strokeStyle = isSunset ? "rgba(254, 215, 170, 0.75)" : "rgba(251, 207, 232, 0.72)";
+            ctx.lineWidth = 1.45;
+            ctx.beginPath();
+            ctx.moveTo(7, -6.5);
+            ctx.quadraticCurveTo(21 + breeze * 4.5 * extraWind, -3.5, 36 + breeze * 7.5 * extraWind, -7.5 + Math.sin(tick * 1.9) * 3.2);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(253, 230, 138, 0.55)";
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(7, -4.5);
+            ctx.quadraticCurveTo(18 + breeze * 3.5 * extraWind, 0.5, 29 + breeze * 5.5 * extraWind, -1.5 + Math.cos(tick * 1.7) * 2.6);
+            ctx.stroke();
           } else {
-            // Búi tóc + trâm vàng
+            // Búi tóc thư sinh + trâm vàng ngang
             ctx.beginPath();
             ctx.arc(3, -9, 4.1, 0, Math.PI * 2);
             ctx.fill();
@@ -26303,23 +27302,53 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           ctx.save();
           ctx.translate(-21, -28 + fanDropY);
           ctx.rotate(-0.45 + fanAngle + drinkWeight * 0.35);
-          // Cánh quạt giấy xếp màu kem vàng thanh nhã
-          ctx.fillStyle = isSunset ? "#fed7aa" : "#fef3c7";
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, 16, -Math.PI * 0.85, -Math.PI * 0.18);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#b45309";
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-          // Nan quạt
-          [-0.7, -0.52, -0.34].forEach(a => {
+          if (isFemaleScholar) {
+            // Quạt tròn lụa cung đình (团扇) thanh nhã kèm tua rua đỏ cho Nữ Thi Nhân
+            ctx.strokeStyle = "#92400e";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 4);
+            ctx.lineTo(-4, -14);
+            ctx.stroke();
+            ctx.fillStyle = isSunset ? "#ffedd5" : "#fff1f2";
+            ctx.beginPath();
+            ctx.arc(-6, -15, 10.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#d97706";
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            // Điểm hoa mai đỏ tinh tế trên mặt quạt tròn
+            ctx.fillStyle = "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(-8, -17, 1.8, 0, Math.PI * 2);
+            ctx.arc(-4.5, -13.5, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            // Tua rua lụa đỏ khẽ đung đưa ở chuôi quạt
+            ctx.strokeStyle = "#e11d48";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, 4);
+            ctx.quadraticCurveTo(2 + Math.sin(tick * 3.1) * 2, 9, 1 + Math.sin(tick * 3.1) * 3, 13);
+            ctx.stroke();
+          } else {
+            // Cánh quạt giấy xếp màu kem vàng thanh nhã cho Nam Thi Sĩ
+            ctx.fillStyle = isSunset ? "#fed7aa" : "#fef3c7";
             ctx.beginPath();
             ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(a * Math.PI) * 15, Math.sin(a * Math.PI) * 15);
+            ctx.arc(0, 0, 16, -Math.PI * 0.85, -Math.PI * 0.18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#b45309";
+            ctx.lineWidth = 0.9;
             ctx.stroke();
-          });
+            // Nan quạt
+            [-0.7, -0.52, -0.34].forEach(a => {
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(a * Math.PI) * 15, Math.sin(a * Math.PI) * 15);
+              ctx.stroke();
+            });
+          }
           ctx.restore();
 
           // Làn gió mát mảnh bay nhẹ ra khi đang phe phẩy quạt
@@ -30505,6 +31534,19 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         const name = (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.fullName)
           ? String(currentAuthUser.fullName).trim()
           : (isChatZh() ? "我" : "Bạn");
+        const charType = (typeof window.getActiveScholarCharacter === "function")
+          ? window.getActiveScholarCharacter()
+          : "male";
+        const charTitle = (typeof window.getScholarCharacterLabel === "function")
+          ? window.getScholarCharacterLabel(charType, isChatZh())
+          : (charType === "female" ? "Nữ Thi Nhân (才女)" : "Nam Thi Sĩ (书生)");
+        if (typeof window.renderScholarMiniAvatarSvg === "function") {
+          return `
+            <div class="w-10 h-10 rounded-full shrink-0 ${charType === "female" ? "bg-gradient-to-br from-rose-700 to-purple-900 border-2 border-rose-300" : "bg-gradient-to-br from-emerald-700 to-teal-900 border-2 border-amber-300"} shadow-xs flex items-center justify-center overflow-hidden select-none" title="${esc(name)} · ${esc(charTitle)}">
+              ${window.renderScholarMiniAvatarSvg(charType, 36)}
+            </div>
+          `;
+        }
         const initial = getChatUserInitial();
         return `
           <div class="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-emerald-600 to-teal-700 border-2 border-amber-300 text-amber-50 font-black text-sm shadow-xs flex items-center justify-center select-none" title="${esc(name)}">
