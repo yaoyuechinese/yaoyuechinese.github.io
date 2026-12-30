@@ -37,6 +37,7 @@
   <script src="./exams/hsk5_02.js"></script>
   <script src="./exams/hsk5_03.js"></script>
   <script src="./exams/hsk6_01.js"></script>
+  <script src="./exams/hsk6_02.js"></script>
   <script src="./exams/hsk6_04.js"></script>
   <script src="./culture_articles.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -3151,6 +3152,12 @@
           <div class="scroll-card rounded-3xl p-5 border-2 border-amber-200 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-extrabold text-sm text-inkCharcoal">🎯 Gợi ý theo dõi</h3>
+              <span id="community-recommended-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold hidden">0</span>
+            </div>
+            <div class="relative">
+              <input id="community-recommended-search" type="text" oninput="setRecommendedLearnersQuery(this.value)"
+                placeholder="🔍 Tìm học viên theo tên hoặc HSK..."
+                class="w-full px-3 py-1.5 rounded-xl bg-white/90 border border-bambooLine text-xs text-inkCharcoal placeholder:text-stone-400 focus:outline-none focus:border-lanternRed" />
             </div>
             <div id="community-recommended-list" class="space-y-2.5 text-xs">
               <!-- Populated by JS -->
@@ -17311,13 +17318,19 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
+    function getEmbeddedHsk6Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK6_MOCK_02)
+        ? window.EMBEDDED_HSK6_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk6Mock04() {
       return Array.isArray(window.EMBEDDED_HSK6_MOCK_04)
         ? window.EMBEDDED_HSK6_MOCK_04.map(normalizeExamRowAssets)
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17529,6 +17542,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           ];
           const fallbackHsk6 = [
             ...(!seenExamIds.has("HSK6_SAMPLE_01") ? getEmbeddedHsk6Sample01() : []),
+            ...(!seenExamIds.has("HSK6_MOCK_02") ? getEmbeddedHsk6Mock02() : []),
             ...(!seenExamIds.has("HSK6_MOCK_04") ? getEmbeddedHsk6Mock04() : [])
           ];
           let fallbackHsk3 = [
@@ -17558,7 +17572,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17599,7 +17613,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       "3": new Set([1, 2, 3]),
       "4": new Set([1, 2, 3]),
       "5": new Set([1, 2, 3]),
-      "6": new Set([1, 4])
+      "6": new Set([1, 2, 4])
     };
 
     function extractExamSlotNum(examId) {
@@ -18536,7 +18550,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             if (partName.includes("第一部分")) {
               if (qNo === 5) startNew = true;
             } else if (partName.includes("第二部分")) {
-              if ([12, 15, 18, 22, 26].includes(qNo)) startNew = true;
+              const hsk6P2Splits = extractExamSlotNum(qEid) === 2 ? [13, 17, 21, 25] : [12, 15, 18, 22, 26];
+              if (hsk6P2Splits.includes(qNo)) startNew = true;
             } else if (partName.includes("第三部分")) {
               if ([33, 37].includes(qNo)) startNew = true;
             } else if (realCount >= 4) {
@@ -19309,7 +19324,16 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               : isHsk6Exam
                 ? [
                     ...dynamicListenList,
-                    ...(extractExamSlotNum(curExamId) === 4
+                    ...(extractExamSlotNum(curExamId) === 2
+                      ? [
+                          "audio/hsk6_mock02.m4a",
+                          "hsk6_mock02.m4a",
+                          "audio/hsk6_mock02.mp3",
+                          "hsk6_mock02.mp3",
+                          "audio/hsk6_02.m4a",
+                          "audio/hsk6_02.mp3"
+                        ]
+                      : extractExamSlotNum(curExamId) === 4
                       ? [
                           "audio/hsk6_mock04.mp3",
                           "hsk6_mock04.mp3",
@@ -21672,6 +21696,27 @@ function ygSetSessionToken(tok) {
     else localStorage.removeItem(YG_SESSION_TOKEN_KEY);
   } catch (e) {}
 }
+let __ygLastExpiredNoticeTs = 0;
+function ygHandleExpiredServerSession(reasonMsg = "") {
+  const hadUser = Boolean(currentAuthUser && currentAuthUser.email);
+  ygSetSessionToken("");
+  currentAuthUser = null;
+  try { localStorage.removeItem(AUTH_USER_STORAGE_KEY); } catch (e) {}
+  if (typeof updateAuthHeaderUI === "function") updateAuthHeaderUI();
+  if (window.AccessCtrl && typeof window.AccessCtrl.resetLocalState === "function") {
+    window.AccessCtrl.resetLocalState();
+  }
+  const now = Date.now();
+  if (now - __ygLastExpiredNoticeTs > 4000) {
+    __ygLastExpiredNoticeTs = now;
+    const msg = reasonMsg || "🔒 Phiên đăng nhập đã hết hạn hoặc cần cập nhật bảo mật. Vui lòng đăng nhập lại!";
+    if (typeof showToast === "function") showToast(msg, "dark");
+    if (hadUser && typeof openAuthModal === "function") {
+      setTimeout(() => { try { openAuthModal("login"); } catch (e) {} }, 250);
+    }
+  }
+}
+window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
     const AUTH_USER_STORAGE_KEY = "yaoguang_auth_user_v1";
 
     let serverWebAppUrl = DEFAULT_SERVER_WEBAPP_URL;
@@ -21876,6 +21921,20 @@ function ygSetSessionToken(tok) {
         if (savedUrl) serverWebAppUrl = savedUrl;
         const savedUser = localStorage.getItem(AUTH_USER_STORAGE_KEY);
         if (savedUser) currentAuthUser = JSON.parse(savedUser);
+        // [BẢO MẬT F-01 / F-02] Khi kết nối Server mà chưa có sessionToken hợp lệ -> buộc đăng nhập lại,
+        // tránh trạng thái "nửa đăng nhập" khiến Server coi là khách vãng lai (ẩn email, mất danh sách follow, tự gợi ý chính mình)
+        if (serverWebAppUrl && currentAuthUser && currentAuthUser.email && !ygGetSessionToken()) {
+          currentAuthUser = null;
+          localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+          setTimeout(() => {
+            if (typeof showToast === "function") {
+              showToast("🔒 Phiên đăng nhập đã nâng cấp bảo mật. Vui lòng đăng nhập lại!", "dark");
+            }
+            if (typeof openAuthModal === "function") {
+              try { openAuthModal("login"); } catch (e) {}
+            }
+          }, 500);
+        }
         // [BẢO MẬT F-04] Dọn sạch passwordHash cũ còn sót trong localStorage khi dùng Server
         if (currentAuthUser && "passwordHash" in currentAuthUser) {
           delete currentAuthUser.passwordHash;
@@ -30937,6 +30996,9 @@ function ygSetSessionToken(tok) {
         viewingWallEmail: null,
         viewingWallKey: null,
         viewingWallName: "",
+        showAllRecommended: false,
+        recommendedQuery: "",
+        authRequired: false,
         loading: false,
         initialized: false
       };
@@ -32477,10 +32539,21 @@ function ygSetSessionToken(tok) {
               mastered: snap.mastered,
               xp: snap.xp
             });
+            if (res && res.ok === false && res.authRequired) {
+              if (typeof ygHandleExpiredServerSession === "function") {
+                ygHandleExpiredServerSession(res.error || "");
+              }
+              return { mode: "auth_required", authRequired: true, posts: [], following: [], profiles: [], followerCounts: {}, followingCounts: {} };
+            }
             if (res && res.ok && Array.isArray(res.posts)) {
               commState.mode = "server";
               const srvProfiles = res.profiles || [];
               window.__ygLastCommProfiles = srvProfiles;
+
+              if (res.myProfileId && currentAuthUser && currentAuthUser.profileId !== res.myProfileId) {
+                currentAuthUser.profileId = res.myProfileId;
+                try { localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser)); } catch (e) {}
+              }
 
               // Nếu trình độ cục bộ đang trống mà Server (COMMUNITY_PROFILES) có lưu -> tự động khôi phục & đồng bộ về USERS
               if (me && currentAuthUser && !knownLevel) {
@@ -32608,11 +32681,19 @@ function ygSetSessionToken(tok) {
           const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
           const followerName = (currentAuthUser && currentAuthUser.fullName) || "";
           const target = String(targetEmail || "").trim().toLowerCase();
-if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok: false };
-          try {
-            const res = await postToAppsScript({ action: "community_follow", followerEmail: me, followerName, targetEmail: target });
-            if (res && res.ok) return res;
-          } catch (err) {}
+          if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok: false };
+          if (serverWebAppUrl) {
+            try {
+              const res = await postToAppsScript({ action: "community_follow", followerEmail: me, followerName, targetEmail: target });
+              if (res && res.ok) return res;
+              if (res && res.authRequired && typeof ygHandleExpiredServerSession === "function") {
+                ygHandleExpiredServerSession(res.error || "");
+              }
+              return res || { ok: false, error: "Máy chủ chưa xử lý được thao tác theo dõi." };
+            } catch (err) {
+              return { ok: false, error: "Không kết nối được máy chủ. Vui lòng thử lại sau." };
+            }
+          }
 
           let follows = readLocalFollows();
           const exists = follows.some(f => f.follower === me && f.following === target);
@@ -33462,49 +33543,107 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         `;
       }
 
+      window.setRecommendedLearnersQuery = function (q) {
+        commState.recommendedQuery = String(q || "");
+        renderRecommendedLearners();
+      };
+
+      window.toggleShowAllRecommendedLearners = function () {
+        commState.showAllRecommended = !commState.showAllRecommended;
+        renderRecommendedLearners();
+      };
+
+      function normalizeLearnerSearchText(s) {
+        return String(s || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .trim();
+      }
+
       function renderRecommendedLearners() {
         const listEl = document.getElementById("community-recommended-list");
+        const countEl = document.getElementById("community-recommended-count");
         if (!listEl) return;
+
+        if (commState.authRequired) {
+          if (countEl) countEl.classList.add("hidden");
+          listEl.innerHTML = `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold space-y-2">
+            <div>🔒 Vui lòng đăng nhập lại để tải danh sách học viên & trạng thái theo dõi.</div>
+            <button type="button" onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Đăng nhập ngay</button>
+          </div>`;
+          return;
+        }
+
         const me = String((currentAuthUser && currentAuthUser.email) || "").trim().toLowerCase();
         const myId = String((currentAuthUser && (currentAuthUser.profileId || currentAuthUser.uid)) || "").trim().toLowerCase();
+        const rawQuery = String(commState.recommendedQuery || "").trim();
+        const normQuery = normalizeLearnerSearchText(rawQuery);
 
-        const others = commState.profiles
+        const allOthers = commState.profiles
           .filter(p => {
             const pId = String(p.email || p.profileId || "").trim().toLowerCase();
             const pEmail = String(p.email || "").trim().toLowerCase();
             const pUid = String(p.profileId || p.uid || "").trim().toLowerCase();
             if (!pId) return false;
-            if (me && pEmail && pEmail === me) return false;
-            if (myId && pUid && pUid === myId) return false;
+            if (me && (pEmail === me || pId === me)) return false;
+            if (myId && (pUid === myId || pId === myId || pEmail === myId)) return false;
             return true;
           })
-          .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0))
-          .slice(0, 6);
+          .sort((a, b) => (b.streak || 0) - (a.streak || 0) || (b.xp || 0) - (a.xp || 0));
 
-        if (others.length === 0) {
+        if (countEl) {
+          if (allOthers.length > 0) {
+            countEl.textContent = `${allOthers.length} học viên`;
+            countEl.classList.remove("hidden");
+          } else {
+            countEl.classList.add("hidden");
+          }
+        }
+
+        const filtered = normQuery
+          ? allOthers.filter(u => {
+              const hay = normalizeLearnerSearchText(`${u.fullName || ""} ${u.level || ""}`);
+              return hay.includes(normQuery);
+            })
+          : allOthers;
+
+        if (allOthers.length === 0) {
           listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Khi có thêm học viên đăng ký & chia sẻ tiến trình, hệ thống sẽ tự động gợi ý các bạn học viên tại đây.</div>`;
           return;
         }
 
-        listEl.innerHTML = others.map(u => {
-          const uKey = String(u.email || u.profileId || "").trim().toLowerCase();
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-stone-500 italic text-xs">Không tìm thấy học viên khớp với “${escapeHtml(rawQuery)}”.</div>`;
+          return;
+        }
+
+        const DEFAULT_LIMIT = 6;
+        const showing = (commState.showAllRecommended || normQuery) ? filtered : filtered.slice(0, DEFAULT_LIMIT);
+        const hiddenCount = Math.max(0, filtered.length - showing.length);
+
+        const cardsHtml = showing.map(u => {
+          const uKey = String(u.profileId || u.email || "").trim().toLowerCase();
           const isF = isFollowingIdentity(u, uKey);
           return `
             <div class="p-2.5 rounded-2xl bg-paperWarm/80 border border-bambooLine flex items-center justify-between gap-2">
-              <button type="button" data-uid="${escapeHtml(uKey)}" data-em="${escapeHtml(u.email || "")}" data-name="${escapeHtml(u.fullName || "")}" onclick="openLearnerWall(this.dataset.uid || this.dataset.em, this.dataset.name)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
+              <button type="button" data-uid="${escapeHtml(uKey)}" data-name="${escapeHtml(u.fullName || "")}" onclick="openLearnerWall(this.dataset.uid, this.dataset.name)" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group">
                 <div class="w-9 h-9 rounded-xl bg-lanternRed/90 text-white font-black text-sm leading-none select-none flex items-center justify-center shrink-0" data-keep-vi="true">
                   ${escapeHtml(getAvatarInitials(u.fullName))}
                 </div>
                 <div class="min-w-0">
-                  <div class="font-extrabold text-xs text-inkCharcoal group-hover:text-lanternRed truncate" data-keep-vi="true">${escapeHtml(u.fullName)}</div>
+                  <div class="font-extrabold text-xs text-inkCharcoal group-hover:text-lanternRed truncate flex items-center gap-1" data-keep-vi="true">
+                    <span class="truncate">${escapeHtml(u.fullName)}</span>
+                    ${u.role === "ADMIN" ? `<span class="px-1 py-0.5 rounded bg-amber-200 text-amber-950 text-[9px] font-extrabold shrink-0">👑 GV</span>` : ""}
+                  </div>
                   <div class="text-[10px] font-bold text-stone-600 truncate">${escapeHtml(u.level || "HSK 1")} • 🔥 ${u.streak || 0} ngày</div>
                 </div>
               </button>
               <button type="button"
                 data-uid="${escapeHtml(uKey)}"
-                data-em="${escapeHtml(u.email || '')}"
                 data-name="${escapeHtml(u.fullName || '')}"
-                onclick="toggleFollowLearner(this.dataset.uid || this.dataset.em, this.dataset.name)"
+                onclick="toggleFollowLearner(this.dataset.uid, this.dataset.name)"
                 class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 transition cursor-pointer ${
                   isF ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#059669] hover:bg-emerald-700 text-white'
                 }">
@@ -33513,6 +33652,15 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
             </div>
           `;
         }).join("");
+
+        const toggleBtnHtml = (!normQuery && filtered.length > DEFAULT_LIMIT)
+          ? `<button type="button" onclick="toggleShowAllRecommendedLearners()"
+               class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold transition cursor-pointer">
+               ${commState.showAllRecommended ? `▲ Thu gọn danh sách` : `▼ Xem thêm ${hiddenCount} học viên khác (Tổng ${filtered.length})`}
+             </button>`
+          : "";
+
+        listEl.innerHTML = `<div class="${commState.showAllRecommended && filtered.length > 8 ? 'max-h-[420px] overflow-y-auto pr-1 space-y-2.5' : 'space-y-2.5'}">${cardsHtml}</div>${toggleBtnHtml}`;
       }
 
       function syncCommunityComposerVisibilityForWall() {
@@ -33917,12 +34065,33 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
         renderCommunityFeedList();
 
         const res = await CommunityAPI.toggleFollow(canonical);
-        if (res && res.ok && res.targetEmail) {
-          const srvTarget = String(res.targetEmail).trim().toLowerCase();
-          if (srvTarget && srvTarget !== canonical) {
-            if (res.following) commState.followingSet.add(srvTarget);
-            else commState.followingSet.delete(srvTarget);
+        if (!res || !res.ok) {
+          // Hoàn tác UI nếu Server từ chối (tránh hiển thị giả đã theo dõi)
+          if (wasFollowing) {
+            keysToSync.forEach(k => commState.followingSet.add(k));
+            commState.followerCounts[canonical] = (commState.followerCounts[canonical] || 0) + 1;
+            commState.followingCounts[me] = (commState.followingCounts[me] || 0) + 1;
+          } else {
+            keysToSync.forEach(k => commState.followingSet.delete(k));
+            commState.followerCounts[canonical] = Math.max(0, (commState.followerCounts[canonical] || 1) - 1);
+            commState.followingCounts[me] = Math.max(0, (commState.followingCounts[me] || 1) - 1);
           }
+          renderWallProfileCard();
+          renderRecommendedLearners();
+          renderCommunityFeedList();
+          if (!(res && res.authRequired)) {
+            showToast((res && res.error) || "Không thể cập nhật theo dõi. Vui lòng thử lại!", "dark");
+          }
+          return;
+        }
+        if (res.targetEmail || res.targetId) {
+          [res.targetEmail, res.targetId].forEach(srvRaw => {
+            const srvTarget = String(srvRaw || "").trim().toLowerCase();
+            if (srvTarget && srvTarget !== canonical) {
+              if (res.following) commState.followingSet.add(srvTarget);
+              else commState.followingSet.delete(srvTarget);
+            }
+          });
         }
         showToast(wasFollowing ? "Đã bỏ theo dõi." : "✓ Đã theo dõi hành trình học!", wasFollowing ? "dark" : "lantern");
       };
@@ -34055,6 +34224,19 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           else aiBadge.classList.add("hidden");
         }
         const data = await CommunityAPI.loadAll();
+        if (data && data.authRequired) {
+          commState.authRequired = true;
+          commState.posts = [];
+          commState.profiles = [];
+          commState.followingSet = new Set();
+          commState.followerCounts = {};
+          commState.followingCounts = {};
+          renderWallProfileCard();
+          renderRecommendedLearners();
+          renderCommunityFeedList();
+          return;
+        }
+        commState.authRequired = false;
         commState.posts = data.posts || [];
         commState.profiles = data.profiles || [];
 
@@ -38163,19 +38345,30 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
           return;
         }
         const em = String(currentAuthUser.email).trim().toLowerCase();
-        if (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin()) {
+        const isAdm = typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin();
+        if (isAdm) {
           applyAccessRecord({ tier: "ADMIN" }, em);
-          return;
-        }
-        const cached = readCachedAccess(em);
-        if (cached && (!force || state.loadedForEmail !== em)) {
-          applyAccessRecord(cached, em);
-        } else if (state.loadedForEmail !== em) {
-          applyAccessRecord({ tier: "GUEST", perms: [] }, em);
+        } else {
+          const cached = readCachedAccess(em);
+          if (cached && (!force || state.loadedForEmail !== em)) {
+            applyAccessRecord(cached, em);
+          } else if (state.loadedForEmail !== em) {
+            applyAccessRecord({ tier: "GUEST", perms: [] }, em);
+          }
         }
         try {
           const res = await callAccessServer({ action: "community_get_access", email: em });
-          if (res && res.ok && res.access) {
+          if (res && res.ok && res.sessionValid === false && currentAuthUser && currentAuthUser.email && serverWebAppUrl) {
+            if (typeof ygHandleExpiredServerSession === "function") {
+              ygHandleExpiredServerSession("🔒 Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại!");
+            }
+            return;
+          }
+          if (res && res.myProfileId && currentAuthUser && currentAuthUser.profileId !== res.myProfileId) {
+            currentAuthUser.profileId = res.myProfileId;
+            try { localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser)); } catch (e) {}
+          }
+          if (!isAdm && res && res.ok && res.access) {
             applyAccessRecord(res.access, em);
           }
           if (res && Array.isArray(res.classes) && res.classes.length > 0) {
@@ -45317,15 +45510,6 @@ if (!me || !target || (target.indexOf("u_") !== 0 && me === target)) return { ok
                 (async () => {
                   let r = null;
                   try { r = await postFn({ action: "community_leaderboard", ...basePayload }); } catch (e) {}
-                  if (!r || !r.ok || !Array.isArray(r.profiles)) {
-                    try {
-                      r = await postFn({
-                        action: "community_feed",
-                        ...basePayload,
-                        isAdmin: (typeof isCurrentUserAdmin === "function" && isCurrentUserAdmin())
-                      });
-                    } catch (e) {}
-                  }
                   return r;
                 })(),
                 (async () => {
