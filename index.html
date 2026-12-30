@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://yaoyue-weather.toandang111201.workers.dev 'self' https://script.google.com https://*.googleusercontent.com https://docs.google.com https://generativelanguage.googleapis.com;
- object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://yaoyue-weather.toandang111201.workers.dev https://script.google.com https://*.googleusercontent.com https://docs.google.com https://generativelanguage.googleapis.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>YaoYue Chinese (耀越中文) — Hệ Sinh Thái Học & Nghiên Cứu Hán Ngữ</title>
   <link rel="icon" href="./assets/img_1.jpg" />
   <link rel="apple-touch-icon" href="./assets/img_1.jpg" />
@@ -40,7 +40,7 @@
   <script src="./exams/hsk6_02.js"></script>
   <script src="./exams/hsk6_04.js"></script>
   <script src="./culture_articles.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -4088,13 +4088,13 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label class="font-bold text-[11px] text-stone-700 block mb-1">Mật khẩu mới (≥ 6 ký tự):</label>
-                <input id="fp-new-pass" type="password" minlength="6" placeholder="Nhập mật khẩu mới..."
+                <label class="font-bold text-[11px] text-stone-700 block mb-1">Mật khẩu mới (≥ 8 ký tự):</label>
+                <input id="fp-new-pass" type="password" minlength="8" placeholder="Nhập mật khẩu mới..."
                   class="w-full px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs focus:border-lanternRed focus:outline-none" />
               </div>
               <div>
                 <label class="font-bold text-[11px] text-stone-700 block mb-1">Nhập lại mật khẩu mới:</label>
-                <input id="fp-confirm-pass" type="password" minlength="6" placeholder="Nhập lại mật khẩu..."
+                <input id="fp-confirm-pass" type="password" minlength="8" placeholder="Nhập lại mật khẩu..."
                   class="w-full px-3 py-2 rounded-xl bg-white border border-bambooLine text-xs focus:border-lanternRed focus:outline-none" />
               </div>
             </div>
@@ -4243,8 +4243,8 @@
           </div>
 
           <div>
-            <label class="font-bold text-xs text-stone-700 block mb-1">Mật khẩu (tối thiểu 6 ký tự):</label>
-            <input id="reg-password" type="password" minlength="6" required placeholder="Nhập mật khẩu..."
+            <label class="font-bold text-xs text-stone-700 block mb-1">Mật khẩu (tối thiểu 8 ký tự):</label>
+            <input id="reg-password" type="password" minlength="8" required placeholder="Nhập mật khẩu..."
               class="w-full px-3.5 py-2 rounded-xl bg-white border border-bambooLine focus:border-lanternRed focus:outline-none" />
           </div>
           <button type="submit" id="reg-submit-btn"
@@ -4314,13 +4314,13 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label class="block font-bold text-stone-700 mb-1">Mật khẩu mới (≥ 6 ký tự):</label>
-                  <input id="chg-pwd-new" type="password" minlength="6" placeholder="Nhập mật khẩu mới..."
+                  <label class="block font-bold text-stone-700 mb-1">Mật khẩu mới (≥ 8 ký tự):</label>
+                  <input id="chg-pwd-new" type="password" minlength="8" placeholder="Nhập mật khẩu mới..."
                     class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs focus:outline-none focus:border-emerald-600" />
                 </div>
                 <div>
                   <label class="block font-bold text-stone-700 mb-1">Nhập lại mật khẩu mới:</label>
-                  <input id="chg-pwd-confirm" type="password" minlength="6" placeholder="Nhập lại mật khẩu..."
+                  <input id="chg-pwd-confirm" type="password" minlength="8" placeholder="Nhập lại mật khẩu..."
                     class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs focus:outline-none focus:border-emerald-600" />
                 </div>
               </div>
@@ -6549,9 +6549,44 @@
       return getLocalDateKey(d);
     }
 
+    function isStudyDayCompleted(rec) {
+      return Boolean(rec && (rec.checkedIn || (Number(rec.xp) || 0) >= 15 || (Number(rec.words) || 0) >= 3 || (Number(rec.quizzes) || 0) >= 1));
+    }
+
     function getTotalCompletedStudyDays() {
       const days = userProgress.studyDays || {};
-      return Object.values(days).filter(d => d && (d.checkedIn || (d.xp || 0) >= 15 || (d.words || 0) >= 3 || (d.quizzes || 0) >= 1)).length;
+      return Object.values(days).filter(isStudyDayCompleted).length;
+    }
+
+    function recomputeStreakFromStudyDays() {
+      const days = userProgress.studyDays || {};
+      const today = getLocalDateKey();
+      const yesterday = getYesterdayDateKey();
+      const doneKeys = Object.keys(days).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && isStudyDayCompleted(days[k])).sort();
+      if (doneKeys.length === 0) return;
+
+      const latestDone = doneKeys[doneKeys.length - 1];
+      let anchor = "";
+      if (isStudyDayCompleted(days[today])) anchor = today;
+      else if (isStudyDayCompleted(days[yesterday])) anchor = yesterday;
+
+      let curRun = 0;
+      if (anchor) {
+        const parts = anchor.split("-").map(Number);
+        const cursor = new Date(parts[0], parts[1] - 1, parts[2]);
+        while (curRun < 3650) {
+          const key = getLocalDateKey(cursor);
+          if (isStudyDayCompleted(days[key])) {
+            curRun++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+      }
+      userProgress.streak.current = curRun;
+      userProgress.streak.longest = Math.max(Number(userProgress.streak.longest) || 0, curRun);
+      userProgress.streak.lastActiveDate = latestDone;
     }
 
     function refreshStreakState() {
@@ -6559,11 +6594,16 @@
       if (!userProgress.streak) userProgress.streak = { current: 0, longest: 0, lastActiveDate: "" };
       if (!Array.isArray(userProgress.unlockedHskLevels)) userProgress.unlockedHskLevels = ["HSK 1", "HSK 2", "HSK 3"];
 
-      const today = getLocalDateKey();
-      const yesterday = getYesterdayDateKey();
-      const last = userProgress.streak.lastActiveDate || "";
-      if (last && last !== today && last !== yesterday) {
-        userProgress.streak.current = 0;
+      // Đồng bộ lại chuỗi liên tiếp chính xác từ lịch sử studyDays (nếu có)
+      if (Object.keys(userProgress.studyDays).length > 0) {
+        recomputeStreakFromStudyDays();
+      } else {
+        const today = getLocalDateKey();
+        const yesterday = getYesterdayDateKey();
+        const last = userProgress.streak.lastActiveDate || "";
+        if (last && last !== today && last !== yesterday) {
+          userProgress.streak.current = 0;
+        }
       }
       const streakEl = document.getElementById("header-streak");
       if (streakEl) streakEl.textContent = `${userProgress.streak.current || 0} ngày`;
@@ -7361,7 +7401,6 @@
           ${shown.map(w => {
             const locked = !isAdmin && !getHskLevelUnlockStatus(w.level).unlocked;
             const mastered = userProgress.masteredIds.includes(w.id);
-            const safeHanzi = String(w.hanzi || "").replace(/'/g, "\\'");
             return `
               <div class="scroll-card rounded-2xl p-4 border-2 ${mastered ? "border-emerald-400" : "border-bambooLine"} space-y-2 flex flex-col justify-between">
                 <div class="space-y-1.5">
@@ -7371,7 +7410,7 @@
                       ${w.pos ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(w.pos)}</span>` : ""}
                       ${mastered ? `<span class="px-1.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold" data-keep-vi="true">${zh ? "已掌握" : "Đã thuộc"}</span>` : ""}
                     </div>
-                    <button type="button" onclick="speakChinese('${safeHanzi}', 1)"
+                    <button type="button" data-speak="${escapeHtml(w.hanzi || "")}" onclick="speakChinese(this.dataset.speak, 1)"
                       class="w-7 h-7 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs flex items-center justify-center cursor-pointer transition shrink-0"
                       title="${zh ? "朗读发音" : "Nghe phát âm"}">🔊</button>
                   </div>
@@ -7382,7 +7421,7 @@
                   <div class="text-xs text-stone-700 leading-snug font-medium">${escapeHtml(w.meaning || "")}</div>
                 </div>
                 <div class="pt-2 border-t border-bambooLine/60 flex items-center justify-end">
-                  <button type="button" onclick="openVocabLevelFromIndex('${escapeHtml(w.level)}')"
+                  <button type="button" data-lvl="${escapeHtml(w.level)}" onclick="openVocabLevelFromIndex(this.dataset.lvl)"
                     class="text-[11px] font-extrabold text-lanternRed hover:text-lanternDark cursor-pointer transition" data-keep-vi="true">
                     ${zh ? `打开 ${escapeHtml(w.level)} 词表 →` : `Mở bài học ${escapeHtml(w.level)} →`}
                   </button>
@@ -7725,15 +7764,16 @@
         const isMastered = userProgress.masteredIds.includes(word.id);
         const safeWord = escapeHtml(word.primaryHanzi);
         const safeExample = escapeHtml(word.example);
+        const safeWordId = escapeHtml(word.id);
         return `
           <article class="scroll-card rounded-2xl p-4 flex flex-col justify-between transition relative overflow-hidden">
             <div>
               <div class="flex items-start justify-between gap-2 mb-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md bg-lanternRed text-white text-[10px] font-extrabold">${word.level}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-lanternRed text-white text-[10px] font-extrabold">${escapeHtml(word.level)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-paperWarm text-inkCharcoal text-[10px] font-bold border border-bambooLine">${escapeHtml(word.pos)}</span>
                 </div>
-                <button onclick="toggleMastered('${word.id}')"
+                <button type="button" data-wid="${safeWordId}" onclick="toggleMastered(this.dataset.wid)"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
                     isMastered
                       ? "bg-amber-600 text-white border-amber-600"
@@ -7749,10 +7789,10 @@
                   <div class="text-xs sm:text-sm font-bold text-lanternRed mt-0.5">${escapeHtml(word.pinyin)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="speakChinese('${safeWord}', 1)" class="w-9 h-9 rounded-xl bg-lanternRed/10 hover:bg-lanternRed text-lanternRed hover:text-white flex items-center justify-center transition" title="Nghe phát âm chuẩn">
+                  <button type="button" data-speak="${safeWord}" onclick="speakChinese(this.dataset.speak, 1)" class="w-9 h-9 rounded-xl bg-lanternRed/10 hover:bg-lanternRed text-lanternRed hover:text-white flex items-center justify-center transition" title="Nghe phát âm chuẩn">
                     <i class="fa-solid fa-volume-high text-sm"></i>
                   </button>
-                  <button onclick="speakChinese('${safeWord}', 0.68)" class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-600 text-amber-900 hover:text-white flex items-center justify-center transition text-xs font-extrabold" title="Nghe đọc chậm">
+                  <button type="button" data-speak="${safeWord}" onclick="speakChinese(this.dataset.speak, 0.68)" class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-600 text-amber-900 hover:text-white flex items-center justify-center transition text-xs font-extrabold" title="Nghe đọc chậm">
                     🐢
                   </button>
                 </div>
@@ -7768,10 +7808,10 @@
                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-bambooLine/60">
                   <span class="text-[10px] font-bold text-goldDark">✨ Ví dụ gợi ý tự động</span>
                   <div class="flex items-center gap-1">
-                    <button onclick="cycleAutoExample('${word.id}')" class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-bold text-inkCharcoal border border-bambooLine" title="Đổi sang khung câu mẫu khác">
+                    <button type="button" data-wid="${safeWordId}" onclick="cycleAutoExample(this.dataset.wid)" class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-100 text-[10px] font-bold text-inkCharcoal border border-bambooLine" title="Đổi sang khung câu mẫu khác">
                       🔄 Đổi mẫu
                     </button>
-                    <button onclick="generateDeepAiExample('${word.id}')" class="px-1.5 py-0.5 rounded bg-lanternRed/10 hover:bg-lanternRed text-[10px] font-bold text-lanternRed hover:text-white" title="Tạo câu chuyên sâu bằng Gemini AI">
+                    <button type="button" data-wid="${safeWordId}" onclick="generateDeepAiExample(this.dataset.wid)" class="px-1.5 py-0.5 rounded bg-lanternRed/10 hover:bg-lanternRed text-[10px] font-bold text-lanternRed hover:text-white" title="Tạo câu chuyên sâu bằng Gemini AI">
                       ✨ AI
                     </button>
                   </div>
@@ -7780,7 +7820,7 @@
 
               <div class="flex items-start justify-between gap-2">
                 <span class="font-hanzi font-bold text-sm text-inkCharcoal leading-snug">${escapeHtml(word.example)}</span>
-                <button onclick="speakChinese('${safeExample}', 1)" class="text-lanternRed hover:text-lanternDark shrink-0 mt-0.5" title="Nghe câu ví dụ">
+                <button type="button" data-speak="${safeExample}" onclick="speakChinese(this.dataset.speak, 1)" class="text-lanternRed hover:text-lanternDark shrink-0 mt-0.5" title="Nghe câu ví dụ">
                   <i class="fa-solid fa-volume-low"></i>
                 </button>
               </div>
@@ -8334,22 +8374,24 @@
 
     function renderPoaOralRecorderBox(slotId, promptLabel) {
       const existing = poaRecordingsMap[slotId];
+      const safeSlot = escapeHtml(slotId);
+      const safeAudioSrc = existing && existing.dataUrl ? safeAudioDataUrl(existing.dataUrl) : "";
       return `
         <div class="p-3 rounded-xl bg-paperWarm/70 border border-bambooLine space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button id="poa-rec-btn-${slotId}" onclick="togglePoaOralRecording('${slotId}', '${escapeHtml(promptLabel)}')"
+              <button type="button" id="poa-rec-btn-${safeSlot}" data-slot="${safeSlot}" data-label="${escapeHtml(promptLabel)}" onclick="togglePoaOralRecording(this.dataset.slot, this.dataset.label)"
                 class="px-3 py-1.5 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold transition">
                 <i class="fa-solid fa-microphone mr-1"></i> ${existing ? "Ghi âm lại" : "Ghi âm (口头)"}
               </button>
-              ${existing ? `<button onclick="deletePoaOralRecording('${slotId}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-bambooLine text-[11px] font-bold text-stone-600">Xóa</button>` : ""}
+              ${existing ? `<button type="button" data-slot="${safeSlot}" onclick="deletePoaOralRecording(this.dataset.slot)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-bambooLine text-[11px] font-bold text-stone-600">Xóa</button>` : ""}
             </div>
-            <span id="poa-rec-status-${slotId}" class="text-[11px] font-bold text-stone-600">
+            <span id="poa-rec-status-${safeSlot}" class="text-[11px] font-bold text-stone-600">
               ${existing ? "✓ Đã lưu bản ghi âm" : "Chưa có bản ghi âm"}
             </span>
           </div>
-          <div id="poa-rec-preview-wrap-${slotId}" class="${existing && existing.dataUrl ? '' : 'hidden'} space-y-1">
-            <audio id="poa-rec-preview-${slotId}" controls src="${existing && existing.dataUrl ? existing.dataUrl : ''}" class="w-full h-8"></audio>
+          <div id="poa-rec-preview-wrap-${safeSlot}" class="${safeAudioSrc ? '' : 'hidden'} space-y-1">
+            <audio id="poa-rec-preview-${safeSlot}" controls src="${escapeHtml(safeAudioSrc)}" class="w-full h-8"></audio>
           </div>
         </div>
       `;
@@ -8611,7 +8653,7 @@
                       </div>
                       <div class="text-xs text-stone-700 mt-0.5">${escapeHtml(w.vi)}</div>
                     </div>
-                    <button onclick='playPoaVocabItem(${JSON.stringify(w)})'
+                    <button type="button" data-poa-w="${escapeHtml(JSON.stringify(w))}" onclick="playPoaVocabItem(JSON.parse(this.dataset.poaW))"
                       class="w-8 h-8 rounded-xl bg-lanternRed hover:bg-lanternDark text-white flex items-center justify-center shrink-0 transition"
                       title="Nghe phát âm">
                       <i class="fa-solid fa-volume-high text-xs"></i>
@@ -8667,7 +8709,7 @@
                       ${bp.examples.map(ex => `
                         <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-bambooLine/70">
                           <span class="text-inkCharcoal">✓ ${escapeHtml(ex)}</span>
-                          <button type="button" onclick="speakChinese('${escapeHtml(ex)}', 0.92)" class="text-lanternRed hover:text-lanternDark shrink-0" title="Nghe ví dụ">
+                          <button type="button" data-speak="${escapeHtml(ex)}" onclick="speakChinese(this.dataset.speak, 0.92)" class="text-lanternRed hover:text-lanternDark shrink-0" title="Nghe ví dụ">
                             <i class="fa-solid fa-volume-low"></i>
                           </button>
                         </div>
@@ -8690,7 +8732,7 @@
                     <div class="text-xs sm:text-sm font-bold text-inkCharcoal">${idx + 1}. ${escapeHtml(fb.q)}</div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${fb.opts.map(opt => `
-                        <button onclick="checkPoaLesson1Blank(${idx}, '${escapeHtml(opt)}', this)"
+                        <button type="button" data-opt="${escapeHtml(opt)}" onclick="checkPoaLesson1Blank(${idx}, this.dataset.opt, this)"
                           class="px-2.5 py-1 rounded-lg bg-paperWarm hover:bg-amber-200/80 border border-bambooLine text-xs font-extrabold text-inkCharcoal transition">
                           ${escapeHtml(opt)}
                         </button>
@@ -8784,7 +8826,7 @@
                         <div class="p-2 rounded-xl bg-paperWarm/65 space-y-0.5">
                           <div class="flex items-start justify-between gap-1.5">
                             <span class="text-inkCharcoal"><b>${escapeHtml(ln.spk)}：</b>${escapeHtml(ln.zh)}</span>
-                            <button onclick="speakChinese('${escapeHtml(ln.zh)}', 0.92)" class="text-lanternRed hover:text-lanternDark shrink-0" title="Nghe câu">
+                            <button type="button" data-speak="${escapeHtml(ln.zh)}" onclick="speakChinese(this.dataset.speak, 0.92)" class="text-lanternRed hover:text-lanternDark shrink-0" title="Nghe câu">
                               <i class="fa-solid fa-volume-low"></i>
                             </button>
                           </div>
@@ -8895,7 +8937,7 @@
                       <div class="text-xs font-bold text-lanternRed">${escapeHtml(ev.py)}</div>
                       <div class="text-xs text-stone-700">${escapeHtml(ev.vi)}</div>
                     </div>
-                    <button onclick="speakChinese('${escapeHtml(ev.zh)}', 1)" class="w-8 h-8 rounded-lg bg-white border border-bambooLine text-lanternRed">
+                    <button type="button" data-speak="${escapeHtml(ev.zh)}" onclick="speakChinese(this.dataset.speak, 1)" class="w-8 h-8 rounded-lg bg-white border border-bambooLine text-lanternRed">
                       <i class="fa-solid fa-volume-high text-xs"></i>
                     </button>
                   </div>
@@ -9206,7 +9248,7 @@
                   <div class="font-extrabold text-lanternRed">📝 本课生词汇总（核心词 & 补充词）</div>
                   <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
                     ${POA_LESSON_1_DATA.vocab.map(w => `
-                      <button onclick='playPoaVocabItem(${JSON.stringify(w)})'
+                      <button type="button" data-poa-w="${escapeHtml(JSON.stringify(w))}" onclick="playPoaVocabItem(JSON.parse(this.dataset.poaW))"
                         class="px-2.5 py-1.5 rounded-xl bg-paperWarm/70 hover:bg-amber-100 border border-bambooLine text-left transition">
                         <span class="font-hanzi font-black text-sm text-inkCharcoal">${escapeHtml(w.zh)}</span>
                         <span class="text-[11px] font-bold text-lanternRed ml-1">${escapeHtml(w.py)}</span>
@@ -9214,7 +9256,7 @@
                       </button>
                     `).join("")}
                     ${POA_LESSON_1_DATA.extVocab.map(ev => `
-                      <button onclick="speakChinese('${escapeHtml(ev.zh)}', 1)"
+                      <button type="button" data-speak="${escapeHtml(ev.zh)}" onclick="speakChinese(this.dataset.speak, 1)"
                         class="px-2.5 py-1.5 rounded-xl bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200 text-left transition">
                         <span class="font-hanzi font-black text-sm text-inkCharcoal">${escapeHtml(ev.zh)}</span>
                         <span class="text-[11px] font-bold text-lanternDark ml-1">${escapeHtml(ev.py)}</span>
@@ -9250,8 +9292,8 @@
                           <div class="font-extrabold text-lanternRed text-[11px]">${escapeHtml(st.step)}</div>
                           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             ${uniqueParts.map(item => `
-                              <button type="button"
-                                onclick="navigator.clipboard?.writeText('${escapeHtml(item).replace(/'/g, "\\'")}'); showToast('Đã sao chép: ${escapeHtml(item).replace(/'/g, "\\'")}','dark'); if (typeof speakChinese === 'function') speakChinese('${escapeHtml(item).replace(/'/g, "\\'")}', 1);"
+                              <button type="button" data-item="${escapeHtml(item)}"
+                                onclick="navigator.clipboard?.writeText(this.dataset.item); showToast('Đã sao chép: ' + this.dataset.item, 'dark'); if (typeof speakChinese === 'function') speakChinese(this.dataset.item, 1);"
                                 class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-bambooLine text-inkCharcoal text-xs font-semibold text-left transition flex items-center justify-between gap-2 shadow-2xs">
                                 <span class="leading-snug">${escapeHtml(item)}</span>
                                 <i class="fa-solid fa-volume-high text-[10px] text-lanternRed/70 shrink-0"></i>
@@ -10401,7 +10443,7 @@
                       <div class="text-[11px] font-bold text-lanternRed">${escapeHtml(term.py)}</div>
                       <div class="text-xs text-stone-600 mt-0.5">${escapeHtml(term.vi)}</div>
                     </div>
-                    <button onclick="speakChinese('${escapeHtml(term.zh.replace(/\s*\(.*?\)\s*/g, ''))}', 1)"
+                    <button type="button" data-speak="${escapeHtml(term.zh.replace(/\s*\(.*?\)\s*/g, ''))}" onclick="speakChinese(this.dataset.speak, 1)"
                       class="w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-600 text-amber-900 hover:text-white flex items-center justify-center shrink-0 transition"
                       title="Nghe phát âm">
                       <i class="fa-solid fa-volume-high text-xs"></i>
@@ -11286,7 +11328,7 @@
               <div class="backface-hidden absolute inset-0 rounded-3xl bg-[#FFFBEB] border-2 border-amber-200 shadow-lg flex flex-col items-center justify-center p-6 text-center">
                 <span class="text-xs text-stone-400 mb-3">Chạm vào thẻ để lật mặt sau</span>
                 <div class="font-hanzi text-5xl sm:text-6xl font-black text-inkCharcoal">${escapeHtml(w.hanzi)}</div>
-                <button onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.primaryHanzi)}', 1)"
+                <button type="button" data-speak="${escapeHtml(w.primaryHanzi)}" onclick="event.stopPropagation(); speakChinese(this.dataset.speak, 1)"
                   class="mt-5 px-4 py-2 rounded-xl bg-lanternRed text-white text-xs font-bold shadow hover:bg-lanternDark">
                   <i class="fa-solid fa-volume-high mr-1"></i> Nghe phát âm
                 </button>
@@ -11308,7 +11350,7 @@
               class="px-4 py-2.5 rounded-xl bg-paperWarm hover:bg-bambooLine font-bold text-xs">
               <i class="fa-solid fa-arrow-left mr-1"></i> Thẻ trước
             </button>
-            <button onclick="toggleMastered('${w.id}'); initPracticeMode('flashcard')"
+            <button type="button" data-wid="${escapeHtml(w.id)}" onclick="toggleMastered(this.dataset.wid); initPracticeMode('flashcard')"
               class="px-4 py-2.5 rounded-xl font-bold text-xs border ${isMastered ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-lanternRed border-lanternRed'}">
               ${isMastered ? '✓ Đã thuộc từ này' : 'Đánh dấu đã thuộc (+5 XP)'}
             </button>
@@ -11401,7 +11443,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <button type="button" onclick="if(typeof speakChinese==='function') speakChinese('${escapeHtml(q.hanzi)}', 0.95)"
+              <button type="button" data-speak="${escapeHtml(q.hanzi)}" onclick="if(typeof speakChinese==='function') speakChinese(this.dataset.speak, 0.95)"
                 class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-bambooLine font-extrabold text-inkCharcoal cursor-pointer">
                 🔊 ${zh ? "听读音" : "Nghe phát âm"}
               </button>
@@ -11643,12 +11685,12 @@
                  <div class="text-xs text-stone-500">Loại từ: ${escapeHtml(target.pos)}</div>`
               : `<div class="font-hanzi text-4xl sm:text-5xl font-black text-inkCharcoal pt-2">${escapeHtml(target.hanzi)}</div>
                  <div class="text-sm font-bold text-lanternRed">${escapeHtml(target.pinyin)}</div>
-                 <button onclick="speakChinese('${escapeHtml(target.primaryHanzi)}', 1)" class="px-3 py-1 rounded-lg bg-paperWarm text-xs font-bold text-inkCharcoal hover:bg-bambooLine">🔊 Nghe lại</button>`
+                 <button type="button" data-speak="${escapeHtml(target.primaryHanzi)}" onclick="speakChinese(this.dataset.speak, 1)" class="px-3 py-1 rounded-lg bg-paperWarm text-xs font-bold text-inkCharcoal hover:bg-bambooLine">🔊 Nghe lại</button>`
             }
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-options">
             ${options.map(opt => `
-              <button onclick="checkQuizOption(this, '${opt.id}', '${target.id}')"
+              <button type="button" data-oid="${escapeHtml(opt.id)}" data-tid="${escapeHtml(target.id)}" onclick="checkQuizOption(this, this.dataset.oid, this.dataset.tid)"
                 class="p-3.5 rounded-2xl bg-white border-2 border-bambooLine hover:border-lanternRed text-left font-bold text-xs sm:text-sm transition">
                 ${reverseMode
                   ? `<span class="font-hanzi text-2xl font-black text-inkCharcoal">${escapeHtml(opt.primaryHanzi)}</span>`
@@ -11775,7 +11817,7 @@
           </div>
           <div class="grid grid-cols-2 gap-3" id="cloze-options">
             ${options.map(opt => `
-              <button onclick="checkClozeOption(this, '${opt.id}', '${target.id}', '${escapeHtml(target.example)}')"
+              <button type="button" data-oid="${escapeHtml(opt.id)}" data-tid="${escapeHtml(target.id)}" data-ex="${escapeHtml(target.example)}" onclick="checkClozeOption(this, this.dataset.oid, this.dataset.tid, this.dataset.ex)"
                 class="p-3.5 rounded-2xl bg-white border-2 border-bambooLine hover:border-lanternRed text-center transition">
                 <div class="font-hanzi text-xl font-black text-inkCharcoal">${escapeHtml(opt.primaryHanzi)}</div>
                 <div class="text-xs text-stone-500">${escapeHtml(opt.pinyin)}</div>
@@ -11990,7 +12032,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="tone-options">
             ${choices.map(py => `
-              <button onclick="checkToneChoice(this, '${escapeHtml(py)}', '${escapeHtml(correctPinyin)}', '${target.id}', '${escapeHtml(target.primaryHanzi)}', '${escapeHtml(toneSignature)}')"
+              <button type="button" data-py="${escapeHtml(py)}" data-cpy="${escapeHtml(correctPinyin)}" data-tid="${escapeHtml(target.id)}" data-hz="${escapeHtml(target.primaryHanzi)}" data-ts="${escapeHtml(toneSignature)}" onclick="checkToneChoice(this, this.dataset.py, this.dataset.cpy, this.dataset.tid, this.dataset.hz, this.dataset.ts)"
                 class="p-4 rounded-2xl bg-white border-2 border-bambooLine hover:border-lanternRed text-center transition">
                 <div class="text-lg font-extrabold text-inkCharcoal">${escapeHtml(py)}</div>
                 <div class="text-[11px] text-stone-500 mt-0.5">${escapeHtml(extractToneNumbers(py))}</div>
@@ -12143,7 +12185,7 @@
 
           <div class="grid grid-cols-2 gap-3" id="pos-options">
             ${posOptions.map(posLabel => `
-              <button onclick="checkPosChoice(this, '${escapeHtml(posLabel)}', '${escapeHtml(matchedPos)}', '${target.id}', '${escapeHtml(target.pos)}')"
+              <button type="button" data-pl="${escapeHtml(posLabel)}" data-mp="${escapeHtml(matchedPos)}" data-tid="${escapeHtml(target.id)}" data-tpos="${escapeHtml(target.pos)}" onclick="checkPosChoice(this, this.dataset.pl, this.dataset.mp, this.dataset.tid, this.dataset.tpos)"
                 class="p-3.5 rounded-2xl bg-white border-2 border-bambooLine hover:border-lanternRed font-extrabold text-xs sm:text-sm text-inkCharcoal transition">
                 ${escapeHtml(posLabel)}
               </button>
@@ -12206,14 +12248,14 @@
           <div class="text-center space-y-2 py-2">
             <div class="font-hanzi text-5xl font-black text-inkCharcoal">${escapeHtml(target.hanzi)}</div>
             <div class="text-sm font-bold text-lanternRed">${escapeHtml(target.pinyin)}</div>
-            <button onclick="speakChinese('${escapeHtml(target.primaryHanzi)}', 1)" class="px-3 py-1 rounded-lg bg-paperWarm text-xs font-bold">
+            <button type="button" data-speak="${escapeHtml(target.primaryHanzi)}" onclick="speakChinese(this.dataset.speak, 1)" class="px-3 py-1 rounded-lg bg-paperWarm text-xs font-bold">
               🔊 Nghe lại
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="srs-options">
             ${options.map(opt => `
-              <button onclick="checkSrsOption(this, '${opt.id}', '${target.id}')"
+              <button type="button" data-oid="${escapeHtml(opt.id)}" data-tid="${escapeHtml(target.id)}" onclick="checkSrsOption(this, this.dataset.oid, this.dataset.tid)"
                 class="p-3.5 rounded-2xl bg-white border-2 border-bambooLine hover:border-lanternRed text-left font-bold text-xs sm:text-sm transition">
                 ${escapeHtml(opt.meaning)}
               </button>
@@ -12321,7 +12363,7 @@
         } else if (skill === "listening") {
           promptHtml = `
             <div class="text-[11px] font-bold text-lanternRed uppercase">Kỹ năng Nghe • Chọn chữ Hán vừa đọc</div>
-            <button onclick="speakChinese('${escapeHtml(target.primaryHanzi)}', 1)" class="my-2 px-4 py-2 rounded-xl bg-lanternRed text-white text-xs font-extrabold">
+            <button type="button" data-speak="${escapeHtml(target.primaryHanzi)}" onclick="speakChinese(this.dataset.speak, 1)" class="my-2 px-4 py-2 rounded-xl bg-lanternRed text-white text-xs font-extrabold">
               🔊 Nghe lại từ
             </button>
           `;
@@ -13772,7 +13814,7 @@
                 ? `<div class="font-hanzi text-4xl font-black text-inkCharcoal pt-1">${escapeHtml(target.hanzi)}</div>
                    <div class="text-xs font-bold text-lanternRed">${escapeHtml(target.pinyin)}</div>`
                 : `<div class="py-2">
-                     <button onclick="speakChinese('${escapeHtml(target.primaryHanzi)}', 1)" class="px-5 py-2.5 rounded-2xl bg-lanternRed text-white font-extrabold text-sm shadow">
+                     <button type="button" data-speak="${escapeHtml(target.primaryHanzi)}" onclick="speakChinese(this.dataset.speak, 1)" class="px-5 py-2.5 rounded-2xl bg-lanternRed text-white font-extrabold text-sm shadow">
                        🔊 Nghe âm thanh & Chọn chữ Hán
                      </button>
                    </div>`
@@ -16940,13 +16982,20 @@
       `).join("");
     }
 
+    // Chống CSV Formula Injection (=, +, -, @, tab, CR) khi mở file bằng Excel/Calc
+    function sanitizeCsvCell(val) {
+      let s = String(val == null ? "" : val).replace(/\r\n|\r|\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
     function exportMasteredCSV() {
       const masteredWords = allVocab.filter(w => userProgress.masteredIds.includes(w.id));
       const rows = [
         ["Cap_Do", "STT", "Chu_Han", "Phien_Am", "Loai_Tu", "Nghia_Tieng_Viet", "Cau_Vi_Du"],
         ...masteredWords.map(w => [w.level, w.stt, w.hanzi, w.pinyin, w.pos, w.meaning, w.example])
       ];
-      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csvContent = "\uFEFF" + rows.map(r => r.map(sanitizeCsvCell).join(",")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -17009,38 +17058,54 @@
     }
 
     function handleManualFileUpload(event) {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ Quản trị viên mới được nạp tệp dữ liệu.", "gold");
+        return;
+      }
       const file = event.target.files?.[0];
       if (!file) return;
+      const MAX_BYTES = 5 * 1024 * 1024;
+      if (file.size > MAX_BYTES) {
+        showToast("⚠️ Dung lượng tệp vượt quá giới hạn 5 MB.", "gold");
+        return;
+      }
       const lvl = document.getElementById("admin-import-level").value;
       const reader = new FileReader();
       reader.onload = async (e) => {
-        const text = e.target.result;
-        let imported = [];
-        if (file.name.endsWith(".json")) {
-          const parsed = JSON.parse(text);
-          imported = (Array.isArray(parsed) ? parsed : []).map((it, i) => ensureCompleteExample({
-            id: `${lvl}_json_${i}`,
-            level: lvl,
-            stt: String(i + 1),
-            hanzi: it.hanzi || "",
-            primaryHanzi: (it.hanzi || "").split("|")[0].trim(),
-            pinyin: it.pinyin || "",
-            pos: it.pos || "Từ vựng",
-            meaning: it.meaning || "",
-            example: it.example || "",
-            examplePinyin: it.examplePinyin || "",
-            exampleMeaning: it.exampleMeaning || ""
-          }));
-        } else {
-          imported = parseSheetLevelCSV(text, lvl);
-        }
-        if (imported.length > 0) {
-          allVocab = [...allVocab.filter(w => w.level !== lvl), ...imported];
-          rebuildVocabDictionary();
-          await saveVocabToIDB(allVocab);
-          rebuildFiltersAndRender();
-          openAdminModal();
-          showToast(`✅ Đã nạp ${imported.length} từ cho ${lvl}!`, "lantern");
+        try {
+          const text = String(e.target.result || "");
+          let imported = [];
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const parsed = JSON.parse(text);
+            if (!Array.isArray(parsed)) throw new Error("INVALID_ARRAY");
+            imported = parsed.slice(0, 10000).map((it, i) => ensureCompleteExample({
+              id: `${lvl}_json_${i}`,
+              level: lvl,
+              stt: String(i + 1),
+              hanzi: String(it?.hanzi || "").slice(0, 80),
+              primaryHanzi: String(it?.hanzi || "").split("|")[0].trim().slice(0, 80),
+              pinyin: String(it?.pinyin || "").slice(0, 120),
+              pos: String(it?.pos || "Từ vựng").slice(0, 40),
+              meaning: String(it?.meaning || "").slice(0, 300),
+              example: String(it?.example || "").slice(0, 300),
+              examplePinyin: String(it?.examplePinyin || "").slice(0, 300),
+              exampleMeaning: String(it?.exampleMeaning || "").slice(0, 300)
+            }));
+          } else {
+            imported = parseSheetLevelCSV(text, lvl);
+          }
+          if (imported.length > 0) {
+            allVocab = [...allVocab.filter(w => w.level !== lvl), ...imported];
+            rebuildVocabDictionary();
+            await saveVocabToIDB(allVocab);
+            rebuildFiltersAndRender();
+            openAdminModal();
+            showToast(`✅ Đã nạp ${imported.length} từ cho ${lvl}!`, "lantern");
+          } else {
+            showToast("⚠️ Tệp không có bản ghi hợp lệ.", "gold");
+          }
+        } catch (err) {
+          showToast("⚠️ Không thể đọc tệp CSV/JSON. Vui lòng kiểm tra lại định dạng tệp.", "gold");
         }
       };
       reader.readAsText(file, "UTF-8");
@@ -17135,6 +17200,13 @@
     .replace(/`/g, "&#96;");
 }
 
+    function safeAudioDataUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^data:audio\/[a-z0-9.+-]+(?:;[a-z0-9.=+-]+)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+      return "";
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
       loadProgress();
       if (typeof initWenyanModule === 'function') initWenyanModule();
@@ -17149,6 +17221,7 @@
       }
       rebuildVocabDictionary();
       initAuthSystem();
+      if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
       rebuildFiltersAndRender();
       renderPracticeModeSelector();
       renderGameLobby();
@@ -17846,7 +17919,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   </div>
                   <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-bold text-amber-800">🔒 Mở khóa theo từng đề</span>
-                    <button type="button" onclick="window.openExamLockModal('${escapeHtml(realExamId)}', '${escapeHtml(lvl)}', ${hall.slotNum}, '${safeTitleJs}')"
+                    <button type="button" data-eid="${escapeHtml(realExamId)}" data-lvl="${escapeHtml(lvl)}" data-slot="${hall.slotNum}" data-title="${escapeHtml(title)}" onclick="window.openExamLockModal(this.dataset.eid, this.dataset.lvl, Number(this.dataset.slot), this.dataset.title)"
                       class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">
                       🧋 Mời trà sữa mở đề
                     </button>
@@ -17878,12 +17951,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   </div>
                   <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-between gap-2">
                     ${lastAttempt
-                      ? `<button type="button" onclick="openSavedExamReview('${escapeHtml(lastAttempt.attemptId)}')"
+                      ? `<button type="button" data-aid="${escapeHtml(lastAttempt.attemptId)}" onclick="openSavedExamReview(this.dataset.aid)"
                           class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
                           📖 Xem lại bài
                         </button>`
                       : (isCurrentUserAdmin() ? '<span class="text-[11px] font-bold text-emerald-700">🔓 Đang mở</span>' : '<span class="text-[11px] font-bold text-stone-500">⏱️ Chuẩn thời gian thi</span>')}
-                    <button onclick="startExamSession('${escapeHtml(realExamId)}')"
+                    <button type="button" data-eid="${escapeHtml(realExamId)}" onclick="startExamSession(this.dataset.eid)"
                       class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
                       ${lastAttempt ? "🔄 Thi lại" : "🏮 Vào phòng thi"}
                     </button>
@@ -19998,8 +20071,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   ${recMeta ? `✓ 已保存录音（${escapeHtml(recMeta.durationText || "")}）` : ""}
                 </span>
               </div>
-              <div id="speak-preview-wrap-${qNo}" class="${recMeta && recMeta.dataUrl ? '' : 'hidden'} pt-1">
-                <audio id="speak-preview-audio-${qNo}" controls src="${recMeta && recMeta.dataUrl ? recMeta.dataUrl : ''}" class="w-full h-9"></audio>
+              <div id="speak-preview-wrap-${qNo}" class="${recMeta && safeAudioDataUrl(recMeta.dataUrl) ? '' : 'hidden'} pt-1">
+                <audio id="speak-preview-audio-${qNo}" controls src="${escapeHtml(recMeta ? safeAudioDataUrl(recMeta.dataUrl) : '')}" class="w-full h-9"></audio>
               </div>
               ${(isHsk3RepeatQ || isRetellQ) ? "" : `
               <div class="pt-1 space-y-1">
@@ -20853,11 +20926,16 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
     }
 
     function saveExamConfigFromModal() {
-      examConfig.candidateName = document.getElementById("cfg-cand-name").value.trim();
-      examConfig.candidateEmail = document.getElementById("cfg-cand-email").value.trim();
-      examConfig.candidateGender = document.getElementById("cfg-cand-gender").value.trim();
-      examConfig.candidateCountry = document.getElementById("cfg-cand-country").value.trim();
-      examConfig.examSheetGid = document.getElementById("cfg-exam-gid").value.trim() || "944313443";
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ Quản trị viên mới được sửa cấu hình đề thi.", "gold");
+        return;
+      }
+      examConfig.candidateName = document.getElementById("cfg-cand-name").value.trim().slice(0, 80);
+      examConfig.candidateEmail = document.getElementById("cfg-cand-email").value.trim().slice(0, 160);
+      examConfig.candidateGender = document.getElementById("cfg-cand-gender").value.trim().slice(0, 30);
+      examConfig.candidateCountry = document.getElementById("cfg-cand-country").value.trim().slice(0, 40);
+      const rawGid = document.getElementById("cfg-exam-gid").value.trim();
+      examConfig.examSheetGid = /^\d{1,15}$/.test(rawGid) ? rawGid : "944313443";
       saveExamConfig();
       closeExamUtilityModal();
       syncExamSheetData(true);
@@ -21004,7 +21082,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                       <span class="px-2.5 py-1 rounded-xl border text-xs font-black ${pctCls}">
                         ${escapeHtml(String(item.objCorrect))}/${escapeHtml(String(item.objTotal))} (${pctNum}%)
                       </span>
-                      <button type="button" onclick="closeExamUtilityModal(); openSavedExamReview('${escapeHtml(item.attemptId)}')"
+                      <button type="button" data-aid="${escapeHtml(item.attemptId)}" onclick="closeExamUtilityModal(); openSavedExamReview(this.dataset.aid)"
                         class="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
                         📖 Xem lại
                       </button>
@@ -21245,7 +21323,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
                   ${q.Question_Type === "SPEAK" ? `
                     <div class="p-2.5 rounded-xl bg-white border border-bambooLine text-xs space-y-1.5">
                       <div class="font-bold text-inkCharcoal">🎙️ Trạng thái ghi âm: ${recItem && recItem.fileName ? `Đã lưu file ${escapeHtml(recItem.fileName)}` : (uAns ? escapeHtml(uAns) : "Chưa có bản ghi âm")}</div>
-                      ${recItem && recItem.dataUrl ? `<audio controls src="${recItem.dataUrl}" class="w-full h-9"></audio>` : ""}
+                      ${recItem && safeAudioDataUrl(recItem.dataUrl) ? `<audio controls src="${escapeHtml(safeAudioDataUrl(recItem.dataUrl))}" class="w-full h-9"></audio>` : ""}
                     </div>
                     ${showSpeakRef ? `<div class="p-2.5 rounded-xl bg-white border border-amber-200 text-xs"><span class="text-goldDark font-bold">Đáp án / Bài mẫu chuẩn:</span><div class="font-hanzi font-bold text-lanternDark mt-0.5 whitespace-pre-line">${escapeHtml(gAns)}</div></div>` : ""}
                   ` : `
@@ -21571,13 +21649,14 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const s = String(val || "").trim();
       if (!s) return false;
       if (/^\[.*\]$/.test(s)) return false; // ignore [Dán link ảnh...] placeholders
-      if (/^data:image\//i.test(s)) return true;
-      if (/^https?:\/\//i.test(s)) {
+      // Chặn data:image/svg+xml để tránh nhúng SVG chứa mã độc
+      if (/^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i.test(s)) return true;
+      if (/^https:\/\//i.test(s)) {
         if (/drive\.google\.com|docs\.google\.com\/uc|lh3\.googleusercontent\.com/i.test(s)) return true;
-        if (/\.(?:png|jpe?g|gif|webp|bmp|svg)(?:[?#].*)?$/i.test(s)) return true;
+        if (/\.(?:png|jpe?g|gif|webp|bmp)(?:[?#].*)?$/i.test(s)) return true;
         if (/images|img|photo|picture|media|upload|cdn|assets/i.test(s)) return true;
       }
-      if (/^(?:\.?\/)?(?:pic|images|img|assets|audio|media)\/.+\.(?:png|jpe?g|gif|webp|bmp|svg)(?:[?#].*)?$/i.test(s)) return true;
+      if (/^(?:\.?\/)?(?:pic|images|img|assets|audio|media)\/.+\.(?:png|jpe?g|gif|webp|bmp)(?:[?#].*)?$/i.test(s) && !s.includes("..")) return true;
       return false;
     }
 
@@ -21915,10 +21994,21 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       } catch (e) {}
     }
 
+    function isValidAppsScriptUrl(u) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,}\/exec$/i.test(String(u || "").trim());
+    }
+
     function initAuthSystem() {
       try {
-        const savedUrl = localStorage.getItem(SERVER_URL_STORAGE_KEY);
-        if (savedUrl) serverWebAppUrl = savedUrl;
+        // [BẢO MẬT] Khóa chặt serverWebAppUrl về máy chủ chính thức DEFAULT_SERVER_WEBAPP_URL
+        // Chặn chiếm đoạt endpoint qua localStorage dẫn tới rò rỉ mật khẩu/sessionToken
+        serverWebAppUrl = DEFAULT_SERVER_WEBAPP_URL;
+        try {
+          const savedUrl = localStorage.getItem(SERVER_URL_STORAGE_KEY);
+          if (savedUrl && savedUrl !== DEFAULT_SERVER_WEBAPP_URL) {
+            localStorage.removeItem(SERVER_URL_STORAGE_KEY);
+          }
+        } catch (e) {}
         const savedUser = localStorage.getItem(AUTH_USER_STORAGE_KEY);
         if (savedUser) currentAuthUser = JSON.parse(savedUser);
         // [BẢO MẬT F-01 / F-02] Khi kết nối Server mà chưa có sessionToken hợp lệ -> buộc đăng nhập lại,
@@ -22014,14 +22104,19 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
     }
 
     function saveServerWebAppUrl() {
+      if (!isCurrentUserAdmin()) {
+        showToast("⛔ Chỉ Quản trị viên mới được phép thay đổi kết nối máy chủ.", "gold");
+        return;
+      }
       const val = document.getElementById("admin-server-url").value.trim();
-      serverWebAppUrl = val;
-      try {
-        localStorage.setItem(SERVER_URL_STORAGE_KEY, val);
-      } catch (e) {}
+      if (val && !isValidAppsScriptUrl(val)) {
+        showToast("⚠️ URL không hợp lệ. Chỉ chấp nhận đường dẫn https://script.google.com/macros/s/.../exec chính thức.", "gold");
+        return;
+      }
+      serverWebAppUrl = val || DEFAULT_SERVER_WEBAPP_URL;
       updateServerBadgeUI();
-      if (val) {
-        showToast("✅ Đã kết nối máy chủ Google Apps Script!", "lantern");
+      if (serverWebAppUrl) {
+        showToast("✅ Đã xác nhận kết nối máy chủ Google Apps Script!", "lantern");
         const dash = document.getElementById("admin-server-dashboard");
         if (dash) dash.classList.remove("hidden");
         loadAdminServerDashboard();
@@ -22031,6 +22126,33 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashLocalPasswordPbkdf2(password, existingSaltHex = "") {
+      const salt = existingSaltHex
+        ? Uint8Array.from(existingSaltHex.match(/.{2}/g).map(b => parseInt(b, 16)))
+        : crypto.getRandomValues(new Uint8Array(16));
+      const keyMat = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(String(password || "")), "PBKDF2", false, ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMat, 256
+      );
+      const toHex = (u8) => Array.from(u8).map(b => b.toString(16).padStart(2, "0")).join("");
+      return `pbkdf2$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
+    }
+
+    async function verifyLocalPassword(password, storedHash) {
+      const s = String(storedHash || "").trim();
+      if (!s) return false;
+      if (s.startsWith("pbkdf2$")) {
+        const parts = s.split("$");
+        if (parts.length !== 3 || !parts[1] || !parts[2]) return false;
+        const expected = await hashLocalPasswordPbkdf2(password, parts[1]);
+        return expected === s;
+      }
+      const legacy = await sha256Hex(password);
+      return legacy === s.toLowerCase();
     }
 
         async function callServerApi(payload = {}) {
@@ -22364,8 +22486,8 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         document.getElementById("fp-otp")?.focus();
         return;
       }
-      if (p1.length < 6) {
-        showFpMsg(zh ? "新密码长度至少为 6 位字符。" : "Mật khẩu mới cần có ít nhất 6 ký tự.", true);
+      if (p1.length < 8) {
+        showFpMsg(zh ? "新密码长度至少为 8 位字符。" : "Mật khẩu mới cần có ít nhất 8 ký tự.", true);
         document.getElementById("fp-new-pass")?.focus();
         return;
       }
@@ -22378,12 +22500,11 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       if (btn) btn.disabled = true;
       showFpMsg(zh ? "⏳ 正在验证并更新新密码..." : "⏳ Đang xác nhận mã và cập nhật mật khẩu mới...", false);
       try {
-        const newPasswordHash = await sha256Hex(p1);
         const res = await callAccountPostAction({
           action: "community_forgot_password_confirm",
           email,
           otp,
-          newPasswordHash,
+          newPassword: p1,
           lang: zh ? "zh" : "vi"
         });
         if (res && res.ok) {
@@ -22393,7 +22514,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
               if (serverWebAppUrl) {
                 delete localUsers[email].passwordHash;
               } else {
-                localUsers[email].passwordHash = newPasswordHash;
+                localUsers[email].passwordHash = await hashLocalPasswordPbkdf2(p1);
               }
               localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
             }
@@ -22462,12 +22583,11 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       showDelMsg(zh ? "⏳ 正在安全验证并删除你的账号与相关数据..." : "⏳ Đang xác minh mật khẩu và xóa sạch dữ liệu tài khoản...", false);
 
       try {
-        const passwordHash = await sha256Hex(pwd);
         if (serverWebAppUrl) {
           const res = await callAccountPostAction({
             action: "community_delete_own_account",
             email,
-            passwordHash,
+            password: pwd,
             lang: zh ? "zh" : "vi"
           });
           if (!res || !res.ok) {
@@ -22478,7 +22598,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           // Chế độ cục bộ
           let localUsers = {};
           try { localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}"); } catch (e) {}
-          if (localUsers[email] && localUsers[email].passwordHash && localUsers[email].passwordHash !== passwordHash) {
+          if (localUsers[email] && localUsers[email].passwordHash && !(await verifyLocalPassword(pwd, localUsers[email].passwordHash))) {
             showDelMsg(zh ? "当前密码不正确，无法删除账号。" : "Mật khẩu hiện tại không đúng, không thể xóa tài khoản.", true);
             return;
           }
@@ -22541,8 +22661,8 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         if (oldEl) oldEl.focus();
         return;
       }
-      if (newPwd.length < 6) {
-        showChgMsg(zh ? "新密码长度至少为 6 位字符。" : "Mật khẩu mới cần có ít nhất 6 ký tự.", true);
+      if (newPwd.length < 8) {
+        showChgMsg(zh ? "新密码长度至少为 8 位字符。" : "Mật khẩu mới cần có ít nhất 8 ký tự.", true);
         if (newEl) newEl.focus();
         return;
       }
@@ -22562,13 +22682,12 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       showChgMsg(zh ? "⏳ 正在验证并保存新密码..." : "⏳ Đang xác minh và cập nhật mật khẩu mới...", false);
 
       try {
-        const [oldPasswordHash, newPasswordHash] = await Promise.all([sha256Hex(oldPwd), sha256Hex(newPwd)]);
         if (serverWebAppUrl) {
           const res = await callAccountPostAction({
             action: "community_change_own_password",
             email,
-            oldPasswordHash,
-            newPasswordHash,
+            oldPassword: oldPwd,
+            newPassword: newPwd,
             lang: zh ? "zh" : "vi"
           });
           if (!res || !res.ok) {
@@ -22578,7 +22697,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         } else {
           let localUsers = {};
           try { localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}"); } catch (e) {}
-          if (localUsers[email] && localUsers[email].passwordHash && localUsers[email].passwordHash !== oldPasswordHash) {
+          if (localUsers[email] && localUsers[email].passwordHash && !(await verifyLocalPassword(oldPwd, localUsers[email].passwordHash))) {
             showChgMsg(zh ? "当前密码不正确。" : "Mật khẩu hiện tại chưa đúng.", true);
             return;
           }
@@ -22592,7 +22711,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             if (serverWebAppUrl) {
               delete localUsers[email].passwordHash;
             } else {
-              localUsers[email].passwordHash = newPasswordHash;
+              localUsers[email].passwordHash = await hashLocalPasswordPbkdf2(newPwd);
             }
             localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
           }
@@ -22687,17 +22806,63 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           });
         }
 
-        // Khôi phục tiến độ đã lưu trên Server (nếu có) mà không làm mất cấp độ đã mở
-        if (Array.isArray(srvProg.unlockedHskLevels) && srvProg.unlockedHskLevels.length > 0) {
-          userProgress.unlockedHskLevels = Array.from(new Set([
-            "HSK 1", "HSK 2", "HSK 3",
-            ...(userProgress.unlockedHskLevels || []),
-            ...srvProg.unlockedHskLevels
-          ]));
+        // Khôi phục ĐẦY ĐỦ tiến độ đã lưu trên Server (studyDays, streak, xp, masteredIds, highScores, errorTracker...)
+        if (srvProg && typeof srvProg === "object") {
+          const mergedStudyDays = { ...(userProgress.studyDays || {}) };
+          if (srvProg.studyDays && typeof srvProg.studyDays === "object") {
+            Object.keys(srvProg.studyDays).forEach(dk => {
+              const sRec = srvProg.studyDays[dk];
+              if (!sRec || typeof sRec !== "object") return;
+              const lRec = mergedStudyDays[dk] || { xp: 0, words: 0, quizzes: 0, checkedIn: false };
+              mergedStudyDays[dk] = {
+                xp: Math.max(Number(lRec.xp) || 0, Number(sRec.xp) || 0),
+                words: Math.max(Number(lRec.words) || 0, Number(sRec.words) || 0),
+                quizzes: Math.max(Number(lRec.quizzes) || 0, Number(sRec.quizzes) || 0),
+                checkedIn: Boolean(lRec.checkedIn || sRec.checkedIn)
+              };
+            });
+          }
+          userProgress.studyDays = mergedStudyDays;
+          userProgress.xp = Math.max(Number(userProgress.xp) || 0, Number(srvProg.xp) || 0, Number(userObj.xp) || 0);
+          if (Array.isArray(srvProg.masteredIds) && srvProg.masteredIds.length > 0) {
+            userProgress.masteredIds = Array.from(new Set([...(userProgress.masteredIds || []), ...srvProg.masteredIds]));
+          }
+          if (srvProg.errorTracker && typeof srvProg.errorTracker === "object") {
+            userProgress.errorTracker = { ...srvProg.errorTracker, ...(userProgress.errorTracker || {}) };
+          }
+          if (srvProg.customAiExamples && typeof srvProg.customAiExamples === "object") {
+            userProgress.customAiExamples = { ...srvProg.customAiExamples, ...(userProgress.customAiExamples || {}) };
+          }
+          if (srvProg.highScores && typeof srvProg.highScores === "object") {
+            const nextHs = { ...(userProgress.highScores || {}) };
+            Object.keys(srvProg.highScores).forEach(gk => {
+              nextHs[gk] = Math.max(Number(nextHs[gk]) || 0, Number(srvProg.highScores[gk]) || 0);
+            });
+            userProgress.highScores = nextHs;
+          }
+          if (srvProg.streak && typeof srvProg.streak === "object") {
+            userProgress.streak = {
+              current: Math.max(Number(userProgress.streak && userProgress.streak.current) || 0, Number(srvProg.streak.current) || 0),
+              longest: Math.max(Number(userProgress.streak && userProgress.streak.longest) || 0, Number(srvProg.streak.longest) || 0),
+              lastActiveDate: String(srvProg.streak.lastActiveDate || (userProgress.streak && userProgress.streak.lastActiveDate) || "")
+            };
+          }
+          if (Array.isArray(srvProg.unlockedHskLevels) && srvProg.unlockedHskLevels.length > 0) {
+            userProgress.unlockedHskLevels = Array.from(new Set([
+              "HSK 1", "HSK 2", "HSK 3",
+              ...(userProgress.unlockedHskLevels || []),
+              ...srvProg.unlockedHskLevels
+            ]));
+          }
         }
         if (resolvedLevel) userProgress.currentLevel = resolvedLevel;
         if (resolvedLevelUpdatedAt) userProgress.levelUpdatedAt = resolvedLevelUpdatedAt;
         if (resolvedHskCert) userProgress.hskCert = resolvedHskCert;
+        // Lưu ngay tiến độ vừa khôi phục vào localStorage để reload không bao giờ bị mất
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(userProgress)); } catch (e) {}
+        refreshStreakState();
+        const xpHdr = document.getElementById("header-xp");
+        if (xpHdr) xpHdr.textContent = `${userProgress.xp || 0} XP`;
 
         try {
           localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(currentAuthUser));
@@ -22706,6 +22871,10 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           localStorage.setItem("yaoguang_local_users_v1", JSON.stringify(localUsers));
         } catch (err) {}
         updateAuthHeaderUI();
+        if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
+        if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.refresh === "function") {
+          window.YaoYueHonorBoard.refresh(true);
+        }
         closeAuthModal();
         selectLearningTrack("hub");
         showToast(`🏮 Xin chào ${currentAuthUser.fullName}!`, "lantern");
@@ -22726,19 +22895,18 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
 
       if (btn) btn.disabled = true;
       try {
-        const passwordHash = await sha256Hex(pwd);
         if (serverWebAppUrl) {
-          const res = await callServerApi({ action: "login", email, passwordHash });
+          const res = await callServerApi({ action: "login", email, password: pwd });
           if (res && res.ok && res.user) {
-        if (res.sessionToken) ygSetSessionToken(res.sessionToken);
+            if (res.sessionToken) ygSetSessionToken(res.sessionToken);
             await finishLocalLogin(res.user);
           } else {
-            showAuthError((res && res.message) || "Email hoặc mật khẩu không chính xác.");
+            showAuthError((res && (res.error || res.message)) || "Email hoặc mật khẩu không chính xác.");
           }
           return;
         }
 
-        // Chế độ cục bộ (không có Server URL): chỉ cho phép đăng nhập nếu đã đăng ký và khớp passwordHash
+        // Chế độ cục bộ (không có Server URL): xác minh bằng PBKDF2 / tương thích ngược
         let localUsers = {};
         try {
           localUsers = JSON.parse(localStorage.getItem("yaoguang_local_users_v1") || "{}");
@@ -22746,12 +22914,8 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           localUsers = {};
         }
         const savedUser = localUsers[email];
-        if (!savedUser || !savedUser.passwordHash) {
-          showAuthError("Tài khoản chưa tồn tại ở chế độ cục bộ. Vui lòng đăng ký trước.");
-          return;
-        }
-        if (savedUser.passwordHash !== passwordHash) {
-          showAuthError("Mật khẩu không chính xác.");
+        if (!savedUser || !savedUser.passwordHash || !(await verifyLocalPassword(pwd, savedUser.passwordHash))) {
+          showAuthError("Email hoặc mật khẩu không chính xác.");
           return;
         }
         const { passwordHash: _ignoredHash, ...safeOfflineUser } = savedUser;
@@ -22810,9 +22974,21 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         year: regHskYear
       });
 
+      if (!pwd || pwd.length < 8) {
+        let isZhPwd = false;
+        try { isZhPwd = localStorage.getItem("yaoguang_site_lang_v1") === "zh"; } catch (err) {}
+        if (errBox) {
+          errBox.textContent = isZhPwd ? "密码长度至少为 8 位字符。" : "Mật khẩu phải có ít nhất 8 ký tự.";
+          errBox.classList.remove("hidden");
+        }
+        document.getElementById("reg-password")?.focus();
+        return;
+      }
+
       if (btn) btn.disabled = true;
 
-      sha256Hex(pwd).then(async (passwordHash) => {
+      (async () => {
+        const offlinePasswordHash = serverWebAppUrl ? "" : await hashLocalPasswordPbkdf2(pwd);
         const userObj = {
           fullName,
           email,
@@ -22822,7 +22998,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           levelUpdatedAt: "",
           hskCert: regHskCert,
           role: "STUDENT",
-          passwordHash,
+          ...(offlinePasswordHash ? { passwordHash: offlinePasswordHash } : {}),
           xp: userProgress.xp || 0
         };
         let regAccessRes = null;
@@ -22856,7 +23032,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
               country,
               currentLevel: regLevel,
               hskCert: regHskCert,
-              passwordHash,
+              password: pwd,
               initialProgress: {
                 ...userProgress,
                 currentLevel: regLevel,
@@ -22867,7 +23043,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             // CHẶN NGAY nếu Email đã tồn tại trên Server (tránh ghi đè hoặc đăng nhập nhầm vào tài khoản người khác!)
             if (regRes && regRes.ok === false) {
               if (errBox) {
-                errBox.textContent = regRes.message || (isZhReg
+                errBox.textContent = regRes.error || regRes.message || (isZhReg
                   ? "该邮箱已被注册！请直接登录、使用“忘记密码”或更换你的个人邮箱。"
                   : "Email này đã có tài khoản đăng ký rồi! Hãy chuyển sang tab Đăng nhập (hoặc bấm Quên mật khẩu) hoặc dùng Email riêng của bạn nhé.");
                 errBox.classList.remove("hidden");
@@ -22933,18 +23109,34 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         } else {
           showToast(zh ? `✨ 欢迎 ${fullName} 加入耀越中文！` : `✨ Chào mừng ${fullName} đã tham gia YaoYue Chinese!`, "lantern");
         }
-      });
+      })();
     }
 
-    function logoutCurrentUser() {
+    async function logoutCurrentUser() {
       const _prevTok = ygGetSessionToken();
+      if (typeof cloudSyncDebounce !== "undefined") clearTimeout(cloudSyncDebounce);
+      // Đồng bộ tiến độ chuỗi học/XP lần cuối trước khi đăng xuất để tuyệt đối không mất lượt vừa đánh dấu
+      if (_prevTok && currentAuthUser && currentAuthUser.email && typeof serverWebAppUrl === "string" && serverWebAppUrl) {
+        try {
+          await fetch(serverWebAppUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "sync_progress",
+              sessionToken: _prevTok,
+              email: currentAuthUser.email,
+              progress: userProgress
+            })
+          });
+        } catch (e) {}
+      }
       ygSetSessionToken("");
       if (_prevTok && typeof serverWebAppUrl === "string" && serverWebAppUrl) { try { fetch(serverWebAppUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", sessionToken: _prevTok }) }); } catch (e) {} }
-      if (typeof cloudSyncDebounce !== "undefined") clearTimeout(cloudSyncDebounce);
       currentAuthUser = null;
       try {
         localStorage.removeItem(AUTH_USER_STORAGE_KEY);
         localStorage.removeItem(PROGRESS_KEY);
+        localStorage.removeItem("yaoguang_honor_cache_v5");
       } catch (e) {}
       if (window.AccessCtrl && typeof window.AccessCtrl.resetLocalState === "function") {
         window.AccessCtrl.resetLocalState();
@@ -22963,8 +23155,16 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           email: currentAuthUser.email,
           progress: userProgress
         });
-        if (notify && res && res.ok) {
-          showToast("☁️ Đã đồng bộ tiến độ lên máy chủ!", "lantern");
+        if (res && res.ok) {
+          if (res.progress && typeof res.progress === "object") {
+            userProgress.studyDays = res.progress.studyDays || userProgress.studyDays;
+            if (res.progress.streak) userProgress.streak = res.progress.streak;
+            userProgress.xp = Math.max(Number(userProgress.xp) || 0, Number(res.progress.xp) || 0);
+            try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(userProgress)); } catch (e) {}
+            refreshStreakState();
+            if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
+          }
+          if (notify) showToast("☁️ Đã đồng bộ tiến độ lên máy chủ!", "lantern");
         }
       } catch (e) {}
     }
@@ -23169,7 +23369,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           formatExamDateTimeVi(ex.submittedAt)
         ])
       ];
-      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csv = "\uFEFF" + rows.map(r => r.map(sanitizeCsvCell).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -23191,47 +23391,19 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       if (!usersWrap || !currentAuthUser || !serverWebAppUrl) return;
       usersWrap.innerHTML = `<div class="text-stone-500">Đang tải dữ liệu từ Server...</div>`;
 
-      const candidateActions = [
-        "admin_list",
-        "admin_list_data",
-        "admin_get_data",
-        "admin_dashboard",
-        "list_users",
-        "get_admin_dashboard"
-      ];
-
+      const usedAction = "admin_list";
       try {
-        let res = null;
-        let usedAction = candidateActions[0];
-
-        for (const act of candidateActions) {
-          usedAction = act;
-          const attempt = await callServerApi({
-            action: act,
-            adminEmail: currentAuthUser.email,
-            email: currentAuthUser.email
-          });
-          res = attempt;
-          const errMsg = String(attempt?.error || "").toLowerCase();
-          const isInvalidAction = !attempt || (!attempt.ok && (
-            errMsg.includes("không hợp lệ") ||
-            errMsg.includes("invalid") ||
-            errMsg.includes("unknown action") ||
-            errMsg.includes("action")
-          ));
-          if (attempt && attempt.ok) break;
-          if (!isInvalidAction) break;
-        }
+        const res = await callServerApi({
+          action: usedAction,
+          adminEmail: currentAuthUser.email,
+          email: currentAuthUser.email
+        });
 
         if (!res || !res.ok) {
-          const rawErr = res?.error || "Không thể tải danh sách.";
+          const rawErr = res?.error || "Không thể tải danh sách tài khoản lúc này.";
           usersWrap.innerHTML = `
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-lanternRed space-y-1">
               <div class="font-extrabold">${escapeHtml(rawErr)}</div>
-              <div class="text-[11px] text-stone-600">
-                Đã thử các action: <code>${escapeHtml(candidateActions.join(", "))}</code>.
-                Nếu Web App Apps Script của bạn dùng tên action khác hoặc yêu cầu re-deploy phiên bản mới, hãy cập nhật <code>doGet</code> trong Apps Script.
-              </div>
             </div>`;
           return;
         }
@@ -23585,7 +23757,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold font-sans ${isChina ? 'bg-lanternRed text-white' : 'bg-sky-700 text-white'}">
                           ${isChina ? '🇨🇳 ' : '🌐 '}${escapeHtml(f.region)}
                         </span>
-                        <button type="button" onclick="speakChinese('${escapeHtml(f.desc)}', 0.95)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternDark hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">🔊 朗读事迹</button>
+                        <button type="button" data-speak="${escapeHtml(f.desc)}" onclick="speakChinese(this.dataset.speak, 0.95)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternDark hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">🔊 朗读事迹</button>
                       </div>
                       <h4 class="font-hanzi text-base sm:text-lg font-black text-inkCharcoal">${escapeHtml(f.name)}</h4>
 
@@ -23654,7 +23826,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="px-2 py-0.5 rounded-md bg-lanternRed/15 text-lanternDark text-[11px] font-extrabold">第${idx + 1}句 • ${escapeHtml(q.src)}</span>
-                    <button type="button" onclick="speakChinese('${escapeHtml(q.zh)}', 0.9)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternRed hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">
+                    <button type="button" data-speak="${escapeHtml(q.zh)}" onclick="speakChinese(this.dataset.speak, 0.9)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternRed hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">
                       🔊 朗读名句
                     </button>
                   </div>
@@ -23694,7 +23866,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-amber-700 text-white text-[10.5px] font-extrabold">🏮 ${escapeHtml(c.tag)} · #${idx + 1}</span>
-                    <button type="button" onclick="speakChinese('${escapeHtml(c.term + "。" + c.detail)}', 0.92)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternDark hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">🔊 朗读</button>
+                    <button type="button" data-speak="${escapeHtml(c.term + "。" + c.detail)}" onclick="speakChinese(this.dataset.speak, 0.92)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-lanternRed text-lanternDark hover:text-white border border-bambooLine text-xs font-bold transition cursor-pointer">🔊 朗读</button>
                   </div>
                   <h4 class="font-hanzi text-base sm:text-lg font-black text-inkCharcoal">${escapeHtml(c.term)}</h4>
                   <p class="font-hanzi text-xs sm:text-sm text-stone-800 leading-relaxed bg-white/95 p-3 rounded-xl border border-bambooLine">${escapeHtml(c.detail)}</p>
@@ -23760,7 +23932,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             ${choices.map(ch => `
-              <button onclick="answerWenyanDrill('${escapeHtml(ch.replace(/'/g, "\'"))}', '${escapeHtml(cur.correctVi.replace(/'/g, "\'"))}')"
+              <button type="button" data-ch="${escapeHtml(ch)}" data-ans="${escapeHtml(cur.correctVi)}" onclick="answerWenyanDrill(this.dataset.ch, this.dataset.ans)"
                 class="p-3.5 rounded-2xl border-2 border-bambooLine hover:border-lanternRed bg-white text-left text-xs sm:text-sm font-bold text-inkCharcoal transition">
                 ${escapeHtml(ch)}
               </button>
@@ -29379,7 +29551,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_1",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Hành lang di cư & Vườn quốc gia",
         titleZh: "国家公园体系守护跨区域生物廊道",
         pinyin: "Zhōngguó Guójiā Dìlǐ · Guójiā gōngyuán tǐxì shǒuhù kuà qūyù shēngwù lángdào",
@@ -29391,7 +29563,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_2",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Đường sắt cao tốc & Du lịch địa mạo",
         titleZh: "高铁网络重塑喀斯特与高原旅行半径",
         pinyin: "Zhōngguó Guójiā Dìlǐ · Gāotiě wǎngluò chóngsù kāsītè yǔ gāoyuán lǚxíng bànjìng",
@@ -29403,7 +29575,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_3",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Tuyến đi bộ và thuyết minh đô thị lịch sử văn hóa",
         titleZh: "历史文化名城步行径与导览",
         pinyin: "Lìshǐ wénhuà míngchéng bùxíngjìng yǔ dǎolǎn",
@@ -29415,7 +29587,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_4",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Cổ đạo Trà - Mã và lộ trình nghiên cứu sinh thái",
         titleZh: "茶马古道与生态研学路线",
         pinyin: "Chámǎ gǔdào yǔ shēngtài yánxué lùxiàn",
@@ -29427,7 +29599,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_5",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Ngắm chim vùng đất ngập nước ven biển và du lịch bền vững",
         titleZh: "滨海湿地观鸟与可持续旅游",
         pinyin: "Bīnhǎi shīdì guānniǎo yǔ kěchíxù lǚyóu",
@@ -29439,7 +29611,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_6",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Cụm lưu trú làng cổ và trải nghiệm di sản phi vật thể",
         titleZh: "古村落民宿集群与非遗体验",
         pinyin: "Gǔ cūnlòu mínsù jíqún yǔ fēiyí tǐyàn",
@@ -29451,7 +29623,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_7",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Du lịch liên kết thủy - bộ vành đai Đại Vận Hà",
         titleZh: "大运河文化带水陆联游",
         pinyin: "Dà yùnhé wénhuàdài shuǐlù liányóu",
@@ -29463,7 +29635,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_8",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Địa chất và sắc thái văn hóa dọc tuyến đường sắt cao nguyên",
         titleZh: "高原铁路沿线地质与民族风貌",
         pinyin: "Gāoyuán tiělù yánxiàn dìzhì yǔ mínzú fēngmào",
@@ -29475,7 +29647,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_9",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Kinh tế đêm đô thị và không gian ánh sáng ven sông",
         titleZh: "城市夜经济与江畔光影空间",
         pinyin: "Chéngshì yè jīngjì yǔ jiāngpàn guāngyǐng kōngjiān",
@@ -29487,7 +29659,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         id: "travel_10",
         cat: "travel",
         outlet: "中国国家地理",
-        outletUrl: "http://www.dili360.com/",
+        outletUrl: "https://www.dili360.com/",
         titleVi: "Cơ sở giáo dục khoa học công viên địa chất quốc gia",
         titleZh: "国家地质公园科普研学基地",
         pinyin: "Guójiā dìzhì gōngyuán kēpǔ yánxué jīdì",
@@ -29526,17 +29698,17 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           <article class="scroll-card rounded-3xl p-5 border border-bambooLine flex flex-col justify-between space-y-3">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-jadeSeal">${item.titleVi}</span>
-                <a href="${item.outletUrl}" target="_blank" rel="noopener noreferrer"
+                <span class="text-xs font-extrabold text-jadeSeal">${escapeHtml(item.titleVi)}</span>
+                <a href="${escapeHtml(item.outletUrl)}" target="_blank" rel="noopener noreferrer"
                   class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-paperWarm border border-bambooLine text-inkCharcoal hover:text-lanternRed">
-                  ${item.outlet} ↗
+                  ${escapeHtml(item.outlet)} ↗
                 </a>
               </div>
-              <h3 class="text-lg font-black text-inkCharcoal leading-snug">${item.titleZh}</h3>
-              <p class="text-sm text-inkCharcoal/90 leading-relaxed pt-1">${item.bodyZh}</p>
+              <h3 class="text-lg font-black text-inkCharcoal leading-snug">${escapeHtml(item.titleZh)}</h3>
+              <p class="text-sm text-inkCharcoal/90 leading-relaxed pt-1">${escapeHtml(item.bodyZh)}</p>
             </div>
             <div class="p-3 rounded-2xl bg-paperWarm/80 border border-bambooLine/70 text-xs text-stone-700 leading-relaxed">
-              ${item.ancientLink}
+              ${escapeHtml(item.ancientLink)}
             </div>
           </article>
         `).join("");
@@ -30077,7 +30249,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           bodyZh: "《区域全面经济伙伴关系协定》（RCEP）自2022年1月1日起对中国、越南等成员生效。企业凭原产地证书可享受关税减让，区域内的原产地累积规则也有助于优化供应链。",
           glossVi: "RCEP có hiệu lực từ 1/1/2022 với các thành viên như Trung Quốc, Việt Nam. Doanh nghiệp dùng giấy chứng nhận xuất xứ để hưởng giảm thuế; quy tắc cộng gộp xuất xứ trong khu vực giúp tối ưu chuỗi cung ứng.",
           terms: [["关税减让","guānshuì jiǎnràng","giảm thuế quan"],["原产地证书","yuánchǎndì zhèngshū","giấy chứng nhận xuất xứ"],["累积规则","lěijī guīzé","quy tắc cộng gộp"],["供应链","gōngyìngliàn","chuỗi cung ứng"]] },
-        { cat: "border", outlet: "海关总署", url: "http://www.customs.gov.cn/",
+        { cat: "border", outlet: "海关总署", url: "https://www.customs.gov.cn/",
           titleVi: "Thông quan tại cửa khẩu", titleZh: "陆路口岸通关效率不断提升",
           bodyZh: "友谊关、东兴、河口等口岸是中越陆路贸易的重要通道。不少口岸推行提前申报、电子单证等便利措施，帮助企业缩短通关时间、降低滞港成本。",
           glossVi: "Hữu Nghị Quan, Đông Hưng, Hà Khẩu… là các cửa khẩu đường bộ quan trọng của thương mại Việt–Trung. Nhiều cửa khẩu áp dụng khai báo trước, chứng từ điện tử để rút ngắn thời gian thông quan và giảm chi phí lưu bãi.",
@@ -30087,7 +30259,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           bodyZh: "铁路、公路与海运相结合的多式联运，让货物从中国西南、华南地区更快运往越南及东盟市场。冷链运输也让水果、水产品的时效更有保障。",
           glossVi: "Vận tải đa phương thức kết hợp đường sắt, đường bộ và đường biển giúp hàng từ Tây Nam, Hoa Nam Trung Quốc đến Việt Nam và thị trường ASEAN nhanh hơn. Vận chuyển lạnh giúp trái cây, thủy sản đảm bảo thời gian hơn.",
           terms: [["多式联运","duōshì liányùn","vận tải đa phương thức"],["冷链","lěngliàn","chuỗi lạnh"],["时效","shíxiào","thời gian giao nhận"],["运费","yùnfèi","cước vận chuyển"]] },
-        { cat: "invest", outlet: "经济日报", url: "http://www.ce.cn/",
+        { cat: "invest", outlet: "经济日报", url: "https://www.ce.cn/",
           titleVi: "Dịch chuyển chuỗi cung ứng", titleZh: "产业链协同带动双向投资",
           bodyZh: "越来越多企业在越南布局电子、纺织、家具等制造环节，并与中国的原材料和零部件供应形成配套，推动产业链上下游协同发展。",
           glossVi: "Ngày càng nhiều doanh nghiệp bố trí khâu sản xuất điện tử, dệt may, đồ gỗ tại Việt Nam và liên kết với nguồn nguyên liệu, linh kiện từ Trung Quốc, thúc đẩy phối hợp thượng – hạ nguồn của chuỗi ngành.",
@@ -30102,7 +30274,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           bodyZh: "跨境电商平台和直播带货让中小企业更容易对接消费者。商家需要关注物流时效、售后服务和平台规则。",
           glossVi: "Nền tảng TMĐT xuyên biên giới và livestream bán hàng giúp doanh nghiệp vừa và nhỏ dễ tiếp cận người tiêu dùng. Người bán cần chú ý thời gian giao hàng, dịch vụ hậu mãi và quy tắc nền tảng.",
           terms: [["跨境电商","kuàjìng diànshāng","TMĐT xuyên biên giới"],["直播带货","zhíbō dàihuò","livestream bán hàng"],["售后服务","shòuhòu fúwù","dịch vụ hậu mãi"],["平台","píngtái","nền tảng"]] },
-        { cat: "ecom", outlet: "经济日报", url: "http://www.ce.cn/",
+        { cat: "ecom", outlet: "经济日报", url: "https://www.ce.cn/",
           titleVi: "Thanh toán quốc tế", titleZh: "结算方式影响交易风险",
           bodyZh: "国际贸易中常见的结算方式有信用证（L/C）、电汇（T/T）和托收等。选择哪种方式，要综合考虑买方信用、金额大小和资金周转。",
           glossVi: "Các phương thức thanh toán thường gặp trong thương mại quốc tế gồm thư tín dụng (L/C), chuyển tiền điện tín (T/T) và nhờ thu. Chọn phương thức nào cần cân nhắc uy tín bên mua, giá trị đơn hàng và vòng quay vốn.",
@@ -30455,7 +30627,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         wrap.innerHTML = ygAiState.targetWords.map((w) => {
           const used = ygAiState.usedTargetWords.has(w.primaryHanzi);
           return `
-            <button type="button" onclick="window.speakChinese ? speakChinese('${esc(w.primaryHanzi)}', 1) : null"
+            <button type="button" data-speak="${esc(w.primaryHanzi)}" onclick="window.speakChinese ? speakChinese(this.dataset.speak, 1) : null"
               title="${esc(w.pinyin)} — ${esc(w.meaning)}"
               class="px-2.5 py-1.5 rounded-xl border text-left transition ${
                 used
@@ -30676,21 +30848,30 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         if (serverUrl) {
           try {
             const aiTok = typeof ygGetSessionToken === "function" ? ygGetSessionToken() : "";
+            const topicVal = (document.getElementById("yg-ai-topic") || {}).value || "Giao tiếp hằng ngày (日常交流)";
+            const personaVal = (document.getElementById("yg-ai-persona") || {}).value || "tutor";
+            const targetWordsArr = ygAiState.targetWords.map((w) => w.primaryHanzi).filter(Boolean).slice(0, 6);
+            let langVal = "vi";
+            try { if (localStorage.getItem("yaoguang_site_lang_v1") === "zh") langVal = "zh"; } catch (e) {}
             const res = await fetch(serverUrl, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 action: "ai_chat",
                 sessionToken: aiTok,
-                systemPrompt: buildSystemPrompt(),
-                history: ygAiState.history.slice(-12),
-                message: userText
+                level,
+                topic: topicVal,
+                persona: personaVal,
+                targetWords: targetWordsArr,
+                lang: langVal,
+                history: ygAiState.history.slice(-10),
+                message: String(userText || "").trim().slice(0, 600)
               })
             });
             if (!res.ok) throw new Error("Server HTTP " + res.status);
             const data = await res.json();
             if (data && data.ok && data.reply) return ygAiFinalize(data.reply);
-            serverErr = (data && data.error) ? data.error : "Server chua cap nhat action ai_chat";
+            serverErr = (data && data.error) ? data.error : "Không thể kết nối trợ lý AI lúc này.";
             if (!apiKey) throw new Error(serverErr);
           } catch (err) {
             serverErr = err.message || String(err);
@@ -31035,7 +31216,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
       }
       window.getCurrentProgressSnapshot = getCurrentProgressSnapshot;
 
-      window.manualDailyCheckIn = function () {
+      window.manualDailyCheckIn = async function () {
         const snapBefore = getCurrentProgressSnapshot();
         if (snapBefore.todayDone) {
           showToast("🔥 Hôm nay bạn đã hoàn thành điểm danh học tập rồi!", "gold");
@@ -31047,6 +31228,14 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         renderHubDailyStreakCard();
         renderHskIndexGrid();
         showToast("🔥 Điểm danh ngày học thành công! (+15 XP)", "lantern");
+        // Đồng bộ NGAY lập tức lên Server (không chờ debounce 3s) và làm mới Bảng Vàng
+        if (typeof cloudSyncDebounce !== "undefined") clearTimeout(cloudSyncDebounce);
+        if (typeof syncUserProgressToCloud === "function") {
+          await syncUserProgressToCloud(false);
+        }
+        if (window.YaoYueHonorBoard && typeof window.YaoYueHonorBoard.refresh === "function") {
+          window.YaoYueHonorBoard.refresh(true);
+        }
       };
 
       const TOP_STRIP_MENUS = {
@@ -36173,6 +36362,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         const s = document.createElement("script");
         s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js";
         s.crossOrigin = "anonymous";
+        s.referrerPolicy = "no-referrer";
         s.async = true;
         s.onload = () => { fndState.writerLoading = false; cb(true); };
         s.onerror = () => {
@@ -38760,7 +38950,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                   📋 ${zh ? "复制老师 Zalo (0796041585)" : "Copy Zalo thầy (0796041585)"}
                 </button>
                 ${isExamLock && myEmailDisplay ? `
-                  <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(copyExamRequestMsg).replace(/'/g, "\\'")}', '${zh ? "已复制解锁申请（含邮箱与试卷名），直接发给老师即可！" : "Đã copy tin nhắn kèm Email & tên đề thi để gửi cho thầy!"}')"
+                  <button type="button" data-copy="${escapeHtml(copyExamRequestMsg)}" data-toast="${escapeHtml(zh ? "已复制解锁申请（含邮箱与试卷名），直接发给老师即可！" : "Đã copy tin nhắn kèm Email & tên đề thi để gửi cho thầy!")}" onclick="window.AccessCtrl.copyText(this.dataset.copy, this.dataset.toast)"
                     class="w-full py-1.5 px-2.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-emerald-800 cursor-pointer transition truncate">
                     🧋 ${zh ? "复制邮箱 + 试卷名发给老师" : "Copy Email + Tên đề gửi thầy"}
                   </button>
@@ -38770,7 +38960,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                     🔑 ${zh ? "先登录/注册账号方便老师开通" : "Đăng nhập / Đăng ký để thầy mở đề"}
                   </button>
                 ` : myEmailDisplay ? `
-                  <button type="button" onclick="window.AccessCtrl.copyText('${escapeHtml(myEmailDisplay)}', '${zh ? "已复制你的邮箱，方便直接发给老师！" : "Đã copy Email của bạn để gửi cho thầy!"}')"
+                  <button type="button" data-copy="${escapeHtml(myEmailDisplay)}" data-toast="${escapeHtml(zh ? "已复制你的邮箱，方便直接发给老师！" : "Đã copy Email của bạn để gửi cho thầy!")}" onclick="window.AccessCtrl.copyText(this.dataset.copy, this.dataset.toast)"
                     class="w-full py-1.5 px-2.5 rounded-xl bg-paperWarm hover:bg-amber-100 border border-bambooLine text-[11px] font-bold text-emerald-800 cursor-pointer transition truncate">
                     📧 ${zh ? "复制我的邮箱发给老师" : "Copy Email của mình"}
                   </button>
@@ -39269,22 +39459,21 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         const zh = isZh();
         const newPwd = window.prompt(
           zh
-            ? `为学员「${displayName}」（${targetEmail}）设置临时新密码（至少 6 位字符）：`
-            : `Nhập mật khẩu tạm mới (tối thiểu 6 ký tự) cho học viên ${displayName} (${targetEmail}):`
+            ? `为学员「${displayName}」（${targetEmail}）设置临时新密码（至少 8 位字符）：`
+            : `Nhập mật khẩu tạm mới (tối thiểu 8 ký tự) cho học viên ${displayName} (${targetEmail}):`
         );
         if (newPwd === null) return;
-        if (String(newPwd).length < 6) {
-          showToast(zh ? "⚠️ 新密码至少需要 6 位字符。" : "⚠️ Mật khẩu mới phải có ít nhất 6 ký tự.", "gold");
+        if (String(newPwd).length < 8) {
+          showToast(zh ? "⚠️ 新密码至少需要 8 位字符。" : "⚠️ Mật khẩu mới phải có ít nhất 8 ký tự.", "gold");
           return;
         }
         try {
-          const newPasswordHash = await sha256Hex(String(newPwd));
           const res = await callAccessServer({
             action: "community_admin_reset_password",
             email: currentAuthUser.email.toLowerCase(),
             adminEmail: currentAuthUser.email.toLowerCase(),
             targetEmail: String(targetEmail).toLowerCase(),
-            newPasswordHash
+            newPassword: String(newPwd)
           });
           if (res && res.ok) {
             showToast(zh ? `🔑 已为 ${displayName} 重置新密码！请将新密码发给学员。` : `🔑 Đã đặt lại mật khẩu mới cho ${displayName}! Thầy gửi mật khẩu tạm cho bạn ấy nhé.`, "lantern");
@@ -42884,7 +43073,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
                   : `<button type="button" data-em="${esc(b.opponentEmail)}" data-lvl="${esc(b.level)}" onclick="window.BeePkArena.startChallengeFriend(this.dataset.em, this.dataset.lvl)" class="px-4 py-2 rounded-xl bg-lanternRed hover:bg-lanternDark text-white text-xs font-extrabold shadow cursor-pointer">🔁 ${t("Gửi kèo tái đấu", "发起复仇赛")}</button>`
                 }
                 ${b.mode !== "create" ? `
-                  <button type="button" data-name="${esc(b.opponentName)}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${b.myScore}, ${b.oppScore}, '${esc(b.level)}', '${b.outcome}')"
+                  <button type="button" data-name="${esc(b.opponentName)}" data-lvl="${esc(b.level)}" data-out="${esc(b.outcome)}" onclick="window.BeePkArena.shareResultToWall(this.dataset.name, ${Number(b.myScore) || 0}, ${Number(b.oppScore) || 0}, this.dataset.lvl, this.dataset.out)"
                     class="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
                     📤 ${t("Khoe chiến tích lên Tường học tập", "分享战绩到学习动态墙")}
                   </button>
@@ -44647,26 +44836,28 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
               email: em,
               fullName: nextName || prev.fullName || em.split("@")[0],
               level: (preferIncoming && nextLevel) ? nextLevel : (nextLevel || prev.level || "HSK 1"),
-              streak: Math.max(prev.streak, nextStreak),
-              mastered: Math.max(prev.mastered, nextMastered),
-              xp: Math.max(prev.xp, nextXp),
+              streak: preferIncoming ? nextStreak : prev.streak,
+              mastered: preferIncoming ? Math.max(prev.mastered, nextMastered) : prev.mastered,
+              xp: preferIncoming ? Math.max(prev.xp, nextXp) : prev.xp,
               role: (prev.role === "ADMIN" || nextRole === "ADMIN") ? "ADMIN" : "STUDENT"
             });
           }
         };
 
-        (state.profiles || []).forEach(p => upsert(p, false));
-        if (Array.isArray(window.__ygLastCommProfiles)) {
-          window.__ygLastCommProfiles.forEach(p => upsert(p, false));
-        }
-        if (Array.isArray(incomingList)) {
+        const hasFreshIncoming = Array.isArray(incomingList) && incomingList.length > 0;
+        if (!hasFreshIncoming) {
+          (state.profiles || []).forEach(p => upsert(p, false));
+          if (Array.isArray(window.__ygLastCommProfiles)) {
+            window.__ygLastCommProfiles.forEach(p => upsert(p, false));
+          }
+        } else {
           incomingList.forEach(p => upsert(p, true));
         }
         map.forEach(item => {
           if (item && String(item.email || "").includes("@")) {
             const nm = String(item.fullName || "").trim().toLowerCase();
             const boost = anonMaxStreakByName.get(nm) || 0;
-            if (boost > (Number(item.streak) || 0)) item.streak = boost;
+            if (!hasFreshIncoming && boost > (Number(item.streak) || 0)) item.streak = boost;
           }
         });
         const meProf = getLocalMeProfile();
@@ -44676,7 +44867,8 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             email: meProf.email,
             fullName: meProf.fullName || (prevMe && prevMe.fullName) || meProf.email.split("@")[0],
             level: meProf.level || (prevMe && prevMe.level) || "HSK 1",
-            streak: Math.max(meProf.streak, prevMe ? prevMe.streak : 0),
+            // Dùng đúng chuỗi thực tế của tài khoản hiện tại (không bị đóng băng bởi số cũ trong cache)
+            streak: meProf.streak,
             mastered: Math.max(meProf.mastered, prevMe ? prevMe.mastered : 0),
             xp: Math.max(meProf.xp, prevMe ? prevMe.xp : 0),
             role: meProf.role
