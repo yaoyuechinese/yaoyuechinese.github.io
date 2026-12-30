@@ -40,6 +40,15 @@
   <script src="./exams/hsk6_02.js"></script>
   <script src="./exams/hsk6_04.js"></script>
   <script src="./culture_articles.js"></script>
+  <script src="./capstone_chinese_data.js"></script>
+  <script src="./capstone_chinese_app.js"></script>
+  <script src="./road_to_success_catalog.js"></script>
+  <script src="./rts_tigao1_data.js"></script>
+  <script src="./rts_tigao2_data.js"></script>
+  <script src="./rts_chongci2_data.js"></script>
+  <script src="./rts_chenggong1_data.js"></script>
+  <script src="./rts_chenggong2_data.js"></script>
+  <script src="./road_to_success_app.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3115,6 +3124,11 @@
 
       <!-- Chi tiết chủ đề / Phòng luyện tập -->
       <div id="wenyan-topic-detail" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 《顶石中文》立体化数字教材（HSK 7–9 配套教材） ==================== -->
+    <section id="view-capstone" class="hidden space-y-5">
+      <div id="capstone-textbook-root"></div>
     </section>
 
     <!-- ==================== CỘNG ĐỒNG & TƯỜNG HỌC TẬP (THEO DÕI TIẾN TRÌNH, KHÔNG NHẮN TIN) ==================== -->
@@ -7127,6 +7141,17 @@
       switchMainTab("wenyan");
     }
 
+    function openCapstoneFromHsk79() {
+      const st79 = getHskLevelUnlockStatus("HSK 7-9");
+      if (!st79.unlocked) {
+        if (typeof openHskUnlockModal === "function") openHskUnlockModal("HSK 7-9");
+        return;
+      }
+      currentHskIndexGroup = "7_9";
+      studentFocusedSubView = true;
+      switchMainTab("capstone");
+    }
+
     function renderHskIndexGrid() {
       const grid = document.getElementById("hsk-index-grid");
       if (!grid) return;
@@ -7198,21 +7223,21 @@
                   </h3>
                   <p class="text-xs sm:text-[13px] text-stone-600 mt-1 leading-relaxed">
                     ${zh
-                      ? "包含三大高阶板块：HSK 7–9 词汇课程、古汉语（文言文 & 中外名人）与拓展教材，满足高阶阅读与写作需求。"
-                      : "Gồm 3 phân mục chuyên sâu: Từ vựng HSK 7–9, Hán Cổ (Văn Ngôn Văn & Danh Nhân Trung – Ngoại) và Giáo trình khác."}
+                      ? "涵盖高阶词汇积累、古汉语素养与综合拓展教材，系统提升高级汉语理解与表达能力。"
+                      : "Bao gồm từ vựng cao cấp, kiến thức Hán Cổ và các giáo trình mở rộng, hỗ trợ nâng cao năng lực đọc hiểu và diễn đạt trình độ cao."}
                   </p>
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-1">
                   <span class="px-2.5 py-0.5 rounded-lg bg-paperWarm border border-bambooLine text-[11px] font-extrabold text-lanternDark">📚 ${zh ? "HSK 7–9 词汇" : "Từ vựng HSK 7–9"}</span>
                   <span class="px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900">🪶 ${zh ? "古汉语" : "Hán Cổ"}</span>
-                  <span class="px-2.5 py-0.5 rounded-lg bg-stone-100 border border-stone-200 text-[11px] font-bold text-stone-500">📖 ${zh ? "其他教材（敬请期待）" : "Giáo trình khác (Sắp mở)"}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-300 text-[11px] font-extrabold text-sky-900">📖 ${zh ? "其他教材" : "Giáo trình khác"}</span>
                 </div>
               </div>
               <div class="pt-3 border-t border-bambooLine/70 flex items-center justify-between gap-2 text-xs font-extrabold">
                 <span class="text-stone-500">
                   ${isAdmin
                     ? (zh ? `高阶词汇 ${total79.toLocaleString()} 词 · 15 主题古汉语` : `${total79.toLocaleString()} từ cao cấp • 15 chủ đề Hán Cổ`)
-                    : (zh ? "3 大高阶模块 · 学术突破" : "3 phân mục cao cấp • Chinh phục đỉnh cao")}
+                    : (zh ? "高阶学术课程 · 系统进阶" : "Chương trình cao cấp • Học thuật chuyên sâu")}
                 </span>
                 <span class="text-lanternRed group-hover:translate-x-0.5 transition-transform">
                   ${zh ? "进入 HSK 7–9 →" : "Mở HSK 7–9 →"}
@@ -7341,13 +7366,13 @@
             class="scroll-card rounded-2xl p-5 text-left hover:scale-[1.01] transition border-2 border-amber-300 hover:border-lanternRed space-y-2.5 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-lg bg-amber-700 text-white text-xs font-extrabold">🪶 ${zh ? "古汉语" : "Hán Cổ"}</span>
-              <span class="text-[11px] font-bold text-emerald-700">${zh ? "15 大主题 · 已开放" : "15 chủ đề • Đã mở"}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-black">${zh ? "已开放" : "Đã mở"}</span>
             </div>
-            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "古汉语与文言文" : "Hán Cổ (Văn Ngôn & Danh Nhân)"}</div>
+            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "古汉语" : "Hán Cổ"}</div>
             <div class="text-xs text-stone-600 leading-relaxed">
               ${zh
-                ? "两大板块：文言文（名句·古词成语·文化常识）与中外名人典故及写作应用。"
-                : "2 mục lớn: Văn Ngôn Văn (Danh ngôn · Cổ từ · Thường thức văn hóa) & Người Nổi Tiếng TQ – Nước Ngoài."}
+                ? "梳理古代汉语与传统文化相关专题，辅助高阶阅读理解与书面表达。"
+                : "Hệ thống các chuyên đề Hán ngữ cổ đại và nền tảng văn hóa, bổ trợ khả năng đọc hiểu và diễn đạt học thuật."}
             </div>
           </button>
         `
@@ -7358,7 +7383,7 @@
               <span class="px-2.5 py-0.5 rounded-lg bg-stone-600 text-white text-xs font-extrabold">🔒 ${zh ? "古汉语" : "Hán Cổ"}</span>
               <span class="text-[11px] font-extrabold text-amber-800">${zh ? "随 HSK 7-9 解锁" : "Mở cùng HSK 7-9"}</span>
             </div>
-            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "古汉语与文言文" : "Hán Cổ (Văn Ngôn & Danh Nhân)"}</div>
+            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "古汉语" : "Hán Cổ"}</div>
             <div class="text-[11px] text-stone-600 leading-snug">
               ${zh
                 ? "面向全站学习者开放，只要达到 HSK 7-9 解锁条件或通过高阶测评即可自动开启。"
@@ -7368,21 +7393,38 @@
           </button>
         `;
 
-      const card79Other = `
-        <div aria-disabled="true"
-          class="rounded-2xl p-5 text-left border-2 border-dashed border-stone-300 bg-stone-100/90 opacity-70 grayscale select-none cursor-not-allowed space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-stone-500 text-white text-xs font-extrabold">📖 ${zh ? "拓展教材" : "Giáo Trình Khác"}</span>
-            <span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-black">${zh ? "敬请期待" : "Sắp ra mắt"}</span>
-          </div>
-          <div class="font-extrabold text-base text-stone-600">${zh ? "其他高阶教材与专题" : "Giáo Trình Khác"}</div>
-          <div class="text-xs text-stone-500 leading-relaxed">
-            ${zh
-              ? "HSK 7-9 拓展阅读、翻译与学术写作配套教材正在整理中，敬请期待。"
-              : "Các bộ giáo trình đọc hiểu, dịch thuật và chuyên đề nâng cao HSK 7-9 đang được biên soạn — sắp ra mắt."}
-          </div>
-        </div>
-      `;
+      const card79Other = st79.unlocked
+        ? `
+          <button onclick="openCapstoneFromHsk79()"
+            class="scroll-card rounded-2xl p-5 text-left hover:scale-[1.01] transition border-2 border-sky-400 hover:border-lanternRed space-y-2.5 cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#1b4965] text-white text-xs font-extrabold">📖 ${zh ? "其他教材" : "Giáo Trình Khác"}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-black">${zh ? "已开放" : "Đã mở"}</span>
+            </div>
+            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "其他高阶教材" : "Giáo Trình Khác"}</div>
+            <div class="text-xs text-stone-600 leading-relaxed">
+              ${zh
+                ? "汇总高级阶段配套综合教材，涵括课文精读、核心语言点与课后练习。"
+                : "Tổng hợp các bộ giáo trình chuyên sâu trình độ HSK 7–9 gồm bài khóa, trọng điểm ngôn ngữ và bài tập thực hành."}
+            </div>
+          </button>
+        `
+        : `
+          <button onclick="openHskUnlockModal('HSK 7-9')"
+            class="scroll-card rounded-2xl p-5 text-left hover:scale-[1.01] transition border-2 border-amber-300/80 bg-amber-50/75 space-y-2.5 cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-stone-600 text-white text-xs font-extrabold">🔒 ${zh ? "其他教材" : "Giáo Trình Khác"}</span>
+              <span class="text-[11px] font-extrabold text-amber-800">${zh ? "随 HSK 7-9 解锁" : "Mở cùng HSK 7-9"}</span>
+            </div>
+            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "其他高阶教材" : "Giáo Trình Khác"}</div>
+            <div class="text-[11px] text-stone-600 leading-snug">
+              ${zh
+                ? "汇总高级阶段配套综合教材，达到 HSK 7–9 解锁条件后即可使用。"
+                : "Tổng hợp các bộ giáo trình chuyên sâu trình độ HSK 7–9, mở khóa cùng khối HSK 7–9."}
+            </div>
+            <div class="text-[11px] font-extrabold text-lanternRed">${zh ? "⚡ 查看 HSK 7-9 解锁条件 →" : "⚡ Xem điều kiện mở khóa HSK 7-9 →"}</div>
+          </button>
+        `;
 
       grid.innerHTML = `
         <div class="space-y-3.5" data-keep-vi="true">
@@ -9735,6 +9777,7 @@
         ["games", "view-games"],
         ["exam", "view-exam"],
         ["wenyan", "view-wenyan"],
+        ["capstone", "view-capstone"],
         ["modern_china", "view-modern_china"],
         ["ai_chat", "view-ai_chat"],
         ["progress", "view-progress"],
@@ -9904,6 +9947,14 @@
           homeStep,
           hskHubStep,
           { ...homeStep, view: "wenyan", track: "hsk", label: "Học Hán cổ" }
+        ];
+      }
+
+      if (tabName === "capstone") {
+        return [
+          homeStep,
+          hskHubStep,
+          { ...homeStep, view: "capstone", track: "hsk", label: "Giáo trình khác" }
         ];
       }
 
@@ -10548,8 +10599,8 @@
     window.setModernChinaCategory = window.setModernChinaCategory || function() {};
     window.MODERN_CHINA_STATE = window.MODERN_CHINA_STATE || { category: "all" };
     function switchMainTab(tabName, skipHistory = false) {
-      // Hán Cổ giờ nằm trong khối HSK 7–9: mọi tài khoản đều vào được khi đạt điều kiện mở khóa HSK 7–9 (không khóa VIP)
-      if (tabName === "wenyan" && typeof getHskLevelUnlockStatus === "function") {
+      // Hán Cổ & Giáo trình 顶石中文 nằm trong khối HSK 7–9: mọi tài khoản đều vào được khi đạt điều kiện mở khóa HSK 7–9
+      if ((tabName === "wenyan" || tabName === "capstone") && typeof getHskLevelUnlockStatus === "function") {
         const st79 = getHskLevelUnlockStatus("HSK 7-9");
         if (!st79.unlocked) {
           if (typeof openHskUnlockModal === "function") openHskUnlockModal("HSK 7-9");
@@ -10571,7 +10622,7 @@
 
       const allViews = [
         "track_hub", "specialized_index", "community", "foundation",
-        "hsk_index", "exam_index", "games_hub", "wenyan", "modern_china", "ai_chat",
+        "hsk_index", "exam_index", "games_hub", "wenyan", "capstone", "modern_china", "ai_chat",
         "vocab", "practice", "games", "exam", "progress",
         "soon_ai", "soon_club"
       ];
@@ -10596,7 +10647,7 @@
 
         if (btn) {
           const isSelected = t === tabName ||
-            ((tabName === "vocab" || tabName === "wenyan") && t === "hsk_index") ||
+            ((tabName === "vocab" || tabName === "wenyan" || tabName === "capstone") && t === "hsk_index") ||
             (tabName === "exam" && t === "exam_index") ||
             ((tabName === "practice" || tabName === "games") && t === "games_hub");
 
@@ -10626,6 +10677,7 @@
       if (tabName === "hsk_index") renderHskIndexGrid();
       if (tabName === "games_hub" && typeof renderGamesHubLevelPills === "function") renderGamesHubLevelPills();
       if (tabName === "wenyan") initWenyanModule();
+      if (tabName === "capstone" && window.CapstoneTextbook && typeof window.CapstoneTextbook.openShelf === "function") window.CapstoneTextbook.openShelf();
       if (tabName === "modern_china" && typeof window.renderModernChinaView === "function") window.renderModernChinaView();
       if (tabName === "ai_chat" && typeof window.initAiChineseChat === "function") window.initAiChineseChat();
       if (tabName === "exam_index") renderExamIndexGrid();
