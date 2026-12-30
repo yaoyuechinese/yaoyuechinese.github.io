@@ -28,10 +28,14 @@
   <script src="./exams/hsk1_03.js"></script>
   <script src="./exams/hsk2_02.js"></script>
   <script src="./exams/hsk2_03.js"></script>
+  <script src="./exams/hsk3_02.js"></script>
+  <script src="./exams/hsk3_03.js"></script>
   <script src="./exams/hsk4_01.js"></script>
+  <script src="./exams/hsk4_02.js"></script>
+  <script src="./exams/hsk4_03.js"></script>
   <script src="./exams/hsk5_01.js"></script>
   <script src="./exams/hsk6_01.js"></script>
-  <script src="./exams/hsk6_02.js"></script>
+  <script src="./exams/hsk6_04.js"></script>
   <script src="./culture_articles.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2917,7 +2921,6 @@
               class="mc-main-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/95 text-inkCharcoal hover:bg-paperWarm transition flex items-center gap-1.5">
               <span>🏮</span>
               <span>Văn Hóa Trung Hoa</span>
-              <span id="mc-culture-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-goldDark text-[10px] font-black">22</span>
             </button>
           </div>
         </div>
@@ -17252,9 +17255,33 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
+    function getEmbeddedHsk3Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK3_MOCK_02)
+        ? window.EMBEDDED_HSK3_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk3Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK3_MOCK_03)
+        ? window.EMBEDDED_HSK3_MOCK_03.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk4Sample01() {
       return Array.isArray(window.EMBEDDED_HSK4_SAMPLE_01)
         ? window.EMBEDDED_HSK4_SAMPLE_01.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk4Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK4_MOCK_02)
+        ? window.EMBEDDED_HSK4_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk4Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK4_MOCK_03)
+        ? window.EMBEDDED_HSK4_MOCK_03.map(normalizeExamRowAssets)
         : [];
     }
 
@@ -17270,13 +17297,13 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    function getEmbeddedHsk6Mock02() {
-      return Array.isArray(window.EMBEDDED_HSK6_MOCK_02)
-        ? window.EMBEDDED_HSK6_MOCK_02.map(normalizeExamRowAssets)
+    function getEmbeddedHsk6Mock04() {
+      return Array.isArray(window.EMBEDDED_HSK6_MOCK_04)
+        ? window.EMBEDDED_HSK6_MOCK_04.map(normalizeExamRowAssets)
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17393,8 +17420,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           "1788073680", // HSK2_MOCK_03
           "1184621703", // HSK4_SAMPLE_01
           "1529345542", // HSK5_SAMPLE_01
-          "1739808538", // HSK6_SAMPLE_01
-          "523269858"   // HSK6_MOCK_02
+          "1739808538"  // HSK6_SAMPLE_01
         ]));
         const collectedFromGids = [];
         const seenExamIds = new Set();
@@ -17469,13 +17495,21 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             ...(!seenExamIds.has("HSK2_MOCK_02") ? getEmbeddedHsk2Mock02() : []),
             ...(!seenExamIds.has("HSK2_MOCK_03") ? getEmbeddedHsk2Mock03() : [])
           ];
-          const fallbackHsk4 = !seenExamIds.has("HSK4_SAMPLE_01") ? getEmbeddedHsk4Sample01() : [];
+          const fallbackHsk4 = [
+            ...(!seenExamIds.has("HSK4_SAMPLE_01") ? getEmbeddedHsk4Sample01() : []),
+            ...(!seenExamIds.has("HSK4_MOCK_02") ? getEmbeddedHsk4Mock02() : []),
+            ...(!seenExamIds.has("HSK4_MOCK_03") ? getEmbeddedHsk4Mock03() : [])
+          ];
           const fallbackHsk5 = !seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : [];
           const fallbackHsk6 = [
             ...(!seenExamIds.has("HSK6_SAMPLE_01") ? getEmbeddedHsk6Sample01() : []),
-            ...(!seenExamIds.has("HSK6_MOCK_02") ? getEmbeddedHsk6Mock02() : [])
+            ...(!seenExamIds.has("HSK6_MOCK_04") ? getEmbeddedHsk6Mock04() : [])
           ];
-          let fallbackHsk3 = !hasHsk3InSheet ? EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets) : [];
+          let fallbackHsk3 = [
+            ...(!hasHsk3InSheet ? EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets) : []),
+            ...(!seenExamIds.has("HSK3_MOCK_02") ? getEmbeddedHsk3Mock02() : []),
+            ...(!seenExamIds.has("HSK3_MOCK_03") ? getEmbeddedHsk3Mock03() : [])
+          ];
           if (hasHsk3InSheet && !hsk3SheetHasNoi) {
             const targetHsk3ExamId = hsk3SheetRows[0].Exam_ID;
             const targetHsk3Lvl = hsk3SheetRows[0].Level || "3";
@@ -17498,7 +17532,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17536,7 +17570,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
     const EXAM_EXTRA_UNLOCKED_SLOTS = {
       "1": new Set([1, 2, 3]),
       "2": new Set([1, 2, 3]),
-      "6": new Set([1, 2])
+      "3": new Set([1, 2, 3]),
+      "4": new Set([1, 2, 3]),
+      "6": new Set([1, 4])
     };
 
     function extractExamSlotNum(examId) {
@@ -17865,7 +17901,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const docMin  = isHsk1 ? 20 : isHsk2 ? 25 : isHsk3 ? 30 : isHsk4 ? 30 : isHsk5 ? 35 : 40;
         const vietMin = isHsk2 ? 10 : isHsk3 ? 20 : isHsk4 ? 25 : isHsk5 ? 40 : isHsk6 ? 45 : 30;
         const noiMin  = (isHsk5 || isHsk6) ? 23 : isHsk4 ? 20 : isHsk3 ? 15 : 15;
-        const hasOralBreak = isHsk4 || isHsk5 || isHsk6;
+        const hasOralBreak = (isHsk4 || isHsk5 || isHsk6) && questions.some(q => q.Skill === "Nói");
 
         const stages = [];
         const skillConfigs = [
@@ -19152,26 +19188,64 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             : isHsk3Exam
               ? [
                   ...dynamicListenList,
-                  "audio/hsk3_sample01.mp3",
-                  "hsk3_sample01.mp3",
-                  "audio/hsk3sample01/hsk3_sample01.mp3",
-                  "hsk3sample01/hsk3_sample01.mp3",
-                  "audio/hsk3_sample01.m4a",
-                  "hsk3_sample01.m4a"
+                  ...(extractExamSlotNum(curExamId) === 2
+                    ? [
+                        "audio/hsk3_mock02.m4a",
+                        "hsk3_mock02.m4a",
+                        "audio/hsk3_mock02.mp3",
+                        "hsk3_mock02.mp3",
+                        "audio/hsk3_02.m4a",
+                        "audio/hsk3_02.mp3",
+                        "hsk3_02.mp3"
+                      ]
+                    : extractExamSlotNum(curExamId) === 3
+                      ? [
+                          "audio/hsk3_mock03.m4a",
+                          "hsk3_mock03.m4a",
+                          "audio/hsk3_mock03.mp3",
+                          "hsk3_mock03.mp3",
+                          "audio/hsk3_03.m4a",
+                          "audio/hsk3_03.mp3",
+                          "hsk3_03.mp3"
+                        ]
+                      : [
+                          "audio/hsk3_sample01.mp3",
+                          "hsk3_sample01.mp3",
+                          "audio/hsk3sample01/hsk3_sample01.mp3",
+                          "hsk3sample01/hsk3_sample01.mp3",
+                          "audio/hsk3_sample01.m4a",
+                          "hsk3_sample01.m4a"
+                        ])
                 ]
               : isHsk4Exam
                 ? [
                     ...dynamicListenList,
-                    ...(extractExamSlotNum(curExamId) === 1
+                    ...(extractExamSlotNum(curExamId) === 2
                       ? [
-                          "audio/hsk4_sample01.m4a",
-                          "hsk4_sample01.m4a",
-                          "audio/hsk4_sample01.mp3",
-                          "hsk4_sample01.mp3",
-                          "audio/hsk4_01.m4a",
-                          "hsk4_01.m4a"
+                          "audio/hsk4_mock02.m4a",
+                          "hsk4_mock02.m4a",
+                          "audio/hsk4_mock02.mp3",
+                          "hsk4_mock02.mp3",
+                          "audio/hsk4_02.m4a",
+                          "audio/hsk4_02.mp3"
                         ]
-                      : [])
+                      : extractExamSlotNum(curExamId) === 3
+                        ? [
+                            "audio/hsk4_mock03.m4a",
+                            "hsk4_mock03.m4a",
+                            "audio/hsk4_mock03.mp3",
+                            "hsk4_mock03.mp3",
+                            "audio/hsk4_03.m4a",
+                            "audio/hsk4_03.mp3"
+                          ]
+                        : [
+                            "audio/hsk4_sample01.m4a",
+                            "hsk4_sample01.m4a",
+                            "audio/hsk4_sample01.mp3",
+                            "hsk4_sample01.mp3",
+                            "audio/hsk4_01.m4a",
+                            "hsk4_01.m4a"
+                          ])
                   ]
               : isHsk5Exam
                 ? [
@@ -19190,14 +19264,14 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               : isHsk6Exam
                 ? [
                     ...dynamicListenList,
-                    ...(extractExamSlotNum(curExamId) === 2
+                    ...(extractExamSlotNum(curExamId) === 4
                       ? [
-                          "audio/hsk6_mock02.mp3",
-                          "hsk6_mock02.mp3",
-                          "audio/hsk6_02.mp3",
-                          "hsk6_02.mp3",
-                          "audio/hsk6_mock02.m4a",
-                          "hsk6_mock02.m4a"
+                          "audio/hsk6_mock04.mp3",
+                          "hsk6_mock04.mp3",
+                          "audio/hsk6_04.mp3",
+                          "hsk6_04.mp3",
+                          "audio/hsk6_mock04.m4a",
+                          "hsk6_mock04.m4a"
                         ]
                       : extractExamSlotNum(curExamId) === 1
                         ? [
@@ -19346,14 +19420,14 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           : isHsk6SpeakStage
             ? [
                 ...dynamicSpeakList,
-                ...(extractExamSlotNum(s.examId) === 2
+                ...(extractExamSlotNum(s.examId) === 4
                   ? [
-                      "audio/hsk6_mock02_speak.mp3",
-                      "hsk6_mock02_speak.mp3",
-                      "audio/hsk6_02_speak.mp3",
-                      "hsk6_02_speak.mp3",
-                      "audio/hsk6_mock02_speak.m4a",
-                      "hsk6_mock02_speak.m4a"
+                      "audio/hsk6_mock04_speak.mp3",
+                      "hsk6_mock04_speak.mp3",
+                      "audio/hsk6_04_speak.mp3",
+                      "hsk6_04_speak.mp3",
+                      "audio/hsk6_mock04_speak.m4a",
+                      "hsk6_mock04_speak.m4a"
                     ]
                   : extractExamSlotNum(s.examId) === 1
                     ? [
@@ -29471,9 +29545,6 @@ function ygSetSessionToken(tok) {
         const badgeEl = document.getElementById("mc-hero-badge");
         const titleEl = document.getElementById("mc-hero-title");
         const descEl = document.getElementById("mc-hero-desc");
-        const countBadge = document.getElementById("mc-culture-count-badge");
-
-        if (countBadge) countBadge.textContent = String(getArticles().length || 16);
 
         if (newsWrap) newsWrap.classList.toggle("hidden", tab !== "news");
         if (cultWrap) cultWrap.classList.toggle("hidden", tab !== "culture");
@@ -29488,15 +29559,14 @@ function ygSetSessionToken(tok) {
         });
 
         if (tab === "culture") {
-          const totalCount = getArticles().length || 22;
           if (badgeEl) badgeEl.textContent = zh ? "中华文化 · 双语文化精读专栏" : "中华文化 · Chuyên mục bài đọc văn hóa song ngữ";
-          if (titleEl) titleEl.textContent = zh ? "探索中华传统文化" : "Tìm Hiểu Văn Hóa Trung Hoa";
+          if (titleEl) titleEl.textContent = zh ? "探索中国 — 中华文化" : "Khám Phá Trung Quốc — Văn Hóa Trung Hoa";
           if (descEl) descEl.textContent = zh
-            ? `精选中华饮食、四大发明、四大名著、传统艺术与茶道建筑等 ${totalCount} 篇图文精读短文，助力汉语阅读与文化理解。`
-            : `Tuyển tập ${totalCount} bài đọc văn hóa như tạp chí về Ẩm thực Trung Hoa, Tứ đại phát minh, Tứ đại danh tác, nghệ thuật truyền thống và trà đạo — kiến trúc cổ, giúp học viên luyện đọc hiểu HSK.`;
+            ? "精选中华文化双语图文阅读专栏，涵盖多元传统文化主题，帮助学习者在阅读中感受文化底蕴、提升汉语理解力。"
+            : "Tuyển tập các bài đọc văn hóa Trung Hoa song ngữ kèm tranh minh họa phong cách tạp chí, giúp học viên vừa rèn kỹ năng đọc hiểu tiếng Trung vừa khám phá chiều sâu văn hóa truyền thống.";
         } else {
           if (badgeEl) badgeEl.textContent = zh ? "了解现代中国 · 报刊阅读与专题" : "了解现代中国 · Đọc báo & chuyên đề thời sự";
-          if (titleEl) titleEl.textContent = zh ? "探索当代中国报刊" : "Khám Phá Trung Quốc — Báo Chí & Thời Sự";
+          if (titleEl) titleEl.textContent = zh ? "探索中国 — 报刊与时事" : "Khám Phá Trung Quốc — Báo Chí & Thời Sự";
           if (descEl) descEl.textContent = zh
             ? "按主流媒体分类精选中文时事专题，直达原站并对照“古今联结”脉络。"
             : "Tuyển tập chuyên đề và bản tin tiếng Trung theo từng đầu báo, mở thẳng trang gốc và đối chiếu mạch ‘古今联结’ giữa thời sự hôm nay với truyền thống.";
@@ -29546,20 +29616,16 @@ function ygSetSessionToken(tok) {
             : "<span>🖼️</span><span>Ảnh gắn nhãn “AI minh họa” là tranh AI minh họa nghệ thuật</span>";
         }
 
-        const allArticles = getArticles();
         const cats = getCategories();
         if (catBar) {
           catBar.innerHTML = cats.map(c => {
             const active = CULTURE_STATE.category === c.id;
-            const count = c.id === "all"
-              ? allArticles.length
-              : allArticles.filter(a => a.cat === c.id).length;
             const label = zh ? (c.labelZh || c.zh || "") : (c.labelVi || c.vi || "");
             return `<button type="button" data-culture-cat="${esc(c.id)}" onclick="window.setCultureCategory(this.dataset.cultureCat)"
               class="${active
                 ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lanternRed text-white shadow transition"
                 : "px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-bambooLine text-inkCharcoal hover:bg-paperWarm transition"
-              }">${esc(c.icon || "")} ${esc(label)} <span class="opacity-80">(${count})</span></button>`;
+              }">${esc(c.icon || "")} ${esc(label)}</button>`;
           }).join("");
         }
 
