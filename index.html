@@ -34,6 +34,8 @@
   <script src="./exams/hsk4_02.js"></script>
   <script src="./exams/hsk4_03.js"></script>
   <script src="./exams/hsk5_01.js"></script>
+  <script src="./exams/hsk5_02.js"></script>
+  <script src="./exams/hsk5_03.js"></script>
   <script src="./exams/hsk6_01.js"></script>
   <script src="./exams/hsk6_04.js"></script>
   <script src="./culture_articles.js"></script>
@@ -17291,6 +17293,18 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
+    function getEmbeddedHsk5Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK5_MOCK_02)
+        ? window.EMBEDDED_HSK5_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk5Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK5_MOCK_03)
+        ? window.EMBEDDED_HSK5_MOCK_03.map(normalizeExamRowAssets)
+        : [];
+    }
+
     function getEmbeddedHsk6Sample01() {
       return Array.isArray(window.EMBEDDED_HSK6_SAMPLE_01)
         ? window.EMBEDDED_HSK6_SAMPLE_01.map(normalizeExamRowAssets)
@@ -17303,7 +17317,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17418,16 +17432,21 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           "1653851554", // HSK1_MOCK_03
           "667261999",  // HSK2_MOCK_02
           "1788073680", // HSK2_MOCK_03
+          "2004134112", // HSK3_MOCK_02
+          "272104845",  // HSK3_MOCK_03
           "1184621703", // HSK4_SAMPLE_01
+          "1599284995", // HSK4_MOCK_02
+          "2129762139", // HSK4_MOCK_03
           "1529345542", // HSK5_SAMPLE_01
-          "1739808538"  // HSK6_SAMPLE_01
+          "1739808538", // HSK6_SAMPLE_01
+          "523269858"   // HSK6_MOCK_04
         ]));
         const collectedFromGids = [];
         const seenExamIds = new Set();
         const seenRowKeys = new Set();
 
         const gidPayloads = await Promise.all(gidsToCheck.map(async (gid) => {
-          const url = `${basePub}?gid=${encodeURIComponent(gid)}&single=true&output=csv`;
+          const url = `${basePub}?gid=${encodeURIComponent(gid)}&single=true&output=csv&_cb=${Date.now()}`;
           try {
             const res = await fetch(url, { cache: "no-store", redirect: "follow" });
             if (!res.ok) return null;
@@ -17444,7 +17463,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           try {
             const rows = parseCSVRows(text);
             if (rows.length > 1) {
-              const hdr = rows[0].map(h => h.trim());
+              const hdr = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
               if (hdr.includes("Exam_ID") && hdr.includes("Question_No")) {
                 for (let r = 1; r < rows.length; r++) {
                   if (!rows[r] || rows[r].every(c => !c)) continue;
@@ -17482,7 +17501,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             (String(q.Level || "").trim() === "2" || /^HSK2/i.test(String(q.Exam_ID || ""))) &&
             extractExamSlotNum(q.Exam_ID) === 1
           );
-          const hsk3SheetRows = collectedFromGids.filter(q => String(q.Level || "").trim() === "3" || /^HSK3/i.test(String(q.Exam_ID || "")));
+          const hsk3SheetRows = collectedFromGids.filter(q =>
+            (String(q.Level || "").trim() === "3" || /^HSK3/i.test(String(q.Exam_ID || ""))) &&
+            extractExamSlotNum(q.Exam_ID) === 1
+          );
           const hasHsk3InSheet = hsk3SheetRows.length > 0;
           const hsk3SheetHasNoi = hsk3SheetRows.some(q => String(q.Skill || "").trim() === "Nói");
           const fallbackOthers = EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID));
@@ -17500,7 +17522,11 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             ...(!seenExamIds.has("HSK4_MOCK_02") ? getEmbeddedHsk4Mock02() : []),
             ...(!seenExamIds.has("HSK4_MOCK_03") ? getEmbeddedHsk4Mock03() : [])
           ];
-          const fallbackHsk5 = !seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : [];
+          const fallbackHsk5 = [
+            ...(!seenExamIds.has("HSK5_SAMPLE_01") ? getEmbeddedHsk5Sample01() : []),
+            ...(!seenExamIds.has("HSK5_MOCK_02") ? getEmbeddedHsk5Mock02() : []),
+            ...(!seenExamIds.has("HSK5_MOCK_03") ? getEmbeddedHsk5Mock03() : [])
+          ];
           const fallbackHsk6 = [
             ...(!seenExamIds.has("HSK6_SAMPLE_01") ? getEmbeddedHsk6Sample01() : []),
             ...(!seenExamIds.has("HSK6_MOCK_04") ? getEmbeddedHsk6Mock04() : [])
@@ -17532,7 +17558,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17572,6 +17598,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       "2": new Set([1, 2, 3]),
       "3": new Set([1, 2, 3]),
       "4": new Set([1, 2, 3]),
+      "5": new Set([1, 2, 3]),
       "6": new Set([1, 4])
     };
 
@@ -19250,16 +19277,34 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               : isHsk5Exam
                 ? [
                     ...dynamicListenList,
-                    ...(extractExamSlotNum(curExamId) === 1
+                    ...(extractExamSlotNum(curExamId) === 2
                       ? [
-                          "audio/hsk5_sample01.m4a",
-                          "hsk5_sample01.m4a",
-                          "audio/hsk5_sample01.mp3",
-                          "hsk5_sample01.mp3",
-                          "audio/hsk5_01.m4a",
-                          "hsk5_01.m4a"
+                          "audio/hsk5_mock02.m4a",
+                          "hsk5_mock02.m4a",
+                          "audio/hsk5_mock02.mp3",
+                          "hsk5_mock02.mp3",
+                          "audio/hsk5_02.m4a",
+                          "audio/hsk5_02.mp3"
                         ]
-                      : [])
+                      : extractExamSlotNum(curExamId) === 3
+                        ? [
+                            "audio/hsk5_mock03.m4a",
+                            "hsk5_mock03.m4a",
+                            "audio/hsk5_mock03.mp3",
+                            "hsk5_mock03.mp3",
+                            "audio/hsk5_03.m4a",
+                            "audio/hsk5_03.mp3"
+                          ]
+                        : extractExamSlotNum(curExamId) === 1
+                          ? [
+                              "audio/hsk5_sample01.m4a",
+                              "hsk5_sample01.m4a",
+                              "audio/hsk5_sample01.mp3",
+                              "hsk5_sample01.mp3",
+                              "audio/hsk5_01.m4a",
+                              "hsk5_01.m4a"
+                            ]
+                          : [])
                   ]
               : isHsk6Exam
                 ? [
