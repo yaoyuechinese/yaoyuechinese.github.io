@@ -39,6 +39,11 @@
   <script src="./exams/hsk6_01.js"></script>
   <script src="./exams/hsk6_02.js"></script>
   <script src="./exams/hsk6_04.js"></script>
+  <script src="./exams/hsk79_02.js"></script>
+  <script src="./exams/hsk79_03.js"></script>
+  <script src="./exams/hsk79_04.js"></script>
+  <script src="./exams/hsk79_05.js"></script>
+  <script src="./exams/hsk79_06.js"></script>
   <script src="./culture_articles.js"></script>
   <script src="./capstone_chinese_data.js"></script>
   <script src="./capstone_chinese_app.js"></script>
@@ -17664,7 +17669,37 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+    function getEmbeddedHsk79Mock02() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_02)
+        ? window.EMBEDDED_HSK79_MOCK_02.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock03() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_03)
+        ? window.EMBEDDED_HSK79_MOCK_03.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock04() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_04)
+        ? window.EMBEDDED_HSK79_MOCK_04.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock05() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_05)
+        ? window.EMBEDDED_HSK79_MOCK_05.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock06() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_06)
+        ? window.EMBEDDED_HSK79_MOCK_06.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06()];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17854,7 +17889,14 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           );
           const hasHsk3InSheet = hsk3SheetRows.length > 0;
           const hsk3SheetHasNoi = hsk3SheetRows.some(q => String(q.Skill || "").trim() === "Nói");
-          const fallbackOthers = EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID));
+          const fallbackOthers = [
+            ...EMBEDDED_HSK79_SAMPLE.filter(q => !seenExamIds.has(q.Exam_ID)),
+            ...(!seenExamIds.has("HSK79_MOCK_02") ? getEmbeddedHsk79Mock02() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_03") ? getEmbeddedHsk79Mock03() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_04") ? getEmbeddedHsk79Mock04() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_05") ? getEmbeddedHsk79Mock05() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_06") ? getEmbeddedHsk79Mock06() : [])
+          ];
           const fallbackHsk1 = [
             ...(!seenExamIds.has("HSK1_MOCK_02") ? getEmbeddedHsk1Mock02() : []),
             ...(!seenExamIds.has("HSK1_MOCK_03") ? getEmbeddedHsk1Mock03() : [])
@@ -17906,7 +17948,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06()];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -17947,7 +17989,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       "3": new Set([1, 2, 3]),
       "4": new Set([1, 2, 3]),
       "5": new Set([1, 2, 3]),
-      "6": new Set([1, 2, 4])
+      "6": new Set([1, 2, 4]),
+      "7-9": new Set([1, 2, 3, 4, 5, 6])
     };
 
     function extractExamSlotNum(examId) {
@@ -18326,14 +18369,14 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         },
         {
           id: "P2_DICH_NOI", phase: 2, title: "四、翻译（口译）", skill: "Dịch (nói)", minutes: 28,
-          filter: q => (q.Skill === "Dịch" && q.Question_Type === "SPEAK") || ["85", "86"].includes(String(q.Question_No || "").trim()),
+          filter: q => (q.Skill === "Dịch" && q.Question_Type === "SPEAK") || (q.Skill === "Nói" && /口译|翻译/.test(String(q.Part || ""))),
           breakAfterSeconds: 0,
           isUnifiedOralStage: true,
           sharedOralGroup: "HSK79_ORAL"
         },
         {
           id: "P2_NOI", phase: 2, title: "五、口语", skill: "Nói", minutes: 28,
-          filter: q => q.Skill === "Nói" && !["85", "86"].includes(String(q.Question_No || "").trim()),
+          filter: q => q.Skill === "Nói" && !/口译|翻译/.test(String(q.Part || "")),
           breakAfterSeconds: 0,
           isUnifiedOralStage: true,
           sharedOralGroup: "HSK79_ORAL"
@@ -18979,6 +19022,31 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       return part.includes("复述") || text.includes("复述");
     }
 
+    function getHsk79OralRole(qObj, qNo) {
+      const n = String(qNo || (qObj && qObj.Question_No) || "").trim();
+      if (qObj && qObj.Question_Type === "SPEAK") {
+        const part = String(qObj.Part || "");
+        const txt = String(qObj.Question_Text || "");
+        if (qObj.Skill === "Dịch" || /口译/.test(part)) return "TRANS_SPEAK";
+        if (qObj.Skill === "Nói") {
+          if (/第一部分/.test(part)) return "ORAL_P1";
+          if (/第三部分/.test(part)) return "ORAL_P3";
+          if (/第二部分/.test(part)) {
+            if (/2\s*分钟/.test(txt) || n === "90" || n === "97") return "ORAL_P2_LONG";
+            return "ORAL_P2_SHORT";
+          }
+        }
+      }
+      if (!qObj) {
+        if (n === "85" || n === "86" || n === "92" || n === "93") return "TRANS_SPEAK";
+        if (n === "87" || n === "94") return "ORAL_P1";
+        if (n === "88" || n === "89" || n === "95" || n === "96") return "ORAL_P2_SHORT";
+        if (n === "90" || n === "97") return "ORAL_P2_LONG";
+        if (n === "91" || n === "98") return "ORAL_P3";
+      }
+      return "";
+    }
+
     function getSpeakingDurationSeconds(qNo) {
       const n = String(qNo || "").trim();
       const qObj = activeExamSession && Array.isArray(activeExamSession.allQuestions)
@@ -19019,11 +19087,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         if (num === 86 || num === 87) return 360; // 回答问题：3.5 phút chuẩn bị (210s) + 2.5 phút nói (150s)
         return 150;
       }
-      if (n === "85" || n === "86") return 180; // 1 phút đọc đề (60s) + 2 phút dịch ghi âm (120s)
-      if (n === "87") return 360; // 3 phút chuẩn bị (180s) + 3 phút nói/ghi âm (180s)
-      if (n === "88" || n === "89") return 30;
-      if (n === "90") return 120;
-      if (n === "91") return 180;
+      const role79 = getHsk79OralRole(qObj, n);
+      if (role79 === "TRANS_SPEAK") return 180; // 1 phút đọc đề (60s) + 2 phút dịch ghi âm (120s)
+      if (role79 === "ORAL_P1") return 360; // 3 phút chuẩn bị (180s) + 3 phút nói/ghi âm (180s)
+      if (role79 === "ORAL_P2_SHORT") return 30;
+      if (role79 === "ORAL_P2_LONG") return 120;
+      if (role79 === "ORAL_P3") return 180;
       return 180;
     }
 
@@ -19045,7 +19114,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const num = parseInt(n, 10);
         return num >= 83 && num <= 87;
       }
-      return ["85", "86", "87", "88", "89", "90", "91"].includes(n);
+      const qObj = activeExamSession && Array.isArray(activeExamSession.allQuestions)
+        ? activeExamSession.allQuestions.find(x => String(x.Question_No || "").trim() === n)
+        : null;
+      return Boolean(getHsk79OralRole(qObj, n));
     }
 
     function isSpeakingLockedQuestion(qNo) {
@@ -19066,7 +19138,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const num = parseInt(n, 10);
         return num >= 83 && num <= 87;
       }
-      return ["85", "86", "87", "88", "89", "90", "91"].includes(n);
+      const qObj = activeExamSession && Array.isArray(activeExamSession.allQuestions)
+        ? activeExamSession.allQuestions.find(x => String(x.Question_No || "").trim() === n)
+        : null;
+      return Boolean(getHsk79OralRole(qObj, n));
     }
 
     function hasCompletedSpeakingQuestion(qNo) {
@@ -19082,8 +19157,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
     }
 
     function isSpeakingScratchpadQuestion(q) {
-      const n = String((q && q.Question_No) || "").trim();
-      return ["85", "86", "87", "88", "89", "90", "91"].includes(n) || (q && q.Question_Type === "SPEAK");
+      return Boolean(q && q.Question_Type === "SPEAK");
     }
 
     function clearSpeakScratchpadForQuestion(qNo, reRenderTextarea = false) {
@@ -19695,10 +19769,17 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                   ]
                 : [
                     ...dynamicListenList,
-                    "audio/hsk79_sample01.m4a",
-                    "hsk79_sample01.m4a",
-                    "audio/hsk79_sample01.mp3",
-                    "hsk79_sample01.mp3"
+                    ...(extractExamSlotNum(curExamId) === 1
+                      ? [
+                          "audio/hsk79_sample01.m4a",
+                          "hsk79_sample01.m4a",
+                          "audio/hsk79_sample01.mp3",
+                          "hsk79_sample01.mp3"
+                        ]
+                      : [
+                          `audio/hsk79_mock${String(extractExamSlotNum(curExamId)).padStart(2, "0")}.m4a`,
+                          `audio/hsk79_mock${String(extractExamSlotNum(curExamId)).padStart(2, "0")}.mp3`
+                        ])
                   ];
         const candidateSources = Array.from(new Set(
           (rawMedia ? [convertDriveShareToDirectAudio(rawMedia), ...defaultAudioList] : defaultAudioList).filter(Boolean)
@@ -19851,10 +19932,17 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
               ]
             : [
                 ...dynamicSpeakList,
-                "audio/hsk79_sample01_speak.m4a",
-                "hsk79_sample01_speak.m4a",
-                "audio/hsk79_sample01_speak.mp3",
-                "hsk79_sample01_speak.mp3"
+                ...(extractExamSlotNum(s.examId) === 1
+                  ? [
+                      "audio/hsk79_sample01_speak.m4a",
+                      "hsk79_sample01_speak.m4a",
+                      "audio/hsk79_sample01_speak.mp3",
+                      "hsk79_sample01_speak.mp3"
+                    ]
+                  : [
+                      `audio/hsk79_mock${String(extractExamSlotNum(s.examId)).padStart(2, "0")}_speak.m4a`,
+                      `audio/hsk79_mock${String(extractExamSlotNum(s.examId)).padStart(2, "0")}_speak.mp3`
+                    ])
               ];
         const speakCandidates = Array.from(new Set(
           (rawSpeakMedia ? [convertDriveShareToDirectAudio(rawSpeakMedia), ...defaultSpeakFallback] : defaultSpeakFallback).filter(Boolean)
@@ -20106,7 +20194,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             </div>
           `;
         } else if (q.Question_Type === "ORDER") {
-          const orderChoices = ["A", "C", "D", "E", "F", "G"];
+          const customOrderOpts = [q.Option_A, q.Option_B, q.Option_C, q.Option_D, q.Option_E, q.Option_F]
+            .map(v => String(v || "").trim().toUpperCase())
+            .filter(v => /^[A-G]$/.test(v));
+          const orderChoices = customOrderOpts.length >= 6 ? customOrderOpts : ["A", "C", "D", "E", "F", "G"];
           inputControlHtml = `
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-2">
               ${orderChoices.map(letter => `
@@ -20241,7 +20332,8 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
           const isHsk5Q = String(s.level || "").trim() === "5" || /^HSK5/i.test(String(s.examId || ""));
           const isHsk6Q = String(s.level || "").trim() === "6" || /^HSK6/i.test(String(s.examId || ""));
           const qNumInt = parseInt(nStr, 10);
-          const isTransSpeak = !isHsk4Q && !isHsk5Q && !isHsk6Q && ((q.Skill === "Dịch") || String(q.Part || "").includes("口译") || (q.Question_Type === "SPEAK" && (nStr === "85" || nStr === "86")));
+          const role79 = (!isHsk3Q && !isHsk4Q && !isHsk5Q && !isHsk6Q) ? getHsk79OralRole(q, nStr) : "";
+          const isTransSpeak = role79 === "TRANS_SPEAK";
           const savedScratch = (activeExamSession && activeExamSession.speakDrafts && activeExamSession.speakDrafts[nStr]) || "";
           {
           const isHsk3SpeakCompact = isHsk3Q && qNumInt >= 71 && qNumInt <= 85;
@@ -20269,16 +20361,16 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                 : qNumInt === 85
                   ? `口语第二部分（看图说话）• 第3题：准备 3 分钟（03:00）+ 录音作答 2 分钟（02:00）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
                   : `口语第三部分（回答问题）• 第${qNumInt - 82}题：准备 3.5 分钟（03:30）+ 录音作答 2.5 分钟（02:30）${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-              : isTransSpeak
+              : role79 === "TRANS_SPEAK"
                 ? `翻译第二部分（口译）• 第${nStr}题：共 03:00（1分钟读题 + 2分钟口译录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : "（管理员可自由跳转）"}`
-                : nStr === "87"
-                  ? `口语第一部分 • 第87题：共 06:00（3分钟读题准备 + 3分钟录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                  : (nStr === "88" || nStr === "89")
+                : role79 === "ORAL_P1"
+                  ? `口语第一部分 • 第${nStr}题：共 06:00（3分钟读题准备 + 3分钟录音），时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                  : role79 === "ORAL_P2_SHORT"
                     ? `口语第二部分 • 第${nStr}题：限时 30 秒作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                    : nStr === "90"
-                      ? `口语第二部分 • 第90题：限时 2 分钟（02:00）作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
-                      : nStr === "91"
-                        ? `口语第三部分 • 第91题：共 06:00（3分钟准备 + 3分钟录音），时间到自动结束考试${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                    : role79 === "ORAL_P2_LONG"
+                      ? `口语第二部分 • 第${nStr}题：限时 2 分钟（02:00）作答，时间到自动跳转下一题${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
+                      : role79 === "ORAL_P3"
+                        ? `口语第三部分 • 第${nStr}题：共 06:00（3分钟准备 + 3分钟录音），时间到自动结束考试${!isCurrentUserAdmin() ? "（不可返回）" : ""}`
                         : `录音作答（限时 ${formatMMSS(totalSec)}，时间到自动跳转下一题）`;
           const speakStartBtnLabel = isRetellQ
             ? `🎤 开始复述录音（无准备 • ${formatMMSS(totalSec)}）`
@@ -20301,9 +20393,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
                     ? "⏳ 开始准备（3.5分钟后自动录音）"
                     : "🎤 开始复述录音（无准备 • 01:30）")
               : !isCurrentExamHsk3()
-                ? (nStr === "85" || nStr === "86"
+                ? (role79 === "TRANS_SPEAK"
                     ? "⏳ 开始准备（1分钟读题后自动录音）"
-                    : (nStr === "87" || nStr === "91")
+                    : (role79 === "ORAL_P1" || role79 === "ORAL_P3")
                       ? "⏳ 开始准备（3分钟后自动录音）"
                       : `🎤 开始录音（${formatMMSS(totalSec)}）`)
                 : (qNumInt === 84 || qNumInt === 85)
@@ -20405,9 +20497,10 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             if (qKey === "85") phaseEl.textContent = "⏳ 请观察上方四幅图片，听到提示后点击“开始准备（3分钟后自动录音）”";
             else phaseEl.textContent = "⏳ 请阅读题目，听到提示后点击“开始准备（3.5分钟后自动录音）”";
           } else if (!isCurrentExamHsk3()) {
-            if (qKey === "85" || qKey === "86") phaseEl.textContent = "⏳ 请先听导语，听到提示后点击“开始准备（1分钟读题后自动录音）”";
-            else if (qKey === "87" || qKey === "91") phaseEl.textContent = "⏳ 请先读题/听提示，点击“开始准备（3分钟后自动录音）”进入计时";
-            else phaseEl.textContent = "⏳ 请先听完音频，听到提示音后点击下方“开始录音”立即作答";
+            const role79Phase = getHsk79OralRole(qq, qKey);
+            if (role79Phase === "TRANS_SPEAK") phaseEl.textContent = "⏳ 请先读题/听导语，准备好后点击“开始准备（1分钟读题后自动录音）”";
+            else if (role79Phase === "ORAL_P1" || role79Phase === "ORAL_P3") phaseEl.textContent = "⏳ 请先读题/听提示，点击“开始准备（3分钟后自动录音）”进入计时";
+            else phaseEl.textContent = "⏳ 请先听完音频/阅读材料，准备好后点击下方“开始录音”立即作答";
           } else {
             const qn3 = parseInt(qKey, 10);
             if (qn3 === 84 || qn3 === 85) phaseEl.textContent = "⏳ 请先读题，听到提示后点击“开始准备（3分钟后自动录音）”";
@@ -20466,7 +20559,13 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const clockEl = document.getElementById(`speak-countdown-${qNo}`);
       const statusEl = document.getElementById(`speak-rec-status-${qNo}`);
 
-      const isHsk79Q91PrepSpeak = !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && String(qNo).trim() === "91";
+      const curSpeakQForRole = activeExamSession && Array.isArray(activeExamSession.allQuestions)
+        ? activeExamSession.allQuestions.find(x => String(x.Question_No || "").trim() === String(qNo).trim())
+        : null;
+      const role79Timer = (!isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6())
+        ? getHsk79OralRole(curSpeakQForRole, qNo)
+        : "";
+      const isHsk79Q91PrepSpeak = role79Timer === "ORAL_P3";
       const totalAllocated = isHsk79Q91PrepSpeak ? 360 : getSpeakingDurationSeconds(qNo);
       const isDirectSpeakTimed = isSpeakingLockedQuestion(qNo);
       let remainingSec = totalAllocated;
@@ -20534,8 +20633,8 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
       const isHsk5EssaySpeak = !isRetellSpeak && isCurrentExamHsk5() && (String(qNo).trim() === "76" || String(qNo).trim() === "77");
       const isHsk6PicSpeak = !isRetellSpeak && isCurrentExamHsk6() && String(qNo).trim() === "85";
       const isHsk6EssaySpeak = !isRetellSpeak && isCurrentExamHsk6() && (String(qNo).trim() === "86" || String(qNo).trim() === "87");
-      const isHsk79TransSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && (String(qNo).trim() === "85" || String(qNo).trim() === "86");
-      const isHsk79Q87PrepSpeak = !isRetellSpeak && !isCurrentExamHsk3() && !isCurrentExamHsk4() && !isCurrentExamHsk5() && !isCurrentExamHsk6() && String(qNo).trim() === "87";
+      const isHsk79TransSpeak = !isRetellSpeak && role79Timer === "TRANS_SPEAK";
+      const isHsk79Q87PrepSpeak = !isRetellSpeak && role79Timer === "ORAL_P1";
       function updateSpeakHud() {
         if (isRetellSpeak) {
           if (clockEl) clockEl.textContent = formatMMSS(remainingSec);
@@ -21054,7 +21153,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
             <ul class="list-disc pl-5 space-y-1">
               <li><b>第一阶段：</b>听力（随录音时长自动计时 + 1分钟检查）→ 阅读（50分钟）→ <b>中场休息7分钟（可跳过）</b> → 写作（55分钟）→ 翻译笔译（35分钟）。</li>
               <li><b>阶段间休息：</b><b>30分钟</b>中场休息（可等待倒计时或点击跳过直接进入口试）。</li>
-              <li><b>第二阶段（口试）：</b>翻译口译（85–86题）与口语（87–91题），随口试总录音全程自动计时。</li>
+              <li><b>第二阶段（口试）：</b>翻译口译（2题）与口语（5题），按各题规定时间准备并录音作答。</li>
             </ul>
             <p><b>二、作答规则：</b>各部分时间独立计时，时间结束或确认进入下一部分后，系统将自动锁定前一部分试题，不可返回修改。</p>
           </div>
@@ -21093,7 +21192,7 @@ const totalAnswered = Object.values(s.answers).filter(v => (v || "").trim().leng
         document.getElementById("exam-util-body").innerHTML = `
           <div class="space-y-2 text-inkCharcoal leading-relaxed font-hanzi">
             <p>• <b>听力第一部分（第1–10题）：</b>请准确区分“×”（不符合原文）与“○”（原文未提及）。</p>
-            <p>• <b>阅读第三部分（第67–80题）：</b>简答题答案请严格控制在<b>十个字以内</b>。</p>
+            <p>• <b>阅读第三部分：</b>简答题答案请严格控制在<b>十个字以内</b>。</p>
             <p>• <b>答题卡功能：</b>点击右侧“答题卡”可随时查看本部分各题作答状态并快速跳转。</p>
           </div>
         `;
