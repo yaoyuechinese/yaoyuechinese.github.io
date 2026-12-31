@@ -277,8 +277,8 @@
             <h2 class="text-lg sm:text-2xl font-black text-white">📖 ${zh ? "HSK 7–9 其他高阶教材" : "Giáo Trình Khác (HSK 7–9)"}</h2>
             <p class="text-xs text-sky-100 leading-relaxed">
               ${zh
-                ? "选择下方教材进入各单元课文精读与课后练习。"
-                : "Chọn đầu sách giáo trình bên dưới để mở các đơn nguyên bài học và phần luyện tập."}
+                ? "选择下方读本进入精读课文、课后练习或原著阅读。"
+                : "Chọn đầu sách bên dưới để vào nội dung bài học, luyện tập hoặc đọc nguyên tác."}
             </p>
           </div>
           <button type="button" onclick="returnToHsk79Group()"
@@ -287,7 +287,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Đầu sách 1: 顶石中文 -->
           <button type="button" onclick="CapstoneTextbook.openBook()"
             class="scroll-card rounded-3xl p-5 text-left border-2 border-sky-400 hover:border-lanternRed hover:scale-[1.01] transition cursor-pointer flex flex-col justify-between gap-4 shadow-md group">
@@ -355,6 +355,35 @@
               </div>
             </button>
           ` : ""}
+
+          <!-- Đầu sách 3: 四大名著 -->
+          <button type="button" onclick="CapstoneTextbook.openFourClassics()"
+            class="scroll-card rounded-3xl p-5 text-left border-2 border-rose-400 hover:border-lanternRed hover:scale-[1.01] transition cursor-pointer flex flex-col justify-between gap-4 shadow-md group">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-xl bg-[#6b1d14] text-amber-100 text-xs font-black">🏮 ${zh ? "古典名著" : "Văn học cổ điển"}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">
+                  🔓 ${zh ? "已开放" : "Đã mở"}
+                </span>
+              </div>
+              <div>
+                <div class="font-hanzi text-2xl font-black text-inkCharcoal group-hover:text-lanternRed transition">四大名著</div>
+                <div class="font-hanzi text-xs font-bold text-rose-800 mt-0.5">${zh ? "中国古典长篇小说珍藏读本" : "Tứ Đại Danh Tác Cổ Điển Trung Hoa"}</div>
+                <div class="text-[11px] text-stone-500 mt-0.5">人民文学出版社 · 权威校注定本</div>
+              </div>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                ${zh
+                  ? "收录中国古典文学经典原著校注本，支持分回阅读、目录检索、护眼排版、原文校注与听书朗读。"
+                  : "Tuyển tập nguyên tác tiểu thuyết cổ điển kinh điển kèm chú giải học thuật, hỗ trợ đọc theo hồi, tra mục lục, tùy chỉnh giao diện và nghe đọc văn bản."}
+              </p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-bambooLine/70">
+              <div class="flex items-center justify-between text-[11px] font-bold text-stone-500">
+                <span>${zh ? "原文校注 · 分回精读" : "Nguyên tác & chú giải"}</span>
+                <span class="text-xs font-black text-lanternRed">${zh ? "进入《四大名著》→" : "Mở 四大名著 →"}</span>
+              </div>
+            </div>
+          </button>
 
           <!-- Vùng xám: Sắp ra mắt -->
           <div aria-disabled="true"
@@ -1927,6 +1956,27 @@
       } catch (err) {
         if (typeof window.showToast === "function") window.showToast("⚠️ 无法访问麦克风，请检查浏览器权限。", "gold");
       }
+    },
+    openFourClassics() {
+      if (window.FourClassicsApp && typeof window.FourClassicsApp.openShelf === "function") {
+        window.FourClassicsApp.openShelf();
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "./four_classics_app.js?v=20261231";
+      s.onload = () => {
+        if (window.FourClassicsApp && typeof window.FourClassicsApp.openShelf === "function") {
+          window.FourClassicsApp.openShelf();
+        } else if (typeof window.showToast === "function") {
+          window.showToast("⚠️ Không thể khởi tạo 四大名著 — hãy thử tải lại trang (Ctrl/Cmd + Shift + R).", "gold");
+        }
+      };
+      s.onerror = () => {
+        if (typeof window.showToast === "function") {
+          window.showToast("⚠️ Thiếu tệp four_classics_app.js ở thư mục gốc trên GitHub.", "gold");
+        }
+      };
+      document.head.appendChild(s);
     },
     stopRecord(recKey) {
       const rec = state.recorders[recKey];
