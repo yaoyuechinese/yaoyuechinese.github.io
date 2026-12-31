@@ -1235,6 +1235,7 @@
   }
 
   function render() {
+    window.__activeCapstoneSubApp = "rts";
     const root = document.getElementById("capstone-textbook-root");
     if (!root) return;
     if (state.viewMode === "volume") root.innerHTML = renderVolumeWorkspace();
@@ -1515,6 +1516,9 @@
       if (rec && rec.mr && rec.recording) {
         try { rec.mr.stop(); } catch (e) {}
       }
+    },
+    rerender() {
+      render();
     }
   };
 

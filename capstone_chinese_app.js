@@ -619,7 +619,7 @@
                     : `<button type="button" onclick="CapstoneTextbook.readFullLesson()" class="px-4 py-2 rounded-xl bg-[#1b4965] hover:bg-[#13315c] text-white text-xs font-black cursor-pointer shadow-xs">▶ ${zh ? "播放课文朗读" : "Nghe đọc toàn bài khóa"}</button>`}
                 `}
                 ${isAdmin ? `
-                  <label class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold cursor-pointer transition inline-flex items-center gap-1" title="Chọn file MP3/M4A từ máy để nghe thử trực tiếp; để lưu cố định trên web, đặt file vào thư mục audio/ và điền vào trường audioUrl trong capstone_chinese_data.js">
+                  <label class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold cursor-pointer transition inline-flex items-center gap-1" title="${zh ? "选择本地 MP3/M4A 音频直接试听；正式部署时请放入 audio/ 目录并在数据中填写 audioUrl" : "Chọn file MP3/M4A từ máy để nghe thử trực tiếp; để lưu cố định trên web, đặt file vào thư mục audio/ và điền vào trường audioUrl trong capstone_chinese_data.js"}">
                     <span>📎 ${zh ? "试听本地音频" : "Gắn thử file Audio"}</span>
                     <input type="file" accept="audio/*" class="hidden" data-lid="${esc(lesson.id)}" onchange="CapstoneTextbook.attachLocalAudio(this.dataset.lid, this)" />
                   </label>
@@ -1575,6 +1575,7 @@
   }
 
   function render() {
+    window.__activeCapstoneSubApp = "capstone";
     const root = document.getElementById("capstone-textbook-root");
     if (!root) return;
     if (state.viewMode === "unit") root.innerHTML = renderUnitWorkspace();
@@ -1977,6 +1978,9 @@
         }
       };
       document.head.appendChild(s);
+    },
+    rerender() {
+      render();
     },
     stopRecord(recKey) {
       const rec = state.recorders[recKey];

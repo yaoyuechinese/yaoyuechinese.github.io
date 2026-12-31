@@ -55,6 +55,8 @@
   <script src="./rts_chenggong2_data.js?v=20261231"></script>
   <script src="./road_to_success_app.js?v=20261231"></script>
   <script src="./four_classics_app.js?v=20261231"></script>
+  <script src="./idiom_handbook_data.js?v=20261231"></script>
+  <script src="./idiom_handbook_app.js?v=20261231"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2012,33 +2014,20 @@
                   </button>
                 </div>
                 <div class="p-3 grid grid-cols-2 gap-2 overflow-y-auto bg-[#FFFDF7]">
-                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'foundation'))"
-                    class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
-                    <span class="text-base leading-none">🔤</span>
-                    <span class="truncate">Nhập Môn</span>
-                  </button>
                   <button type="button" onclick="navigateTopMenuAction(() => { currentHskIndexGroup='root'; selectLearningTrack('hsk', 'hsk_index'); })"
                     class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
                     <span class="text-base leading-none">📚</span>
                     <span class="truncate">Học HSK 1–9</span>
                   </button>
-                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'exam_index'))"
+                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'idioms'))"
                     class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
-                    <span class="text-base leading-none">📜</span>
-                    <span class="truncate">Thi Thử HSK</span>
+                    <span class="text-base leading-none">🏮</span>
+                    <span class="truncate">Thành Ngữ</span>
                   </button>
                   <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'games_hub'))"
                     class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
                     <span class="text-base leading-none">🎮</span>
                     <span class="truncate">Luyện &amp; Game</span>
-                  </button>
-                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'modern_china'))"
-                    class="flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
-                    <span class="flex items-center gap-2 min-w-0">
-                      <span class="text-base leading-none">🧭</span>
-                      <span class="truncate">Khám Phá TQ</span>
-                    </span>
-                    <span data-lock-badge="modern_china" class="hidden text-[10px] shrink-0">🔒</span>
                   </button>
                   <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'ai_chat'))"
                     class="flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
@@ -2048,10 +2037,18 @@
                     </span>
                     <span data-lock-badge="ai_chat" class="hidden text-[10px] shrink-0">🔒</span>
                   </button>
-                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'progress'))"
+                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'modern_china'))"
+                    class="flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="text-base leading-none">🧭</span>
+                      <span class="truncate">Khám Phá TQ</span>
+                    </span>
+                    <span data-lock-badge="modern_china" class="hidden text-[10px] shrink-0">🔒</span>
+                  </button>
+                  <button type="button" onclick="navigateTopMenuAction(() => selectLearningTrack('hsk', 'exam_index'))"
                     class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-paperWarm/85 hover:bg-amber-100/90 border border-bambooLine text-left text-xs font-extrabold text-inkCharcoal transition cursor-pointer">
-                    <span class="text-base leading-none">🏅</span>
-                    <span class="truncate">Bảng Vàng</span>
+                    <span class="text-base leading-none">📜</span>
+                    <span class="truncate">Thi Thử HSK</span>
                   </button>
                 </div>
               </div>
@@ -2231,32 +2228,21 @@
     </div>
 
     <!-- Thanh công cụ con của Phân Khu 1: Học HSK -->
-    <div id="nav-subtabs-hsk" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2 bg-paperWarm p-1.5 rounded-2xl border border-bambooLine">
-      <button type="button" onclick="switchMainTab('foundation')" id="tab-btn-foundation"
-        class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80 cursor-pointer">
-        <i id="tab-icon-foundation" class="fa-solid fa-language text-lanternRed"></i>
-        <span id="tab-label-foundation">Nhập Môn</span>
-      </button>
+    <div id="nav-subtabs-hsk" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 bg-paperWarm p-1.5 rounded-2xl border border-bambooLine">
       <button onclick="currentHskIndexGroup='root'; switchMainTab('hsk_index')" id="tab-btn-hsk_index"
         class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition bg-lanternRed text-white shadow border border-amber-300/30">
         <i class="fa-solid fa-book-open"></i>
         <span>Học HSK 1–9</span>
       </button>
-      <button onclick="switchMainTab('exam_index')" id="tab-btn-exam_index"
-        class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
-        <i class="fa-solid fa-scroll text-lanternRed"></i>
-        <span>Thi Thử HSK</span>
+      <button type="button" onclick="switchMainTab('idioms')" id="tab-btn-idioms"
+        class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80 cursor-pointer">
+        <i class="fa-solid fa-feather-pointed text-amber-600"></i>
+        <span>Thành Ngữ</span>
       </button>
       <button onclick="switchMainTab('games_hub')" id="tab-btn-games_hub"
         class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
         <i class="fa-solid fa-gamepad text-lanternRed"></i>
-        <span>Luyện & Game</span>
-      </button>
-      <button onclick="switchMainTab('modern_china')" id="tab-btn-modern_china"
-        class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
-        <i class="fa-solid fa-compass text-jadeSeal"></i>
-        <span>Khám Phá TQ</span>
-        <span data-lock-badge="modern_china" class="hidden text-[10px]">🔒</span>
+        <span>Luyện &amp; Game</span>
       </button>
       <button onclick="switchMainTab('ai_chat')" id="tab-btn-ai_chat"
         class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
@@ -2264,10 +2250,16 @@
         <span>Chat Diệu Diệu</span>
         <span data-lock-badge="ai_chat" class="hidden text-[10px]">🔒</span>
       </button>
-      <button onclick="switchMainTab('progress')" id="tab-btn-progress"
+      <button onclick="switchMainTab('modern_china')" id="tab-btn-modern_china"
         class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
-        <i class="fa-solid fa-award text-goldDark"></i>
-        <span>Bảng Vàng</span>
+        <i class="fa-solid fa-compass text-jadeSeal"></i>
+        <span>Khám Phá TQ</span>
+        <span data-lock-badge="modern_china" class="hidden text-[10px]">🔒</span>
+      </button>
+      <button onclick="switchMainTab('exam_index')" id="tab-btn-exam_index"
+        class="main-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-inkCharcoal hover:bg-white/80">
+        <i class="fa-solid fa-scroll text-lanternRed"></i>
+        <span>Thi Thử HSK</span>
       </button>
     </div>
 
@@ -3137,6 +3129,11 @@
       <div id="capstone-textbook-root"></div>
     </section>
 
+    <!-- ==================== 《成语学习手册》CHUYÊN MỤC THÀNH NGỮ THEO CHỦ ĐỀ ==================== -->
+    <section id="view-idioms" class="hidden space-y-5">
+      <div id="idiom-handbook-root"></div>
+    </section>
+
     <!-- ==================== CỘNG ĐỒNG & TƯỜNG HỌC TẬP (THEO DÕI TIẾN TRÌNH, KHÔNG NHẮN TIN) ==================== -->
     <section id="view-community" class="hidden space-y-5">
       <div id="community-hero-banner" class="relative overflow-hidden bg-[#059669] text-paper p-5 sm:p-6 rounded-3xl border-2 border-amber-200 shadow-md flex flex-wrap items-center justify-between gap-3 transition-all duration-500">
@@ -3277,8 +3274,8 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="switchMainTab('hsk_index')" class="px-3.5 py-2 rounded-xl bg-black/30 hover:bg-black/45 text-amber-100 border border-amber-300/45 text-xs font-extrabold transition cursor-pointer">
-              ← Về Mục Lục HSK 1–9
+            <button type="button" onclick="currentHskIndexGroup='1_6'; switchMainTab('hsk_index')" class="px-3.5 py-2 rounded-xl bg-black/30 hover:bg-black/45 text-amber-100 border border-amber-300/45 text-xs font-extrabold transition cursor-pointer">
+              ← Quay về HSK 1–6
             </button>
           </div>
         </div>
@@ -6743,6 +6740,7 @@
       userProgress.studyDays[today] = cur;
       refreshStreakState();
       if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
+      if (typeof renderHskIndexGrid === "function") renderHskIndexGrid();
     }
 
     function loadProgress() {
@@ -6781,6 +6779,7 @@
       document.getElementById("header-xp").textContent = `${userProgress.xp} XP`;
       refreshStreakState();
       if (typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
+      if (typeof renderHskIndexGrid === "function") renderHskIndexGrid();
       if (currentAuthUser && serverWebAppUrl) {
         clearTimeout(cloudSyncDebounce);
         cloudSyncDebounce = setTimeout(() => syncUserProgressToCloud(false), 3000);
@@ -7147,6 +7146,12 @@
       switchMainTab("wenyan");
     }
 
+    function openFoundationFromHsk16() {
+      currentHskIndexGroup = "1_6";
+      studentFocusedSubView = true;
+      switchMainTab("foundation");
+    }
+
     function openCapstoneFromHsk79() {
       const st79 = getHskLevelUnlockStatus("HSK 7-9");
       if (!st79.unlocked) {
@@ -7170,44 +7175,50 @@
       if (currentHskIndexGroup === "root") {
         const total16 = allVocab.filter(w => levels16.includes(w.level)).length;
         const mastered16 = allVocab.filter(w => levels16.includes(w.level) && userProgress.masteredIds.includes(w.id)).length;
+        const pct16Total = total16 > 0 ? Math.min(100, Math.round((mastered16 / total16) * 100)) : 0;
         const total79 = allVocab.filter(w => w.level === "HSK 7-9").length;
         const mastered79 = allVocab.filter(w => w.level === "HSK 7-9" && userProgress.masteredIds.includes(w.id)).length;
+        const pct79Total = total79 > 0 ? Math.min(100, Math.round((mastered79 / total79) * 100)) : 0;
 
         grid.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5" data-keep-vi="true">
-            <!-- KHUNG LỚN 1: HSK 1–6 -->
+            <!-- KHUNG LỚN 1: HSK 1–6 (Gồm Nhập Môn + HSK 1–6) -->
             <button type="button" onclick="setHskIndexGroup('1_6')"
               class="scroll-card rounded-3xl p-5 sm:p-6 text-left hover:scale-[1.01] transition border-2 border-emerald-300/90 hover:border-lanternRed space-y-4 cursor-pointer flex flex-col justify-between group">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-3 py-1 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-2xs">📘 HSK 1 – 6</span>
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">
-                    ${zh ? `已掌握 ${mastered16} 词` : `${mastered16} từ đã thuộc`}
+                    ${zh ? `总进度 ${pct16Total}% · ${mastered16.toLocaleString()}/${total16.toLocaleString()} 词` : `Tiến độ ${pct16Total}% • ${mastered16.toLocaleString()}/${total16.toLocaleString()} từ`}
                   </span>
                 </div>
                 <div>
                   <h3 class="font-black text-lg sm:text-xl text-inkCharcoal group-hover:text-lanternRed transition">
-                    ${zh ? "HSK 1–6 级词汇课程" : "Chương Trình Học HSK 1 – HSK 6"}
+                    ${zh ? "HSK 1–6 级词汇课程（含拼音汉字入门）" : "Chương Trình Học HSK 1 – HSK 6"}
                   </h3>
                   <p class="text-xs sm:text-[13px] text-stone-600 mt-1 leading-relaxed">
                     ${zh
-                      ? "涵盖 HSK 1 至 HSK 6 六个级别的完整词汇体系与实用例句（HSK 1–3 自由开放，HSK 4–6 循序解锁）。"
-                      : "Trọn bộ 6 cấp độ từ vựng từ HSK 1 đến HSK 6 kèm câu ví dụ thực tế (HSK 1–3 mở tự do, HSK 4–6 mở theo lộ trình)."}
+                      ? "包含拼音与汉字入门以及 HSK 1 至 HSK 6 完整词汇体系与实用例句（HSK 1–3 自由开放，HSK 4–6 循序解锁）。"
+                      : "Gồm Nhập môn Phiên âm – Chữ Hán và trọn bộ 6 cấp độ từ vựng HSK 1 đến HSK 6 kèm ví dụ thực tế (HSK 1–3 mở tự do, HSK 4–6 mở theo lộ trình)."}
                   </p>
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900">🔤 ${zh ? "入门" : "Nhập Môn"}</span>
                   ${levels16.map(lv => `<span class="px-2 py-0.5 rounded-lg bg-paperWarm border border-bambooLine text-[11px] font-extrabold text-lanternDark">${lv}</span>`).join("")}
                 </div>
               </div>
-              <div class="pt-3 border-t border-bambooLine/70 flex items-center justify-between gap-2 text-xs font-extrabold">
-                <span class="text-stone-500">
-                  ${isAdmin
-                    ? (zh ? `共 ${total16.toLocaleString()} 个词汇` : `Tổng: ${total16.toLocaleString()} từ vựng`)
-                    : (zh ? "6 个阶段 · 系统夯实基础" : "6 cấp độ • Xây nền vững chắc")}
-                </span>
-                <span class="text-lanternRed group-hover:translate-x-0.5 transition-transform">
-                  ${zh ? "进入 HSK 1–6 →" : "Mở HSK 1–6 →"}
-                </span>
+              <div class="space-y-2 pt-3 border-t border-bambooLine/70">
+                <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-600 to-amber-400 rounded-full transition-all duration-500" style="width:${pct16Total}%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                  <span class="text-stone-500">
+                    ${zh ? `已掌握 ${mastered16.toLocaleString()} / ${total16.toLocaleString()} 词 (${pct16Total}%)` : `Đã thuộc ${mastered16.toLocaleString()} / ${total16.toLocaleString()} từ (${pct16Total}%)`}
+                  </span>
+                  <span class="text-lanternRed group-hover:translate-x-0.5 transition-transform">
+                    ${zh ? "进入 HSK 1–6 →" : "Mở HSK 1–6 →"}
+                  </span>
+                </div>
               </div>
             </button>
 
@@ -7219,7 +7230,7 @@
                   <span class="px-3 py-1 rounded-xl bg-amber-500 text-slate-950 text-xs sm:text-sm font-black shadow-2xs">👑 HSK 7 – 9</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${st79.unlocked ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-300 text-amber-900'}">
                     ${st79.unlocked
-                      ? (zh ? `🔓 已解锁 · ${mastered79} 词` : `🔓 Đã mở · ${mastered79} từ`)
+                      ? (zh ? `🔓 进度 ${pct79Total}% · ${mastered79.toLocaleString()}/${total79.toLocaleString()} 词` : `🔓 Tiến độ ${pct79Total}% • ${mastered79.toLocaleString()}/${total79.toLocaleString()} từ`)
                       : (zh ? "🔒 达到条件解锁" : "🔒 Mở theo điều kiện")}
                   </span>
                 </div>
@@ -7239,15 +7250,20 @@
                   <span class="px-2.5 py-0.5 rounded-lg bg-sky-50 border border-sky-300 text-[11px] font-extrabold text-sky-900">📖 ${zh ? "其他教材" : "Giáo trình khác"}</span>
                 </div>
               </div>
-              <div class="pt-3 border-t border-bambooLine/70 flex items-center justify-between gap-2 text-xs font-extrabold">
-                <span class="text-stone-500">
-                  ${isAdmin
-                    ? (zh ? `高阶词汇 ${total79.toLocaleString()} 词 · 15 主题古汉语` : `${total79.toLocaleString()} từ cao cấp • 15 chủ đề Hán Cổ`)
-                    : (zh ? "高阶学术课程 · 系统进阶" : "Chương trình cao cấp • Học thuật chuyên sâu")}
-                </span>
-                <span class="text-lanternRed group-hover:translate-x-0.5 transition-transform">
-                  ${zh ? "进入 HSK 7–9 →" : "Mở HSK 7–9 →"}
-                </span>
+              <div class="space-y-2 pt-3 border-t border-bambooLine/70">
+                <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-500" style="width:${pct79Total}%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                  <span class="text-stone-500">
+                    ${st79.unlocked
+                      ? (zh ? `高阶词汇已掌握 ${mastered79.toLocaleString()} / ${total79.toLocaleString()} 词 (${pct79Total}%)` : `Từ vựng cao cấp: ${mastered79.toLocaleString()} / ${total79.toLocaleString()} từ (${pct79Total}%)`)
+                      : (zh ? "高阶学术课程 · 系统进阶" : "Chương trình cao cấp • Học thuật chuyên sâu")}
+                  </span>
+                  <span class="text-lanternRed group-hover:translate-x-0.5 transition-transform">
+                    ${zh ? "进入 HSK 7–9 →" : "Mở HSK 7–9 →"}
+                  </span>
+                </div>
               </div>
             </button>
           </div>
@@ -7255,46 +7271,82 @@
         return;
       }
 
-      // BƯỚC 2A: ĐÃ VÀO TRONG KHỐI HSK 1–6
+      // BƯỚC 2A: ĐÃ VÀO TRONG KHỐI HSK 1–6 (BAO GỒM NHẬP MÔN + HSK 1–6 VỚI THANH TIẾN ĐỘ ĐỒNG BỘ)
       if (currentHskIndexGroup === "1_6") {
+        const foundationCardHtml = `
+          <button type="button" onclick="openFoundationFromHsk16()"
+            class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-amber-300 hover:border-lanternRed bg-gradient-to-br from-amber-50/80 via-paper to-paperWarm space-y-2.5 cursor-pointer flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold">🔤 ${zh ? "入门基础" : "Nhập Môn"}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-black">${zh ? "自由开放" : "Mở tự do"}</span>
+              </div>
+              <div class="font-extrabold text-base text-inkCharcoal">${zh ? "拼音与汉字笔顺入门" : "Nhập Môn Phiên Âm & Chữ Hán"}</div>
+              <div class="text-xs text-stone-600 leading-snug">
+                ${zh
+                  ? "学习声母韵母与声调发音，配合动态笔顺演示与交互临摹夯实入门基础。"
+                  : "Học phát âm Pinyin chuẩn theo bài và luyện viết chữ Hán qua bảng chạy nét động tương tác."}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-bambooLine/60 flex items-center justify-between text-[11px] font-extrabold">
+              <span class="text-amber-900">${zh ? "发音 · 笔顺 · 临摹" : "Phát âm • Bút thuận • Tập viết"}</span>
+              <span class="text-lanternRed">${zh ? "进入学习 →" : "Vào học →"}</span>
+            </div>
+          </button>
+        `;
+
         const cards16Html = levels16.map(lvl => {
           const count = allVocab.filter(w => w.level === lvl).length;
           const mCount = allVocab.filter(w => w.level === lvl && userProgress.masteredIds.includes(w.id)).length;
+          const pctLvl = count > 0 ? Math.min(100, Math.round((mCount / count) * 100)) : 0;
           const status = getHskLevelUnlockStatus(lvl);
           if (!status.unlocked) {
             const pctWords = Math.min(100, Math.round((status.prevMastered / status.reqWords) * 100));
             return `
               <button onclick="openHskUnlockModal('${lvl}')"
-                class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-amber-300/80 bg-amber-50/70 space-y-2 relative cursor-pointer">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-stone-600 text-white text-xs font-extrabold">🔒 ${lvl}</span>
-                  <span class="text-[11px] font-extrabold text-amber-800">${zh ? "待解锁" : "Chưa mở khóa"}</span>
+                class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-amber-300/80 bg-amber-50/70 space-y-2 relative cursor-pointer flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-stone-600 text-white text-xs font-extrabold">🔒 ${lvl}</span>
+                    <span class="text-[11px] font-extrabold text-amber-800">${zh ? "待解锁" : "Chưa mở khóa"}</span>
+                  </div>
+                  <div class="font-extrabold text-base text-inkCharcoal">${zh ? `${lvl} 词汇课程` : `Chương Trình ${lvl}`}</div>
+                  <div class="text-[11px] text-stone-600 leading-snug">
+                    ${zh
+                      ? `掌握 ${status.prev} ${status.prevMastered}/${status.reqWords} 词并累计学习 ${status.totalStudyDays}/${status.reqDays} 天，或参加测评快速解锁。`
+                      : `Thuộc ${status.prevMastered}/${status.reqWords} từ ${status.prev} &amp; ${status.totalStudyDays}/${status.reqDays} ngày học — hoặc thi mở khóa nhanh.`}
+                  </div>
                 </div>
-                <div class="font-extrabold text-base text-inkCharcoal">${zh ? `${lvl} 词汇课程` : `Chương Trình ${lvl}`}</div>
-                <div class="text-[11px] text-stone-600 leading-snug">
-                  ${zh
-                    ? `掌握 ${status.prev} ${status.prevMastered}/${status.reqWords} 词并累计学习 ${status.totalStudyDays}/${status.reqDays} 天，或参加测评快速解锁。`
-                    : `Thuộc ${status.prevMastered}/${status.reqWords} từ ${status.prev} &amp; ${status.totalStudyDays}/${status.reqDays} ngày học — hoặc thi mở khóa nhanh.`}
+                <div class="space-y-1.5 pt-1">
+                  <div class="w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full" style="width:${pctWords}%"></div>
+                  </div>
+                  <div class="text-[11px] font-extrabold text-lanternRed">${zh ? "⚡ 点击查看解锁条件 / 挑战测评 →" : "⚡ Bấm để xem điều kiện / thi mở khóa →"}</div>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
-                  <div class="h-full bg-amber-500 rounded-full" style="width:${pctWords}%"></div>
-                </div>
-                <div class="text-[11px] font-extrabold text-lanternRed">${zh ? "⚡ 点击查看解锁条件 / 挑战测评 →" : "⚡ Bấm để xem điều kiện / thi mở khóa →"}</div>
               </button>
             `;
           }
           return `
             <button onclick="openVocabLevelFromIndex('${lvl}')"
-              class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-bambooLine hover:border-lanternRed space-y-2 cursor-pointer">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">${lvl}</span>
-                <span class="text-xs font-bold text-goldDark">${zh ? `已掌握 ${mCount} 词` : `${mCount} đã thuộc`}</span>
+              class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-bambooLine hover:border-lanternRed space-y-2.5 cursor-pointer flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">${lvl}</span>
+                  <span class="text-xs font-black ${pctLvl >= 100 ? "text-emerald-700" : "text-goldDark"}">${pctLvl}%</span>
+                </div>
+                <div class="font-extrabold text-base text-inkCharcoal">${zh ? `${lvl} 词汇课程` : `Chương Trình ${lvl}`}</div>
+                <div class="text-xs text-stone-600">
+                  ${zh ? "打开词汇列表与实用例句" : "Mở danh sách từ vựng & câu ví dụ"}
+                </div>
               </div>
-              <div class="font-extrabold text-base text-inkCharcoal">${zh ? `${lvl} 词汇课程` : `Chương Trình ${lvl}`}</div>
-              <div class="text-xs text-stone-600">
-                ${isAdmin
-                  ? (zh ? `共 <b>${count.toLocaleString()}</b> 个词汇` : `Tổng số: <b>${count.toLocaleString()}</b> từ vựng`)
-                  : (zh ? "打开词汇列表与实用例句" : "Mở danh sách từ vựng & câu ví dụ")}
+              <div class="space-y-1.5 pt-2 border-t border-bambooLine/60">
+                <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-600 to-amber-400 rounded-full transition-all duration-500" style="width:${pctLvl}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-extrabold">
+                  <span class="text-stone-500">${zh ? `已掌握 ${mCount.toLocaleString()} / ${count.toLocaleString()} 词` : `Đã thuộc ${mCount.toLocaleString()} / ${count.toLocaleString()} từ`}</span>
+                  <span class="text-lanternRed">${zh ? "进入 →" : "Mở →"}</span>
+                </div>
               </div>
             </button>
           `;
@@ -7310,14 +7362,15 @@
                 </button>
                 <span class="px-2.5 py-1 rounded-xl bg-emerald-700 text-white text-xs font-black shadow-2xs">📘 HSK 1 – 6</span>
                 <h3 class="font-black text-sm sm:text-base text-amber-50 drop-shadow-xs">
-                  ${zh ? "HSK 1–6 级词汇课程" : "Chương Trình Học HSK 1 – HSK 6 (Từ Vựng)"}
+                  ${zh ? "入门与 HSK 1–6 级词汇课程" : "Nhập Môn & Chương Trình Học HSK 1 – HSK 6"}
                 </h3>
               </div>
               <span class="text-[11px] font-bold text-amber-100/90 bg-black/30 px-2.5 py-1 rounded-full border border-amber-200/30">
-                ${zh ? "HSK 1–3 自由开放 · HSK 4–6 循序解锁" : "HSK 1–3 mở tự do • HSK 4–6 mở theo lộ trình"}
+                ${zh ? "入门与 HSK 1–3 自由开放 · HSK 4–6 循序解锁" : "Nhập môn & HSK 1–3 mở tự do • HSK 4–6 mở theo lộ trình"}
               </span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${foundationCardHtml}
               ${cards16Html}
             </div>
           </div>
@@ -7325,24 +7378,34 @@
         return;
       }
 
-      // BƯỚC 2B: ĐÃ VÀO TRONG KHỐI HSK 7–9 (3 PHÂN MỤC CON)
+      // BƯỚC 2B: ĐÃ VÀO TRONG KHỐI HSK 7–9 (3 PHÂN MỤC CON VỚI THANH TIẾN ĐỘ ĐỒNG BỘ)
       const count79 = allVocab.filter(w => w.level === "HSK 7-9").length;
       const mCount79 = allVocab.filter(w => w.level === "HSK 7-9" && userProgress.masteredIds.includes(w.id)).length;
+      const pct79Vocab = count79 > 0 ? Math.min(100, Math.round((mCount79 / count79) * 100)) : 0;
       const pct79 = st79.unlocked ? 100 : Math.min(100, Math.round((st79.prevMastered / Math.max(1, st79.reqWords)) * 100));
 
       const card79Vocab = st79.unlocked
         ? `
           <button onclick="openVocabLevelFromIndex('HSK 7-9')"
-            class="scroll-card rounded-2xl p-5 text-left hover:scale-[1.01] transition border-2 border-amber-300 hover:border-lanternRed space-y-2.5 cursor-pointer">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">📚 HSK 7-9</span>
-              <span class="text-xs font-bold text-goldDark">${zh ? `已掌握 ${mCount79} 词` : `${mCount79} đã thuộc`}</span>
+            class="scroll-card rounded-2xl p-5 text-left hover:scale-[1.01] transition border-2 border-amber-300 hover:border-lanternRed space-y-2.5 cursor-pointer flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">📚 HSK 7-9</span>
+                <span class="text-xs font-black ${pct79Vocab >= 100 ? "text-emerald-700" : "text-goldDark"}">${pct79Vocab}%</span>
+              </div>
+              <div class="font-extrabold text-base text-inkCharcoal">${zh ? "HSK 7-9 词汇课程" : "Chương Trình HSK 7-9 (Từ Vựng)"}</div>
+              <div class="text-xs text-stone-600 leading-relaxed">
+                ${zh ? "高阶核心词库、书面语表达与地道例句" : "Kho từ vựng cao cấp, ngữ cảnh học thuật & câu ví dụ"}
+              </div>
             </div>
-            <div class="font-extrabold text-base text-inkCharcoal">${zh ? "HSK 7-9 词汇课程" : "Chương Trình HSK 7-9 (Từ Vựng)"}</div>
-            <div class="text-xs text-stone-600 leading-relaxed">
-              ${isAdmin
-                ? (zh ? `共 <b>${count79.toLocaleString()}</b> 个高阶词汇与例句` : `Tổng số: <b>${count79.toLocaleString()}</b> từ vựng cao cấp &amp; ví dụ`)
-                : (zh ? "高阶核心词库、书面语表达与地道例句" : "Kho từ vựng cao cấp, ngữ cảnh học thuật & câu ví dụ")}
+            <div class="space-y-1.5 pt-2 border-t border-bambooLine/60">
+              <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-500" style="width:${pct79Vocab}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-extrabold">
+                <span class="text-stone-500">${zh ? `已掌握 ${mCount79.toLocaleString()} / ${count79.toLocaleString()} 词` : `Đã thuộc ${mCount79.toLocaleString()} / ${count79.toLocaleString()} từ`}</span>
+                <span class="text-lanternRed">${zh ? "进入 →" : "Mở →"}</span>
+              </div>
             </div>
           </button>
         `
@@ -9964,6 +10027,14 @@
         ];
       }
 
+      if (tabName === "idioms") {
+        return [
+          homeStep,
+          hskHubStep,
+          { ...homeStep, view: "idioms", track: "hsk", label: "Thành Ngữ" }
+        ];
+      }
+
       if (tabName === "modern_china") {
         return [
           homeStep,
@@ -10146,7 +10217,7 @@
         (typeof businessNavState !== "undefined" && businessNavState && businessNavState.view && businessNavState.view !== "menu");
       const isDeepHskGroup = tabName === "hsk_index" &&
         (typeof currentHskIndexGroup !== "undefined" && currentHskIndexGroup !== "root");
-      const isDeepFocusView = ["vocab", "practice", "games", "exam", "wenyan", "community", "soon_ai", "soon_club"].includes(tabName) || isDeepSpecView || isDeepHskGroup;
+      const isDeepFocusView = ["vocab", "foundation", "practice", "games", "exam", "wenyan", "community", "soon_ai", "soon_club"].includes(tabName) || isDeepSpecView || isDeepHskGroup;
 
       if (tabName === "track_hub" || isDeepFocusView) {
         if (subHsk) { subHsk.classList.add("hidden"); subHsk.classList.remove("grid"); }
@@ -10208,7 +10279,8 @@
         if (subHsk) { subHsk.classList.remove("hidden"); subHsk.classList.add("grid"); }
         if (subSpec) { subSpec.classList.add("hidden"); subSpec.classList.remove("grid"); }
         if (indicator) indicator.innerHTML = `Đang ở: <b class="text-lanternDark">Phân Khu 1 • Học & Khảo thí HSK 1–9</b>`;
-        switchMainTab(targetTab || "foundation", true);
+        if (!targetTab || targetTab === "hsk_index") currentHskIndexGroup = "root";
+        switchMainTab(targetTab || "hsk_index", true);
       } else if (track === "specialized") {
         if (pillHub) pillHub.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-paperWarm hover:bg-amber-200/70 text-lanternDark border border-bambooLine transition flex items-center gap-1.5";
         if (pillHsk) pillHsk.className = inactivePillCls;
@@ -10628,7 +10700,7 @@
 
       const allViews = [
         "track_hub", "specialized_index", "community", "foundation",
-        "hsk_index", "exam_index", "games_hub", "wenyan", "capstone", "modern_china", "ai_chat",
+        "hsk_index", "exam_index", "idioms", "games_hub", "wenyan", "capstone", "modern_china", "ai_chat",
         "vocab", "practice", "games", "exam", "progress",
         "soon_ai", "soon_club"
       ];
@@ -10653,7 +10725,7 @@
 
         if (btn) {
           const isSelected = t === tabName ||
-            ((tabName === "vocab" || tabName === "wenyan" || tabName === "capstone") && t === "hsk_index") ||
+            ((tabName === "vocab" || tabName === "foundation" || tabName === "wenyan" || tabName === "capstone") && t === "hsk_index") ||
             (tabName === "exam" && t === "exam_index") ||
             ((tabName === "practice" || tabName === "games") && t === "games_hub");
 
@@ -10684,6 +10756,7 @@
       if (tabName === "games_hub" && typeof renderGamesHubLevelPills === "function") renderGamesHubLevelPills();
       if (tabName === "wenyan") initWenyanModule();
       if (tabName === "capstone" && window.CapstoneTextbook && typeof window.CapstoneTextbook.openShelf === "function") window.CapstoneTextbook.openShelf();
+      if (tabName === "idioms" && window.IdiomHandbookApp && typeof window.IdiomHandbookApp.openIndex === "function") window.IdiomHandbookApp.openIndex();
       if (tabName === "modern_china" && typeof window.renderModernChinaView === "function") window.renderModernChinaView();
       if (tabName === "ai_chat" && typeof window.initAiChineseChat === "function") window.initAiChineseChat();
       if (tabName === "exam_index") renderExamIndexGrid();
@@ -29093,7 +29166,10 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
   "Hệ thống Học & Khảo thí HSK 1–9": "HSK 1–9级学习与考试系统",
   "Học HSK 1–9": "HSK 1–9级",
   "Thi Thử HSK": "HSK 模拟考",
+  "Thi Thử": "模拟考试",
   "Luyện & Game": "练习与游戏",
+  "Luyện Tập": "综合练习",
+  "← Quay về HSK 1–6": "← 返回 HSK 1–6",
   "Học Hán Cổ": "古文与文言",
   "Bảng Vàng": "荣誉榜",
   "📚 Danh Mục Chuyên Ngành": "📚 专业目录",
@@ -29227,7 +29303,353 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
   "Cài Đặt Giọng Đọc Tiếng Trung": "设置",
   "trong Google Sheet để bật tính năng Đăng ký/Đăng nhập và lưu điểm học viên lên máy chủ.": "（在 Google 表格中）以启用注册/登录及云端保存学员成绩功能。",
   "Đăng nhập": "登录 / 注册",
-  "🏮 Đăng nhập vào lớp học": "登录 / 注册"
+  "🏮 Đăng nhập vào lớp học": "登录 / 注册",
+  "Thành Ngữ": "成语学习",
+  "YAOYUE CHINESE • HỆ SINH THÁI HỌC TẬP & NGHIÊN CỨU HÁN NGỮ": "耀越中文 YAOYUE CHINESE • 汉语学习与研习生态系统",
+  "Chinh phục Hán ngữ": "系统掌握汉语",
+  "toàn diện & bài bản": "全面而规范",
+  ", từ nền tảng đến chuyên sâu": "，从入门基础到高阶专业",
+  "Hệ thống đào tạo đa chiều kết hợp luyện thi HSK 1–9, tiếng Trung chuyên ngành, văn ngôn – thời sự và thực hành tương tác trực quan, giúp người học xây dựng nền tảng vững chắc và ứng dụng hiệu quả. Chương trình và học liệu do thầy Đặng Việt Toàn trực tiếp thiết kế và biên soạn.": "融合 HSK 1–9 备考、专业汉语、文言时事与直观互动练习的多维汉语教学平台，帮助学习者夯实基础并学以致用。课程与教材由邓越全老师亲自设计与编写。",
+  "Làm quen với thầy giáo": "了解主讲教师",
+  "Giáo viên chủ chốt": "主讲教师",
+  "Đặng Việt Toàn": "邓越全",
+  "Đặng Việt Toàn (Noh)": "邓越全（Noh）",
+  "Đặng Việt Toàn (邓越全)": "邓越全",
+  "NCS Thạc sĩ Giáo dục Hán ngữ Quốc tế": "国际中文教育硕士在读",
+  "Đại học Tài chính và Kinh tế Thượng Hải": "上海财经大学",
+  "học viên": "位学员",
+  "giáo trình": "套教材",
+  "slide bài giảng": "套教学课件",
+  "🏅 HSK 8 · 373đ": "🏅 HSK 8级 · 373分",
+  "🎓 GPA 3.96/4 (Thạc sĩ)": "🎓 硕士 GPA 3.96/4",
+  "📰 Đồng tác giả báo Yicai (2025)": "📰 《第一财经》合著作者（2025）",
+  "🎤 Hội thảo Quốc tế Hán ngữ Thương mại lần 9 (2026)": "🎤 第九届国际商务汉语教学研讨会报告人（2026）",
+  "Định hướng giảng dạy": "教学方向",
+  "Chuẩn hóa Pinyin–thanh điệu, ngữ pháp, tiếng Trung chuyên ngành ứng dụng và phản xạ thi HSK trên máy tính (IBT).": "规范拼音声调与语法，注重实用专业汉语及 HSK 机考（IBT）实战训练。",
+  "📬 Liên hệ trực tiếp": "📬 直接联系",
+  "Hồ sơ thầy": "教师简介",
+  "🌱 Bạn sẽ học gì ở đây?": "🌱 在这里你将学到什么？",
+  "Mỗi chặng đều có bài học, bài tập và trò chơi đi kèm.": "每个阶段都配有精讲课程、互动练习与趣味游戏。",
+  "📘 Nền tảng & luyện thi HSK 1–9": "📘 基础与 HSK 1–9 备考",
+  "Chữ Hán, Pinyin, thanh điệu, mẫu câu đời sống và bộ đề luyện theo từng cấp độ.": "汉字、拼音、声调、日常句型及各级别模拟试题。",
+  "💼 Tiếng Trung chuyên ngành": "💼 专业汉语",
+  "Thuật ngữ, hội thoại công việc và tình huống thực chiến ứng dụng trong nhiều lĩnh vực chuyên ngành.": "涵盖多领域行业术语、职场对话与实战情景应用。",
+  "📜 Cổ văn & Thời sự": "📜 古文与时事",
+  "Cổ văn và báo chí Trung Quốc hiện đại để mở rộng vốn từ và hiểu biết văn hóa.": "结合文言古文与当代中国报刊，拓展词汇与文化视野。",
+  "🎮 Vừa học vừa chơi": "🎮 寓学于乐",
+  "Luyện phản xạ qua trò chơi, phần thưởng và một nông trại nhỏ đổi theo ngày đêm, thời tiết.": "通过互动游戏、学习奖励与随昼夜天气变化的小农场巩固记忆。",
+  "🔓 Đăng nhập để mở khóa toàn bộ nội dung": "🔓 登录解锁全部学习内容",
+  "0 ngày": "0 天",
+  "Thông báo": "消息通知",
+  "✓ Đọc hết": "✓ 全部已读",
+  "Bầu Trời & Hoạt Cảnh Thời Tiết": "天色与天气实景",
+  "Trò Chuyện Diệu Diệu": "与耀耀对话",
+  "🌱 Cộng Đồng & Tường Học Tập": "🌱 学习社区与动态墙",
+  "Chat Diệu Diệu": "耀耀对话",
+  "HSK 1–3 mở tự do; từ HSK 4 trở lên cần giữ chuỗi học & ôn nhớ cấp trước (hoặc vượt bài đánh giá năng lực 7 kỹ năng) để mở khóa.": "HSK 1–3 免费开放；HSK 4 及以上需保持学习打卡并掌握前级词汇（或通过七项技能综合测评）解锁。",
+  "🎯 Tất cả": "🎯 全部",
+  "Flashcard 3D, Trắc nghiệm, Chọn nét còn thiếu (HSK 3.0), Ghép cặp, Điền câu, Nghe chép chính tả, Thanh điệu, Dịch Việt–Trung, Từ loại, Sổ tay từ hay sai, Thi 60s.": "3D 闪卡、选择题、选缺笔画（HSK 3.0）、配对、选词填空、听写、声调辨析、越译汉、词性判断、易错词本、60秒挑战。",
+  "Chém hoa quả, Đập chuột, Bắn gà không gian, Đố đèn lồng thính âm, Trúc giản xếp câu, Mạt chược, Trấn thủ ải quan, Long môn, Tiểu Phu Cứu Công Chúa.": "切水果、打地鼠、星际战机、灯笼猜音、竹简拼句、奶酪配对、城堡守卫、鲤鱼跃龙门、樵夫救公主等。",
+  "(sắp ra mắt)": "（即将上线）",
+  "Chuyên Mục Đang Hoàn Thiện": "栏目正在完善中",
+  "Tính năng này đang được hoàn thiện và sẽ mở chính thức trong bản cập nhật sắp tới của YaoYue Chinese.": "该功能正在持续打磨，将于耀越中文后续版本正式开放。",
+  "Hiển thị": "显示",
+  "từ vựng": "词条",
+  "Chọn chế độ luyện tập yêu thích của bạn (Nghe · Nói · Đọc · Viết)": "选择你喜爱的练习模式（听 · 说 · 读 · 写）",
+  "Nguồn từ: 0 từ": "词库来源：0 词",
+  "Khu Vui Chơi Hán Ngữ YaoYue Chinese": "耀越中文互动汉语游乐场",
+  "Dữ liệu trò chơi tự động lấy theo Cấp độ & Nhóm 50 từ bạn đang chọn ở thanh lọc phía trên!": "游戏词库将自动同步你在上方所选的 HSK 级别与分组！",
+  "Kho từ sẵn sàng: 0 từ": "就绪词库：0 词",
+  "Chọn trò khác": "切换其他游戏",
+  "Tên Trò Chơi": "游戏名称",
+  "Điểm:": "得分：",
+  "MÔ PHỎNG PHÒNG THI IBT THẬT": "全真 IBT 机考模拟",
+  "• Sẵn sàng đề mẫu HSK 7–9 (91 câu)": "• HSK 7–9 模拟试卷已就绪",
+  "📜 Khảo Thí Hán Ngữ YaoYue Chinese (HSK 1 – HSK 7-9)": "📜 耀越中文 HSK 仿真考场（HSK 1–9级）",
+  "Hệ thống phòng thi mô phỏng kỳ thi HSK trên máy tính (IBT) chuẩn xác theo từng cấp độ": "按各级别真实机考（IBT）流程精准还原的 HSK 模拟考试系统",
+  "Cấu hình GID Sheet đề thi": "配置试卷表格 GID",
+  "Tải đề từ Sheet": "从表格加载试卷",
+  "Luyện Giao Tiếp Cùng Ong Diệu Diệu • HSK 1–9": "与小蜜蜂耀耀练口语 • HSK 1–9",
+  "Chế độ Demo": "体验模式",
+  "🐝 Trò Chuyện Với Diệu Diệu Bằng Tiếng Trung": "🐝 与小蜜蜂耀耀用中文对话",
+  "Luyện phản xạ giao tiếp tiếng Trung cùng bé ong Diệu Diệu theo đúng trình độ HSK 1–9, tùy chọn 3 phong cách đồng hành, chủ động bật tắt gợi ý sửa lỗi và chấm vận dụng từ vựng mục tiêu.": "与小蜜蜂耀耀按 HSK 1–9 水平进行中文实战对话，可选三种陪伴风格，自由开关纠错建议与目标词运用评分。",
+  "⚙️ Cấu hình API Key": "⚙️ 配置 API Key",
+  "🔄 Hội thoại mới": "🔄 新建对话",
+  "🔑 Nhập Gemini API Key để bật Diệu Diệu hội thoại trực tuyến": "🔑 输入 Gemini API Key 开启在线智能对话",
+  "Đóng ✕": "关闭 ✕",
+  "Key được lưu cục bộ trên trình duyệt của bạn (dùng chung với mục Quản trị nếu đã nhập). Để trống nếu bạn chỉ muốn dùng thử chế độ Demo.": "密钥仅保存在本地浏览器中（与后台设置共享）。如仅体验演示模式可留空。",
+  "Lưu & Kích hoạt": "保存并启用",
+  "🎯 Cấp độ hội thoại (HSK 1–9)": "🎯 对话级别（HSK 1–9）",
+  "HSK 1 — Sơ cấp 1 (Câu ngắn, từ cơ bản)": "HSK 1 — 初级一（短句与基础词汇）",
+  "HSK 2 — Sơ cấp 2 (Giao tiếp quen thuộc)": "HSK 2 — 初级二（日常熟悉交际）",
+  "HSK 3 — Sơ cấp 3 (Hội thoại hằng ngày)": "HSK 3 — 初级三（日常生活对话）",
+  "HSK 4 — Trung cấp 1 (Trình bày quan điểm)": "HSK 4 — 中级一（表达个人观点）",
+  "HSK 5 — Trung cấp 2 (Thảo luận chủ đề sâu)": "HSK 5 — 中级二（深入话题讨论）",
+  "HSK 6 — Trung cấp 3 (Thành ngữ & diễn đạt chuẩn)": "HSK 6 — 中级三（成语与地道表达）",
+  "HSK 7–9 — Cao cấp (Học thuật & tranh luận)": "HSK 7–9 — 高级（学术交流与思辨）",
+  "🗺️ Chủ đề / Kịch bản nhập vai": "🗺️ 话题 / 情景扮演",
+  "💬 Giao tiếp hằng ngày (日常交流)": "💬 日常交流",
+  "🍜 Gọi món & Ẩm thực (餐厅点餐)": "🍜 餐厅点餐",
+  "🛍️ Mua sắm & Hỏi giá (购物与砍价)": "🛍️ 购物与砍价",
+  "✈️ Du lịch & Hỏi đường (旅游与问路)": "✈️ 旅游与问路",
+  "🎙️ Mô phỏng thi nói HSKK (口语模拟)": "🎙️ HSKK 口语模拟",
+  "💼 Công sở & Thương mại (职场与商务)": "💼 职场与商务",
+  "📰 Thảo luận xã hội & Học thuật (深度讨论)": "📰 深度讨论与学术交流",
+  "🐝 Phong cách của Diệu Diệu": "🐝 耀耀陪伴风格",
+  "🐝 Gia sư Diệu Diệu (Sửa lỗi nhẹ nhàng, khích lệ)": "🐝 辅导老师耀耀（温和纠错、鼓励为主）",
+  "🎓 Giám khảo Diệu Diệu (Chấm HSKK & nhận xét sát đề)": "🎓 考官耀耀（按口语标准点评打分）",
+  "🧋 Diệu Diệu bản xứ (Khẩu ngữ tự nhiên, lối nói địa phương)": "🧋 本土伙伴耀耀（自然口语、地道表达）",
+  "Hiện phiên âm (Pinyin)": "显示拼音",
+  "Hiện bản dịch tiếng Việt": "显示越南语译文",
+  "Tự động đọc câu Diệu Diệu trả lời 🔊": "自动朗读回复 🔊",
+  "Hiện gợi ý sửa lỗi & nâng cấp 💡": "显示纠错与润色建议 💡",
+  "🌱 Từ mục tiêu (+10 XP/từ)": "🌱 目标词汇（+10 XP/词）",
+  "🔄 Đổi từ": "🔄 换一组词",
+  "Thử lồng ghép các từ dưới đây vào câu trả lời của bạn (bấm vào từ để nghe):": "尝试在回复中运用以下词汇（点击可听读音）：",
+  "HSK 3 • Giao tiếp hằng ngày": "HSK 3 • 日常交流",
+  "0 lượt nói": "0 轮对话",
+  "📋 Chép đoạn chat": "📋 复制对话记录",
+  "Gửi": "发送",
+  "探索中国 · Báo chí thời sự & Văn hóa Trung Hoa": "探索中国 · 时事报刊与中华文化",
+  "Khám Phá Trung Quốc": "探索中国",
+  "Đọc bản tin thời sự theo từng đầu báo lớn hoặc khám phá kho bài đọc văn hóa Trung Hoa song ngữ có hình ảnh minh họa để luyện đọc hiểu HSK.": "浏览主流报刊时事或阅读配有插图的中华文化专题文章，全面提升汉语阅读理解能力。",
+  "Báo Chí & Thời Sự": "报刊与时事",
+  "Văn Hóa Trung Hoa": "中华文化",
+  "Tất cả": "全部",
+  "Khoa Học & AI · 人民日报": "科技与人工智能 · 人民日报",
+  "Hàng Không Vũ Trụ · 新华社": "航空航天 · 新华社",
+  "Văn Hóa & Di Sản · 光明日报": "文化与遗产 · 光明日报",
+  "Thể Thao · 澎湃新闻": "体育 · 澎湃新闻",
+  "Du Lịch & Đô Thị · 中国国家地理": "旅游与城市 · 中国国家地理",
+  "Kênh Thời Sự & Trực Tiếp": "时事与直播频道",
+  "📺 Cổng Kênh Thời Sự & Phát Sóng Trực Tiếp": "📺 官方新闻直播与媒体入口",
+  "Mở nhanh luồng phát sóng và trang thời sự chính thức (CCTV-13 cùng các kênh tin lớn) trên trình duyệt để theo dõi trực tiếp mượt và ổn định hơn.": "快速直达 CCTV-13 及各大官方新闻频道页面，在线观看更流畅稳定。",
+  "Cổng mở ngoài": "外部直达",
+  "Mở kênh thời sự 24/7 trên CCTV.com": "前往央视网观看 24 小时新闻直播",
+  "Kênh tổng hợp & bản tin chính": "综合频道与核心新闻",
+  "Tin tức & phóng sự chuyên đề": "深度新闻与专题报道",
+  "Đô thị, văn hóa & đời sống": "城市、文化与生活",
+  "Cách luyện đọc hiệu quả:": "高效阅读建议：",
+  "Bấm vào từng bài báo văn hóa để đọc trực tiếp chữ Hán trước, sau đó tự bật": "建议先直接阅读汉字原文，再按需开启",
+  "Dịch Việt": "越语对照",
+  "hoặc nghe phát âm từng đoạn & từ vựng trọng tâm.": "或收听分段朗读与核心词汇。",
+  "Ảnh gắn nhãn “AI minh họa” là tranh AI minh họa nghệ thuật": "标注“AI 插图”的图片为艺术辅助配图",
+  "Đóng": "关闭",
+  "Đồng Sinh": "童生",
+  "HSK 7–9 • Văn Ngôn Văn • Danh Nhân Trung – Ngoại • Thường Thức Văn Hóa": "HSK 7–9 • 文言文 • 中外名人 • 文化常识",
+  "🪶 Chuyên Mục Hán Cổ (HSK 7–9)": "🪶 古汉语专栏（HSK 7–9）",
+  "Không gian học Hán cổ chuyên sâu dành cho trình độ cao cấp: rèn tư duy văn ngôn, tích lũy thường thức văn hóa và vận dụng điển cố danh nhân vào đọc hiểu, viết luận.": "面向高阶学习者的古汉语研习空间：培养文言语感、积累文化常识，并将历史典故灵活运用于阅读与写作。",
+  "← Quay về HSK 7–9": "← 返回 HSK 7–9",
+  "🎯 Luyện Tập Hán Cổ": "🎯 古汉语专项训练",
+  "NHẬT KÝ HÀNH TRÌNH HÁN NGỮ": "汉语学习日志",
+  "🌱 Cộng Đồng & Tường Học Tập YaoYue Chinese": "🌱 耀越中文学习社区与动态墙",
+  "Ghi lại tiến trình học mỗi ngày, chia sẻ kinh nghiệm học tiếng Trung và theo dõi hành trình của các bạn học viên khác. Không nhắn tin riêng — chỉ tập trung học tập và cổ vũ lẫn nhau.": "记录每日学习足迹、分享汉语学习心得并关注学友动态。不设私信，纯粹专注学习与互相鼓励。",
+  "🔄 Làm mới bảng tin": "🔄 刷新动态",
+  "← Cổng chọn chương trình": "← 返回课程中心",
+  "🎯 Gợi ý theo dõi": "🎯 推荐关注",
+  "✍️ Chia sẻ tiến trình học tập của bạn": "✍️ 分享你的学习进度",
+  "🤖 AI chỉ duyệt nội dung học tiếng Trung": "🤖 仅展示汉语学习相关内容",
+  "🔥 Nhật ký học hằng ngày": "🔥 每日学习打卡",
+  "📝 Mẹo nhớ chữ & ngữ pháp": "📝 记字与语法技巧",
+  "🎯 Kinh nghiệm luyện thi HSK": "🎯 HSK 备考经验",
+  "📚 Chia sẻ tài liệu học": "📚 学习资料分享",
+  "📊 Đính kèm thẻ tiến độ hôm nay": "📊 附带今日进度卡片",
+  "🚀 Đăng lên Tường": "🚀 发布到动态墙",
+  "🌍 Cộng đồng": "🌍 全部动态",
+  "⭐ Đang theo dõi": "⭐ 正在关注",
+  "🏡 Tường của tôi": "🏡 我的动态",
+  "Tất cả chủ đề": "全部话题",
+  "Mọi trình độ": "全部级别",
+  "🔤 Nhập Môn Phiên Âm (Pinyin) & Chữ Hán": "🔤 拼音与汉字入门",
+  "Học phát âm Pinyin bài bản theo 6 bài kèm âm thanh chuẩn, và luyện viết chữ Hán qua bảng chạy nét tự động & tô nét tương tác (Hanzi Stroke).": "系统学习 6 课标准汉语拼音并配合示范读音，结合动态笔顺演示与交互临摹练写汉字。",
+  "← Về Mục Lục HSK 1–9": "← 返回 HSK 1–9 目录",
+  "🎵 Phần 1: Nhập Môn Phiên Âm (6 bài)": "🎵 第一部分：汉语拼音入门（6课）",
+  "✍️ Phần 2: Chữ Hán & Nét Viết Động (Hanzi Stroke)": "✍️ 第二部分：汉字与动态笔顺",
+  "Bảng Chạy Nét & Tập Viết": "动态笔顺与书写练习",
+  "🔊 Nghe đọc": "🔊 听读音",
+  "Nét Chấm (点) — đặt bút nhẹ rồi ấn chéo xuống dưới phải": "点（丶）—— 轻落笔向右下顿按",
+  "Xem nét": "查笔顺",
+  "Bấm \"▶ Chạy nét\" để xem bút thuận hoặc \"✍️ Tập viết\" để tự tô bằng chuột/tay.": "点击“▶ 自动演示”观看笔顺，或点击“✍️ 手动临摹”练习书写。",
+  "▶ Chạy nét tự động": "▶ 自动演示笔顺",
+  "🐢 Chạy nét chậm": "🐢 慢速演示",
+  "✍️ Tập viết bằng tay": "✍️ 手动临摹",
+  "👁️ Bật/tắt khung mờ": "👁️ 显示/隐藏字影",
+  "Thông tin": "平台信息",
+  "📍 Đang xác định vị trí...": "📍 正在定位……",
+  "🐝 Diệu Diệu": "🐝 小蜜蜂耀耀",
+  "Chào mừng bạn trở lại! 🍯": "欢迎回来！🍯",
+  "Hôm nay cùng Diệu Diệu gom thêm thật nhiều mật ngọt Hán ngữ nhé!": "今天继续和耀耀一起积累汉语收获吧！",
+  "🍯 Mật ngọt Hán ngữ hôm nay": "🍯 今日汉语金句",
+  "Hành trình vạn dặm bắt đầu từ bước chân đầu tiên.": "千里之行，始于足下。",
+  "🎲 Đổi câu chào": "🎲 换一句问候",
+  "🍯 Bắt đầu học hôm nay!": "🍯 开始今日学习！",
+  "Mở Khóa Cấp Độ HSK": "解锁 HSK 级别",
+  "Chọn giọng đọc trên thiết bị:": "选择本机朗读语音：",
+  "Làm mới": "刷新",
+  "Đang quét giọng đọc...": "正在扫描语音……",
+  "Tốc độ đọc mặc định (Rate):": "默认语速：",
+  "Cao độ giọng (Pitch):": "语音音调：",
+  "Mẹo giọng tự nhiên nhất:": "自然语音推荐：",
+  "Trên MacBook/iPad hãy chọn": "MacBook / iPad 推荐选择",
+  "; trên trình duyệt Microsoft Edge hãy chọn": "；Microsoft Edge 浏览器推荐选择",
+  "🔊 Nghe thử: 你好，欢迎来到耀越中文": "🔊 试听：你好，欢迎来到耀越中文",
+  "Trung Tâm Quản Trị YaoYue Chinese": "耀越中文管理中心",
+  "Phân quyền học viên • Mã kích hoạt & Lớp học • Kiểm duyệt Cộng đồng • Google Sheets & AI": "学员权限 • 激活码与班级 • 社区审核 • 表格同步与 AI",
+  "Làm mới dữ liệu": "刷新数据",
+  "🔐 Phân Quyền & Thành Viên": "🔐 权限与学员管理",
+  "🎟️ Mã Kích Hoạt & Lớp Học": "🎟️ 激活码与班级",
+  "🛡️ Cộng Đồng & Điểm Thi": "🛡️ 社区审核与成绩",
+  "⭐ Góp Ý & Đánh Giá": "⭐ 评价与反馈",
+  "⚙️ Máy Chủ, AI & Dữ Liệu": "⚙️ 服务器、AI 与数据",
+  "🏫 Tất cả lớp học": "🏫 全部班级",
+  "🔄 Tải lại danh sách": "🔄 重新加载列表",
+  "Đang tải bảng phân quyền thành viên...": "正在加载成员权限表……",
+  "🏫 Quản Lý Danh Sách Lớp Học": "🏫 班级列表管理",
+  "Tự động hiện ở form đăng ký": "自动同步至注册表单",
+  "➕ Thêm / Cập nhật lớp học": "➕ 添加 / 更新班级",
+  "Đang tải danh sách lớp...": "正在加载班级列表……",
+  "🎟️ Tạo Mã Lớp Cho Học Viên VIP (Tự Mở 24/7)": "🎟️ 生成班级 VIP 激活码（24小时自动开通）",
+  "Mỗi mã dùng 1 lần • Mở Full 4/4 mục VIP": "一码一用 • 开通全部 4/4 权限",
+  "Chọn lớp học:": "选择班级：",
+  "Số lượng mã tạo (1 – 50):": "生成数量（1–50）：",
+  "Ghi chú đợt mã (tùy chọn):": "批次备注（可选）：",
+  "✨ Sinh mã học viên theo lớp ngay": "✨ 立即生成班级激活码",
+  "Mẹo:": "提示：",
+  "📋 Kho Mã Kích Hoạt Đã Tạo": "📋 已生成激活码库",
+  "Đang tải danh sách mã...": "正在加载激活码列表……",
+  "Duyệt Bài Cộng Đồng, Bảng Điểm Thi & Tài Khoản Gốc (Chủ Server)": "社区内容审核、考试成绩与主账号表（管理员）",
+  "🔄 Làm mới danh sách": "🔄 刷新列表",
+  "👥 Xem bảng tài khoản gốc (Tab USERS) & Khóa đăng nhập khẩn cấp": "👥 查看原始账号表（USERS）与紧急封禁",
+  "Bấm \"Làm mới danh sách\" để tải danh sách tài khoản từ Google Sheet...": "点击“刷新列表”从 Google 表格加载账号数据……",
+  "⏳ Đang tải danh sách đánh giá & góp ý...": "⏳ 正在加载学员评价与反馈……",
+  "Máy Chủ Tài Khoản & Điểm Thi (Google Apps Script Web App URL)": "账号与成绩服务器（Google Apps Script Web App URL）",
+  "Chưa gắn URL": "未配置 URL",
+  "Khóa Gemini API (Tùy chọn — dùng cho nút \"Tạo ví dụ AI chuyên sâu\")": "Gemini API 密钥（可选——用于 AI 深度造句）",
+  "📂 Nạp bổ sung file CSV/JSON từ máy tính (Dự phòng ngoại tuyến)": "📂 从本地导入 CSV/JSON 词库（离线备用）",
+  "Chọn tệp .CSV / .JSON": "选择 .CSV / .JSON 文件",
+  "📊 Trạng thái 7 tab Google Sheet đã kết nối": "📊 已连接的 7 个 Google 表格状态",
+  "🔄 Tải lại ngay": "🔄 立即重新加载",
+  "Cấm đăng bài Cộng đồng": "禁止在社区发帖",
+  "Mở khóa từng đề thi thử (Phí trà sữa)": "按套解锁模拟试卷",
+  "Phiếu Trả Lời": "答题卡",
+  "Cổng Thành Viên YaoYue Chinese": "耀越中文会员中心",
+  "Đồng bộ tiến độ học tập & kết quả thi IBT đa thiết bị": "跨设备同步学习进度与 IBT 模考成绩",
+  "Đăng ký tài khoản mới": "注册新账号",
+  "Email đăng nhập:": "登录邮箱：",
+  "Mật khẩu:": "密码：",
+  "🔑 Quên mật khẩu?": "🔑 忘记密码？",
+  "🔑 Khôi phục mật khẩu qua Email": "🔑 通过邮箱找回密码",
+  "Email tài khoản:": "账号邮箱：",
+  "📧 Gửi mã": "📧 发送验证码",
+  "Mã xác nhận 6 chữ số (trong Email):": "6位邮箱验证码：",
+  "Mật khẩu mới (≥ 8 ký tự):": "新密码（至少 8 位）：",
+  "Nhập lại mật khẩu mới:": "再次输入新密码：",
+  "✅ Đặt lại mật khẩu ngay": "✅ 立即重置密码",
+  "← Quay lại Đăng nhập": "← 返回登录",
+  "💬 Mất Email? Nhắn Zalo thầy Toàn": "💬 忘记邮箱？联系邓老师 Zalo",
+  "Họ và tên (hiển thị trên thẻ dự thi):": "姓名（用于准考证显示）：",
+  "Email đăng ký:": "注册邮箱：",
+  "Giới tính:": "性别：",
+  "Nam": "男",
+  "Nữ": "女",
+  "Quốc tịch:": "国籍：",
+  "Trình độ hiện tại:": "当前水平：",
+  "Hệ chuẩn HSK:": "HSK 标准体系：",
+  "Tình trạng thi chứng chỉ HSK:": "HSK 报考情况：",
+  "📝 Chưa thi": "📝 尚未参加考试",
+  "🏅 Đã thi HSK": "🏅 已参加过 HSK",
+  "Số điểm đạt được:": "考试分数：",
+  "Năm dự thi:": "考试年份：",
+  "Trước 2015": "2015 年以前",
+  "🏫 Bạn có đang theo học lớp thầy Toàn không?": "🏫 你目前是否在邓老师班上学习？",
+  "🌱 Tự học (Không theo lớp)": "🌱 自学（非在读班学员）",
+  "🎓 Học sinh lớp thầy Toàn": "🎓 邓老师在读班学员",
+  "Chọn lớp đang theo học:": "选择所在班级：",
+  "🎁 Mã kích hoạt 1 lần (nếu thầy đã gửi — tự mở VIP ngay 24/7):": "🎁 一次性激活码（如老师已发放，填后立即开通）：",
+  "💬 Tên hoặc SĐT Zalo để thầy đối chiếu:": "💬 Zalo 名称或手机号（供老师核对）：",
+  "Mật khẩu (tối thiểu 8 ký tự):": "密码（至少 8 位）：",
+  "✨ Tạo tài khoản & Bắt đầu học": "✨ 创建账号并开始学习",
+  "🪪 Thông tin dự thi IBT:": "🪪 IBT 准考证信息：",
+  "🎯 Trình độ hiện tại:": "🎯 当前水平：",
+  "✏️ Cập nhật": "✏️ 更新",
+  "🏅 Thông tin thi HSK:": "🏅 HSK 成绩信息：",
+  "🎭 Nhân vật hoạt cảnh:": "🎭 场景伴学形象：",
+  "Nam Thi Sĩ (书生)": "书生（男诗人）",
+  "Nữ Thi Nhân (才女)": "才女（女诗人）",
+  "🔄 Đổi nhân vật": "🔄 更换形象",
+  "🐉 Kinh nghiệm đám mây:": "🐉 云端经验值：",
+  "☁️ Đồng bộ tiến độ lên máy chủ ngay": "☁️ 立即同步进度到云端",
+  "🛡️ Mở Bảng Quản Trị Chủ Server (Thành viên & Điểm thi)": "🛡️ 打开管理员后台（学员与成绩）",
+  "🚪 Đăng xuất tài khoản": "🚪 退出登录",
+  "🔐 Đổi mật khẩu tài khoản": "🔐 修改账号密码",
+  "Mật khẩu hiện tại (hoặc mật khẩu tạm thầy cấp):": "当前密码（或老师提供的临时密码）：",
+  "✅ Lưu mật khẩu mới": "✅ 保存新密码",
+  "🗑️ Xóa vĩnh viễn tài khoản của tôi": "🗑️ 永久注销我的账号",
+  "Lưu ý quan trọng:": "重要提示：",
+  "Nhập mật khẩu hiện tại để xác minh chính chủ:": "请输入当前密码以验证身份：",
+  "Tôi hiểu toàn bộ dữ liệu học tập của mình sẽ bị xóa vĩnh viễn và không thể hoàn tác.": "我已知晓所有学习记录将被永久删除且无法恢复。",
+  "🗑️ Xác nhận xóa vĩnh viễn tài khoản": "🗑️ 确认永久注销账号",
+  "Chọn Hình Tượng Thi Nhân Đồng Hành": "选择你的伴学诗人形象",
+  "Nhân vật bạn chọn sẽ xuất hiện xuyên suốt hoạt cảnh 4 mùa, hồ sơ cá nhân và khung chat cùng Diệu Diệu (có thể đổi lại bất cứ lúc nào).": "所选形象将贯穿四季场景、个人资料及与耀耀的对话界面（可随时更换）。",
+  "✓ Đang chọn": "✓ 当前已选",
+  "Nam Thi Sĩ": "翩翩书生",
+  "Búi tóc ngọc quan, trâm ngọc ngang, trường bào Hán phục mực lam phóng khoáng, tay cầm quạt xếp thưởng trà ngâm thơ.": "玉冠束发，横簪佩玉，身着墨蓝汉服长袍，手持折扇，品茗吟诗。",
+  "Nữ Thi Nhân": "温婉才女",
+  "Tóc búi phi tiên kèm suối tóc dài bay gió, trâm hoa bộ dao rủ nhẹ, dải lụa phi bạch uyển chuyển, tay cầm quạt tròn lụa.": "飞仙发髻配长发飘逸，步摇轻垂，素帛翩跹，手持团扇，雅致清逸。",
+  "Để sau": "稍后再选",
+  "✨ Xác nhận nhân vật & Bắt đầu học": "✨ 确认形象并开始学习",
+  "Thông Tin Chủ Website": "网站负责人信息",
+  "Giáo viên chủ chốt & người sáng lập YaoYue Chinese": "耀越中文创始人兼主讲教师",
+  "Học viên đã đồng hành": "累计辅导学员",
+  "Giáo trình / tài liệu biên soạn": "参与编写教材 / 讲义",
+  "Slide bài giảng thiết kế": "自主设计教学课件",
+  "373 điểm": "373 分",
+  "🎒 Kinh nghiệm giảng dạy": "🎒 教学经验",
+  "Đứng lớp và kèm 1-1 cho hơn 100 học viên (HSK 1–5, giao tiếp, luyện thi HSK, tiếng Trung chuyên ngành) với hàng trăm tiết dạy thực tế": "累计为 100 余名学员提供班级及一对一授课（涵盖 HSK 1–5、口语交际、考前冲刺与专业汉语），拥有数百课时一线教学经验",
+  "Tham gia biên soạn 6 giáo trình/tài liệu nội bộ (tiếng Trung tổng quát, luyện thi, thương mại, văn phòng, công xưởng, du lịch) và thiết kế gần 50 slide bài giảng": "参与编写 6 套内部教材与讲义（综合、备考、商务、办公、工厂、旅游方向），设计近 50 套配套课件",
+  "Có kinh nghiệm giảng dạy, xây dựng tài liệu và hỗ trợ học viên ở đa dạng cấp độ và mục tiêu học tập": "具备丰富的多层次课程教学、教材研发与个性化学习指导经验",
+  "🏆 Thành tích nổi bật": "🏆 代表成果",
+  "NCS Thạc sĩ ngành Giáo dục Hán ngữ quốc tế tại Đại học Tài chính – Kinh tế Thượng Hải (GPA 3.96/4)": "上海财经大学国际中文教育专业硕士在读（GPA 3.96/4）",
+  "Cử nhân Ngôn ngữ & Văn hóa Trung Quốc (ĐH Ngoại ngữ – ĐHQGHN)": "越南河内国家大学下属外国语大学汉语言文化本科",
+  "Chứng chỉ HSK 8 (373 điểm) và năng lực tiếng Anh VSTEP C1": "HSK 8级证书（373分）及英语 VSTEP C1 水平",
+  "Đồng tác giả bài viết trên báo Yicai (2025)": "《第一财经》文章合著者（2025）",
+  "Báo cáo tại Hội thảo Quốc tế về Giáo dục Tiếng Hán Thương mại lần thứ 9 (2026) và nghiên cứu chuyên sâu về giáo trình tiếng Trung thương mại bản địa hóa": "第九届国际商务汉语教学研讨会报告人（2026），专注国别化商务汉语教材研究",
+  "Quay về trang chủ / Cổng chọn chương trình": "返回首页 / 课程中心",
+  "Hồ sơ cá nhân, nhân vật thi nhân, điểm XP & đăng xuất": "个人资料、诗人形象、经验值与退出登录",
+  "Thông báo nhận xét & tương tác": "评论与互动消息通知",
+  "Làm mới thông báo": "刷新通知",
+  "Bầu trời & Thời tiết (Tự động theo IP — Bấm để tùy chọn Buổi & Thời tiết)": "天色与天气（按 IP 自动匹配，点击可切换）",
+  "Nhạc nền cổ cầm (Tự tắt khi vào học — Bấm để bật/tắt)": "古琴背景音乐（进入学习自动静音，点击开关）",
+  "Cài đặt giọng đọc tiếng Trung": "中文朗读语音设置",
+  "Quản trị & Tùy chỉnh Server": "管理后台与服务器设置",
+  "Đang tạm khóa, sắp mở": "暂未开放，敬请期待",
+  "Nói tiếng Trung bằng Micro (zh-CN)": "使用麦克风说中文（zh-CN）",
+  "Nhập câu tiếng Trung của bạn (hoặc bấm 🎙️ để nói)...": "输入你的中文句子（或点击 🎙️ 语音输入）……",
+  "Tìm bài đọc, danh tác, từ khóa...": "搜索文章、名篇或关键词……",
+  "🔍 Tìm học viên theo tên hoặc HSK...": "🔍 按姓名或 HSK 级别搜索学员……",
+  "Chia sẻ từ mới, điểm ngữ pháp, kinh nghiệm ôn thi hoặc tiến trình học tiếng Trung hôm nay của bạn...": "分享今天学到的生词、语法、备考心得或学习打卡进度……",
+  "Chủ đề bài viết": "动态话题",
+  "Lọc theo chủ đề": "按话题筛选",
+  "Lọc theo trình độ": "按级别筛选",
+  "Nhập 1 chữ Hán bất kỳ để xem nét (vd: 耀)...": "输入任意单个汉字查看笔顺（如：耀）……",
+  "Chạm vào Diệu Diệu để đổi lời chào!": "点击小蜜蜂耀耀换一句问候！",
+  "Làm mới bảng phân quyền & mã kích hoạt": "刷新权限表与激活码",
+  "Tải dữ liệu mới nhất từ Google Sheet": "从 Google 表格加载最新数据",
+  "Tìm theo họ tên, email, mã lớp, Zalo hoặc ghi chú...": "按姓名、邮箱、班号、Zalo 或备注搜索……",
+  "Nhập mật khẩu mới...": "请输入新密码……",
+  "Nhập lại mật khẩu...": "请再次输入密码……",
+  "Nhập mật khẩu...": "请输入密码……",
+  "Nhập mật khẩu hiện tại...": "请输入当前密码……",
+  "Nhập mật khẩu tài khoản của bạn...": "请输入你的账号密码……",
+  "Nhập Email bạn đã dùng để đăng ký, hệ thống sẽ gửi": "输入你注册时使用的邮箱，系统将发送",
+  "mã xác nhận 6 chữ số": "6位验证码",
+  "(hiệu lực 10 phút) để bạn tự đặt mật khẩu mới ngay 24/7.": "（10分钟内有效），方便你随时自助重设新密码。",
+  "Hành động này sẽ xóa vĩnh viễn tài khoản, tiến độ học, từ đã thuộc, quyền truy cập và các bài đăng cộng đồng của bạn khỏi hệ thống và": "此操作将永久删除你的账号、学习进度、已掌握词汇、访问权限及社区动态，且",
+  "không thể khôi phục": "无法恢复",
+  "người ngoài mời trà sữa": "非班内赞助学员",
+  "Tab 1 — Phân Quyền & Thành Viên": "标签 1 — 权限与成员管理",
+  "không cần API Key": "无需 API Key",
+  "YaoYue Chinese • Nghiên Cứu & Giảng Dạy Hán Ngữ": "耀越中文 • 汉语研究与教学"
 };
 
       const PHRASE_REPLACEMENTS = [
@@ -30143,6 +30565,13 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         [/Kỷ lục:\s*(\d+)/g, "最高纪录：$1"],
         [/Thanh\s*([1-4])/g, "第$1声"],
         [/Thanh nhẹ/g, "轻声"],
+        [/Nguồn từ:\s*(\d+)\s*từ/g, "词库来源：$1 词"],
+        [/Kho từ sẵn sàng:\s*(\d+)\s*từ/g, "就绪词库：$1 词"],
+        [/(\d+)\s*lượt nói/g, "$1 轮对话"],
+        [/📜\s*Lịch sử thi\s*\(/g, "📜 考试记录（"],
+        [/🛡️\s*Chờ duyệt\s*\(/g, "🛡️ 待审核（"],
+        [/•\s*Sẵn sàng\s*(\d+)\s*câu hỏi đề thi/g, "• 已就绪 $1 道模拟试题"],
+        [/Thành Ngữ/g, "成语学习"],
         [/([\d,\.]+)\s*từ(?=\s|$|[.,!?)])/g, "$1 词"]
       );
 
@@ -30269,6 +30698,30 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
           localStorage.setItem(LANG_KEY, currentSiteLang);
         } catch (e) {}
         updateLangButtonsUI();
+        // Re-render any active dynamic modules that read isUiZhNow() directly
+        try {
+          const isVisible = (id) => {
+            const el = document.getElementById(id);
+            return Boolean(el && !el.classList.contains("hidden"));
+          };
+          if (isVisible("view-hsk-index") && typeof renderHskIndexGrid === "function") renderHskIndexGrid();
+          if (isVisible("view-exam-index") && typeof renderExamIndexGrid === "function") renderExamIndexGrid();
+          if (isVisible("view-exam") && typeof renderExamLobby === "function" && (!activeExamSession || activeExamSession.finished)) renderExamLobby();
+          if (isVisible("view-idioms") && window.IdiomHandbookApp && typeof window.IdiomHandbookApp.rerender === "function") window.IdiomHandbookApp.rerender();
+          if (isVisible("view-capstone")) {
+            if (window.__activeCapstoneSubApp === "rts" && window.RoadToSuccessApp && typeof window.RoadToSuccessApp.rerender === "function") {
+              window.RoadToSuccessApp.rerender();
+            } else if (window.__activeCapstoneSubApp === "classics" && window.FourClassicsApp && typeof window.FourClassicsApp.rerender === "function") {
+              window.FourClassicsApp.rerender();
+            } else if (window.CapstoneTextbook && typeof window.CapstoneTextbook.rerender === "function") {
+              window.CapstoneTextbook.rerender();
+            }
+          }
+          if (isVisible("view-modern-china") && typeof window.renderModernChinaView === "function") window.renderModernChinaView();
+          if (isVisible("view-progress") && typeof renderProgressDashboard === "function") renderProgressDashboard();
+          if (isVisible("view-specialized-index") && typeof renderSpecializedIndex === "function") renderSpecializedIndex();
+          if (isVisible("view-track-hub") && typeof renderHubDailyStreakCard === "function") renderHubDailyStreakCard();
+        } catch (e) {}
         if (currentSiteLang === "zh") {
           applyChineseSweep();
         } else {

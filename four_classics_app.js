@@ -272,7 +272,7 @@
       return `
         <div class="scroll-card rounded-3xl p-8 text-center border-2 border-rose-300 space-y-3 font-sans" data-keep-vi="true">
           <div class="text-3xl">⚠️</div>
-          <div class="font-bold text-sm text-rose-800">${esc(state.loadError || "Chưa tải được dữ liệu tiểu thuyết.")}</div>
+          <div class="font-bold text-sm text-rose-800">${esc(state.loadError || (zh ? "暂未加载到名著正文数据。" : "Chưa tải được dữ liệu tiểu thuyết."))}</div>
           <button type="button" onclick="FourClassicsApp.openShelf()"
             class="px-4 py-2 rounded-xl bg-[#1b4965] text-white text-xs font-extrabold cursor-pointer">← ${zh ? "返回四大名著" : "Quay về 四大名著"}</button>
         </div>
@@ -471,6 +471,7 @@
   }
 
   function render() {
+    window.__activeCapstoneSubApp = "classics";
     const root = document.getElementById("capstone-textbook-root");
     if (!root) return;
     if (state.viewMode === "reader") root.innerHTML = renderReader();
@@ -606,6 +607,9 @@
     },
     stopReading() {
       stopTts();
+      render();
+    },
+    rerender() {
       render();
     }
   };
