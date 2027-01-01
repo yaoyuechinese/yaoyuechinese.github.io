@@ -104,6 +104,7 @@
     readerTab: "appreciation", // appreciation | glossary | quiz
     showPinyin: true,
     showVi: true,
+    showViInZh: false,
     reciteBlur: false,
     ttsRate: 0.82,
     reciting: false,
@@ -329,7 +330,7 @@
             </div>
           </div>
           <h3 class="font-hanzi text-lg sm:text-xl font-black text-inkCharcoal leading-snug">《${esc(p.title)}》</h3>
-          <div class="text-xs font-sans text-stone-500">${esc(p.titleVi)}</div>
+          <div class="text-xs font-sans text-stone-500">${esc(zh ? (p.titlePy || p.form) : p.titleVi)}</div>
         </div>
         <div class="pt-2.5 border-t border-bambooLine/60 font-hanzi text-xs sm:text-sm text-emerald-950/90 leading-relaxed line-clamp-2">
           “${esc(p.famousLine)}”
@@ -619,6 +620,7 @@
       backLabel = zh ? "飞花令闯关" : "Đấu Trường Thi Ca";
     }
 
+    const showTranslation = zh ? state.showViInZh : state.showVi;
     const linesHtml = (poem.lines || []).map((line, i) => `
       <div data-poetry-line="${i}" data-speak="${esc(line.zh)}"
         onclick="if(${state.reciteBlur ? 'true' : 'false'}){this.querySelector('.pt-line-zh')?.classList.toggle('blur-sm');} else {PoetryAnthologyApp.speakLine(this.dataset.speak);}"
@@ -626,7 +628,7 @@
         class="group rounded-xl px-4 py-2.5 text-center transition cursor-pointer hover:bg-paperWarm/85">
         ${state.showPinyin ? `<div class="text-[11.5px] font-sans font-semibold text-stone-500 tracking-wide mb-0.5">${esc(line.py)}</div>` : ""}
         <div class="pt-line-zh font-hanzi text-xl sm:text-2xl font-black text-inkCharcoal leading-relaxed tracking-widest transition ${state.reciteBlur ? 'blur-sm select-none' : ''}">${esc(line.zh)}</div>
-        ${state.showVi ? `<div class="font-sans text-xs sm:text-[13px] text-emerald-900/85 font-medium leading-relaxed mt-0.5">${esc(line.vi)}</div>` : ""}
+        ${showTranslation ? `<div class="font-sans text-xs sm:text-[13px] text-emerald-900/85 font-medium leading-relaxed mt-0.5">${esc(line.vi)}</div>` : ""}
       </div>
     `).join("");
 
@@ -645,7 +647,7 @@
           <p class="font-sans text-sm text-inkCharcoal leading-relaxed">${esc(zh ? (poem.appreciationZh || poem.appreciation) : poem.appreciation)}</p>
           ${!zh && poem.appreciationZh ? `<p class="font-hanzi text-xs text-stone-600 leading-relaxed">${esc(poem.appreciationZh)}</p>` : ""}
           <div class="rounded-xl bg-emerald-50/85 border border-emerald-200 p-3.5 text-xs sm:text-[13px] font-sans text-emerald-950 leading-relaxed">
-            <b>✍️ ${zh ? "HSK 7–9 写作与口语运用：" : "Vận dụng viết & nói HSK 7–9:"}</b> ${esc(poem.writingTip)}
+            <b>✍️ ${zh ? "HSK 7–9 写作与口语运用：" : "Vận dụng viết & nói HSK 7–9:"}</b> ${esc(zh ? (poem.writingTipZh || poem.writingTip) : poem.writingTip)}
           </div>
         </div>
       `;
@@ -657,7 +659,7 @@
               class="rounded-xl bg-paperWarm/70 hover:bg-paperWarm border border-bambooLine p-3.5 flex items-start justify-between gap-2 cursor-pointer transition">
               <div class="space-y-0.5">
                 <div class="font-hanzi font-black text-base text-lanternRed">${esc(g.word)} <span class="text-xs font-sans font-semibold text-stone-500">(${esc(g.py)})</span></div>
-                <div class="text-xs font-sans text-inkCharcoal leading-relaxed">${esc(g.meaning)}</div>
+                <div class="text-xs font-sans text-inkCharcoal leading-relaxed">${esc(zh ? (g.meaningZh || g.meaning) : g.meaning)}</div>
               </div>
               <span class="text-xs text-stone-400">🔊</span>
             </div>
@@ -669,7 +671,7 @@
       tabBodyHtml = q ? `
         <div class="space-y-3 font-sans">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-sm font-bold text-inkCharcoal">${esc(q.prompt)}</div>
+            <div class="text-sm font-bold text-inkCharcoal">${esc(zh ? (q.promptZh || q.prompt) : q.prompt)}</div>
             ${state.poemQuizPicked !== null ? `<button type="button" onclick="PoetryAnthologyApp.resetPoemQuiz()" class="text-xs font-extrabold text-lanternRed underline cursor-pointer">${zh ? "重做" : "Làm lại"}</button>` : ""}
           </div>
           ${q.blankLine ? `<div class="font-hanzi text-lg font-black text-emerald-950 bg-paperWarm/80 px-4 py-3 rounded-xl border border-bambooLine text-center">${esc(q.blankLine)}</div>` : ""}
@@ -694,7 +696,7 @@
           ${state.poemQuizPicked !== null ? `
             <div class="rounded-xl p-3 text-xs leading-relaxed border ${state.poemQuizPicked === q.answer ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
               <b>${state.poemQuizPicked === q.answer ? (zh ? "✅ 回答正确！" : "✅ Chính xác!") : (zh ? `❌ 正确答案：${esc(q.answer)}` : `❌ Đáp án đúng: ${esc(q.answer)}`)}</b>
-              <div class="mt-1">${esc(q.explain || "")}</div>
+              <div class="mt-1">${esc(zh ? (q.explainZh || q.explain || "") : (q.explain || ""))}</div>
             </div>
           ` : ""}
         </div>
@@ -731,7 +733,7 @@
             </div>
             <h2 class="font-hanzi text-2xl sm:text-3xl font-black text-inkCharcoal">《${esc(poem.title)}》</h2>
             <div class="font-sans text-sm font-bold text-lanternDark">
-              ${esc(poem.author)} <span class="text-stone-400 font-normal">(${esc(poem.authorPy)})</span> · <span class="text-stone-600 font-semibold">${esc(poem.titleVi)}</span>
+              ${esc(poem.author)} <span class="text-stone-400 font-normal">(${esc(poem.authorPy)})</span>${zh ? (poem.titlePy ? ` · <span class="text-stone-500 font-normal">${esc(poem.titlePy)}</span>` : "") : ` · <span class="text-stone-600 font-semibold">${esc(poem.titleVi)}</span>`}
             </div>
           </div>
 
@@ -746,11 +748,11 @@
             </button>
             <button type="button" onclick="PoetryAnthologyApp.toggleOption('showPinyin')"
               class="px-3 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${state.showPinyin ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-white border-bambooLine text-stone-500'}">
-              Pinyin
+              ${zh ? "拼音" : "Pinyin"}
             </button>
-            <button type="button" onclick="PoetryAnthologyApp.toggleOption('showVi')"
-              class="px-3 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${state.showVi ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-white border-bambooLine text-stone-500'}">
-              ${zh ? "译文" : "Dịch thơ"}
+            <button type="button" onclick="PoetryAnthologyApp.toggleOption('${zh ? "showViInZh" : "showVi"}')"
+              class="px-3 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${showTranslation ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-white border-bambooLine text-stone-500'}">
+              ${zh ? "越语译文" : "Dịch thơ"}
             </button>
             <button type="button" onclick="PoetryAnthologyApp.toggleOption('reciteBlur')"
               class="px-3 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${state.reciteBlur ? 'bg-amber-400 border-amber-500 text-slate-950' : 'bg-white border-bambooLine text-stone-600'}">
@@ -802,12 +804,14 @@
       return {
         mode: "quiz", poem: target,
         badge: `《${target.title}》· ${target.author}`,
-        prompt: target.quiz.prompt,
+        promptVi: target.quiz.prompt,
+        promptZh: target.quiz.promptZh || target.quiz.prompt,
         display: target.quiz.blankLine || target.famousLine,
         speak: target.famousLine,
         answer: target.quiz.answer,
         options: shuffle(target.quiz.options),
-        explain: target.quiz.explain
+        explainVi: target.quiz.explain,
+        explainZh: target.quiz.explainZh || target.quiz.explain
       };
     }
 
@@ -823,12 +827,14 @@
       return {
         mode: "relay", poem: target,
         badge: `🌸 飞花令 · 《${target.title}》(${target.author})`,
-        prompt: isZh() ? "请接出下一句诗：" : "Chọn đúng câu thơ nối tiếp:",
+        promptVi: "Chọn đúng câu thơ nối tiếp:",
+        promptZh: "请接出下一句诗：",
         display: `${givenLine.zh}\n↓\n__________`,
         speak: givenLine.zh,
         answer: nextLine.zh,
         options: shuffle([nextLine.zh, ...wrongLines]),
-        explain: `${givenLine.zh} / ${nextLine.zh} — ${givenLine.vi} ${nextLine.vi}`
+        explainVi: `${givenLine.zh} / ${nextLine.zh} — ${givenLine.vi} ${nextLine.vi}`,
+        explainZh: `出自【${target.dynasty}】${target.author}《${target.title}》：${givenLine.zh} / ${nextLine.zh}`
       };
     }
 
@@ -839,12 +845,14 @@
     return {
       mode: "poet", poem: target,
       badge: `${target.dynasty} · ${target.form}`,
-      prompt: isZh() ? "下列诗句出自哪位诗人/词人？" : "Đoạn thơ sau của nhà thơ nào?",
+      promptVi: "Đoạn thơ sau của nhà thơ nào?",
+      promptZh: "下列诗句出自哪位诗人/词人？",
       display: snippet || target.famousLine,
       speak: target.famousLine,
       answer: target.author,
       options: shuffle([target.author, ...wrongAuthors]),
-      explain: `《${target.title}》（${target.titleVi}）— 【${target.dynasty}】${target.author} (${target.authorPy})`
+      explainVi: `《${target.title}》（${target.titleVi}）— 【${target.dynasty}】${target.author} (${target.authorPy})`,
+      explainZh: `《${target.title}》— 【${target.dynasty}】${target.author} (${target.authorPy})`
     };
   }
 
@@ -896,7 +904,7 @@
             <div class="space-y-4 pt-1">
               <div class="text-center space-y-2 bg-white/95 p-5 rounded-2xl border border-bambooLine">
                 <div class="text-[11px] font-extrabold text-goldDark">${esc(q.badge)}</div>
-                <div class="text-xs font-bold text-stone-500">${esc(q.prompt)}</div>
+                <div class="text-xs font-bold text-stone-500">${esc(zh ? q.promptZh : q.promptVi)}</div>
                 <div class="font-hanzi text-xl sm:text-2xl font-black text-inkCharcoal leading-relaxed whitespace-pre-line pt-1">${esc(q.display)}</div>
                 <button type="button" data-speak="${esc(q.speak)}" onclick="PoetryAnthologyApp.speakLine(this.dataset.speak)"
                   class="px-3 py-1 rounded-full bg-paperWarm hover:bg-lanternRed hover:text-white border border-bambooLine text-xs font-bold cursor-pointer transition">
@@ -923,7 +931,7 @@
               ${state.arenaAnswered ? `
                 <div class="rounded-2xl p-3.5 border text-xs leading-relaxed ${state.arenaPicked === q.answer ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
                   <div class="font-black mb-1">${state.arenaPicked === q.answer ? (zh ? "✅ 回答正确！+10" : "✅ Chính xác! +10 điểm") : (zh ? `❌ 正确答案：${esc(q.answer)}` : `❌ Đáp án đúng: ${esc(q.answer)}`)}</div>
-                  <div>${esc(q.explain)}</div>
+                  <div>${esc(zh ? q.explainZh : q.explainVi)}</div>
                   <button type="button" data-poem-id="${esc(q.poem.id)}" onclick="PoetryAnthologyApp.openPoem(this.dataset.poemId)" class="mt-2 inline-block underline font-extrabold text-lanternRed cursor-pointer">
                     📖 ${zh ? `精读《${esc(q.poem.title)}》→` : `Xem trọn bài 《${esc(q.poem.title)}》 →`}
                   </button>
