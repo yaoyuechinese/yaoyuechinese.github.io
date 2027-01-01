@@ -44,6 +44,11 @@
   <script src="./exams/hsk79_04.js"></script>
   <script src="./exams/hsk79_05.js"></script>
   <script src="./exams/hsk79_06.js"></script>
+  <script src="./exams/hsk79_07.js?v=20261231"></script>
+  <script src="./exams/hsk79_08.js?v=20261231"></script>
+  <script src="./exams/hsk79_09.js?v=20261231"></script>
+  <script src="./exams/hsk79_10.js?v=20261231"></script>
+  <script src="./exams/hsk79_11.js?v=20261231"></script>
   <script src="./culture_articles.js"></script>
   <script src="./capstone_chinese_data.js?v=20261231"></script>
   <script src="./capstone_chinese_app.js?v=20261231"></script>
@@ -17772,7 +17777,37 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         : [];
     }
 
-    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06()];
+    function getEmbeddedHsk79Mock07() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_07)
+        ? window.EMBEDDED_HSK79_MOCK_07.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock08() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_08)
+        ? window.EMBEDDED_HSK79_MOCK_08.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock09() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_09)
+        ? window.EMBEDDED_HSK79_MOCK_09.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock10() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_10)
+        ? window.EMBEDDED_HSK79_MOCK_10.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    function getEmbeddedHsk79Mock11() {
+      return Array.isArray(window.EMBEDDED_HSK79_MOCK_11)
+        ? window.EMBEDDED_HSK79_MOCK_11.map(normalizeExamRowAssets)
+        : [];
+    }
+
+    let allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06(), ...getEmbeddedHsk79Mock07(), ...getEmbeddedHsk79Mock08(), ...getEmbeddedHsk79Mock09(), ...getEmbeddedHsk79Mock10(), ...getEmbeddedHsk79Mock11()];
     let selectedExamLevelFilter = "ALL";
     let examConfig = {
       examSheetGid: "944313443",
@@ -17968,7 +18003,12 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
             ...(!seenExamIds.has("HSK79_MOCK_03") ? getEmbeddedHsk79Mock03() : []),
             ...(!seenExamIds.has("HSK79_MOCK_04") ? getEmbeddedHsk79Mock04() : []),
             ...(!seenExamIds.has("HSK79_MOCK_05") ? getEmbeddedHsk79Mock05() : []),
-            ...(!seenExamIds.has("HSK79_MOCK_06") ? getEmbeddedHsk79Mock06() : [])
+            ...(!seenExamIds.has("HSK79_MOCK_06") ? getEmbeddedHsk79Mock06() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_07") ? getEmbeddedHsk79Mock07() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_08") ? getEmbeddedHsk79Mock08() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_09") ? getEmbeddedHsk79Mock09() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_10") ? getEmbeddedHsk79Mock10() : []),
+            ...(!seenExamIds.has("HSK79_MOCK_11") ? getEmbeddedHsk79Mock11() : [])
           ];
           const fallbackHsk1 = [
             ...(!seenExamIds.has("HSK1_MOCK_02") ? getEmbeddedHsk1Mock02() : []),
@@ -18021,7 +18061,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         }
         throw new Error("Fallback to embedded sample");
       } catch (e) {
-        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06()];
+        allExamQuestions = [...getEmbeddedHsk1Mock02(), ...getEmbeddedHsk1Mock03(), ...EMBEDDED_HSK2_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk2Mock02(), ...getEmbeddedHsk2Mock03(), ...EMBEDDED_HSK3_SAMPLE.map(normalizeExamRowAssets), ...getEmbeddedHsk3Mock02(), ...getEmbeddedHsk3Mock03(), ...getEmbeddedHsk4Sample01(), ...getEmbeddedHsk4Mock02(), ...getEmbeddedHsk4Mock03(), ...getEmbeddedHsk5Sample01(), ...getEmbeddedHsk5Mock02(), ...getEmbeddedHsk5Mock03(), ...getEmbeddedHsk6Sample01(), ...getEmbeddedHsk6Mock02(), ...getEmbeddedHsk6Mock04(), ...EMBEDDED_HSK79_SAMPLE, ...getEmbeddedHsk79Mock02(), ...getEmbeddedHsk79Mock03(), ...getEmbeddedHsk79Mock04(), ...getEmbeddedHsk79Mock05(), ...getEmbeddedHsk79Mock06(), ...getEmbeddedHsk79Mock07(), ...getEmbeddedHsk79Mock08(), ...getEmbeddedHsk79Mock09(), ...getEmbeddedHsk79Mock10(), ...getEmbeddedHsk79Mock11()];
         if (badge && isCurrentUserAdmin()) badge.textContent = `• Đề mẫu chuẩn HSK 7–9 (${allExamQuestions.length} câu)`;
         renderExamLobby();
         renderExamIndexGrid();
@@ -18036,16 +18076,17 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const isAdmin = isCurrentUserAdmin();
       grid.innerHTML = levels.map(lvl => {
         const halls = getExamHallCatalog(lvl);
+        const totalHalls = halls.length;
         const unlockedCount = halls.filter(h => h.unlocked).length;
         const statusText = isAdmin
-          ? (unlockedCount > 0 ? `Mở tạm ${unlockedCount}/10 • Khóa ${10 - unlockedCount}/10` : "Khóa tạm 10/10 • Chờ đề")
+          ? (unlockedCount > 0 ? `Mở tạm ${unlockedCount}/${totalHalls} • Khóa ${Math.max(0, totalHalls - unlockedCount)}/${totalHalls}` : `Khóa tạm ${totalHalls}/${totalHalls} • Chờ đề`)
           : "Mở danh sách đề thi & bắt đầu làm bài";
         return `
           <button onclick="openExamLevelFromIndex('${lvl}')"
             class="scroll-card rounded-2xl p-4 text-left hover:scale-[1.01] transition border-2 border-bambooLine hover:border-lanternRed space-y-2">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-lg bg-lanternRed text-white text-xs font-extrabold">HSK ${lvl}</span>
-              <span class="text-xs font-bold text-goldDark">10 trường thi</span>
+              <span class="text-xs font-bold text-goldDark">${totalHalls} trường thi</span>
             </div>
             <div class="font-extrabold text-base text-inkCharcoal">Phòng Thi HSK ${lvl}</div>
             <div class="text-xs text-stone-600">${statusText}</div>
@@ -18063,7 +18104,7 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       "4": new Set([1, 2, 3]),
       "5": new Set([1, 2, 3]),
       "6": new Set([1, 2, 4]),
-      "7-9": new Set([1, 2, 3, 4, 5, 6])
+      "7-9": new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     };
 
     function extractExamSlotNum(examId) {
@@ -18093,7 +18134,9 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
       const zhLvl = zhMap[lvl] || `${lvl}级`;
       const viLvl = viMap[lvl] || `HSK ${lvl}`;
       const halls = [];
-      for (let i = 1; i <= 10; i++) {
+      const extraSlots = EXAM_EXTRA_UNLOCKED_SLOTS[lvl] ? Array.from(EXAM_EXTRA_UNLOCKED_SLOTS[lvl]) : [];
+      const maxSlots = Math.max(10, ...extraSlots);
+      for (let i = 1; i <= maxSlots; i++) {
         const pad = String(i).padStart(2, "0");
         halls.push({
           slotNum: i,
@@ -20043,21 +20086,23 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         const isTranslationVi = stage.skill.startsWith("Dịch") || cluster.questions.some(qq => qq.Skill === "Dịch");
         const isOrderCluster = cluster.questions.some(qq => qq.Question_Type === "ORDER");
         if (isOrderCluster) {
+          const seqMatch = String(cluster.passage || "").match(/【排序图示】\s*([^\n]+)/);
+          const cleanOrderPassage = String(cluster.passage || "").replace(/【排序图示】[^\n]*\n?/g, "").trim();
+          const seqTokens = seqMatch
+            ? seqMatch[1].split(/\s*(?:→|->|—>)\s*/).map(t => t.trim()).filter(Boolean)
+            : ["62", "63", "64", "E", "65", "66"];
+          const seqBoxesHtml = seqTokens.map((tok, ti) => {
+            const isFixedLetter = /^[A-G]$/i.test(tok);
+            const box = isFixedLetter
+              ? `<span class="px-4 py-2 rounded-lg bg-amber-100 border-2 border-inkCharcoal font-black">${escapeHtml(tok.toUpperCase())}</span>`
+              : `<span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">${escapeHtml(tok)}</span>`;
+            return ti > 0 ? `<span>→</span>${box}` : box;
+          }).join("");
           topContextHtml += `
             <div class="p-4 rounded-2xl bg-paperWarm/90 border border-bambooLine space-y-3 font-hanzi">
-              <div class="${fClass} font-bold text-inkCharcoal leading-relaxed whitespace-pre-line">${escapeHtml(cluster.passage)}</div>
+              <div class="${fClass} font-bold text-inkCharcoal leading-relaxed whitespace-pre-line">${escapeHtml(cleanOrderPassage)}</div>
               <div class="pt-3 border-t border-bambooLine flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-sm font-bold text-inkCharcoal">
-                <span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">62</span>
-                <span>→</span>
-                <span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">63</span>
-                <span>→</span>
-                <span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">64</span>
-                <span>→</span>
-                <span class="px-4 py-2 rounded-lg bg-amber-100 border-2 border-inkCharcoal font-black">E</span>
-                <span>→</span>
-                <span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">65</span>
-                <span>→</span>
-                <span class="px-4 py-2 rounded-lg bg-white border-2 border-inkCharcoal font-mono">66</span>
+                ${seqBoxesHtml}
               </div>
             </div>
           `;
@@ -20244,11 +20289,17 @@ const EMBEDDED_HSK3_SAMPLE = [{"Exam_ID": "HSK3_SAMPLE_01", "Level": "3", "Skill
         let inputControlHtml = "";
 
         if (q.Question_Type === "TFN") {
-          const choices = [
-            { val: "√", key: "A", label: "√" },
-            { val: "×", key: "B", label: "×" },
-            { val: "○", key: "C", label: "○" }
-          ];
+          const hasThirdTfn = Boolean(String(q.Option_C || "").trim());
+          const choices = hasThirdTfn
+            ? [
+                { val: "√", key: "A", label: "√" },
+                { val: "×", key: "B", label: "×" },
+                { val: "○", key: "C", label: "○" }
+              ]
+            : [
+                { val: "√", key: "A", label: "√" },
+                { val: "×", key: "B", label: "×" }
+              ];
           inputControlHtml = `
             <div class="space-y-2 pt-2">
               ${choices.map(c => `
@@ -25862,36 +25913,6 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             </div>
           </div>
 
-          <div class="p-2.5 rounded-2xl bg-amber-50/85 border border-amber-200/90 space-y-1.5 text-[11px]" data-keep-vi="true">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-amber-950">🎭 ${zh ? "5. 陪伴诗人形象" : "5. Nhân vật thi nhân"}</span>
-              <button type="button" onclick="closeSkyPickerPopover(); openCharacterSelectModal({ mode: 'switch' });"
-                class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[10px] font-extrabold text-amber-900 cursor-pointer transition">
-                ${zh ? "预览切换" : "Xem & Đổi"}
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              ${(() => {
-                const curChar = (typeof window.getActiveScholarCharacter === "function") ? window.getActiveScholarCharacter() : "male";
-                const opts = [
-                  { key: "male", icon: "🎋", vi: "Nam Thi Sĩ (书生)", zh: "男书生" },
-                  { key: "female", icon: "🌸", vi: "Nữ Thi Nhân (才女)", zh: "女才女" }
-                ];
-                return opts.map(o => `
-                  <button type="button" onclick="saveScholarCharacterChoice('${o.key}', false)"
-                    class="py-1.5 px-2 rounded-xl text-[10.5px] font-extrabold border transition cursor-pointer flex items-center justify-center gap-1 ${
-                      curChar === o.key
-                        ? (o.key === "female" ? "bg-rose-600 text-white border-rose-600 shadow-xs" : "bg-[#059669] text-white border-[#059669] shadow-xs")
-                        : "bg-white hover:bg-paperWarm text-inkCharcoal border-bambooLine"
-                    }">
-                    <span>${o.icon}</span>
-                    <span class="truncate">${zh ? o.zh : o.vi}</span>
-                  </button>
-                `).join("");
-              })()}
-            </div>
-          </div>
-
           <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-950 leading-relaxed space-y-1" data-keep-vi="true">
             <div>
               <b>🎭 ${zh ? "当前活动：" : "Hoạt cảnh hiện tại:"}</b>
@@ -26674,6 +26695,467 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
             ctx.stroke();
           }
         });
+
+        ctx.restore();
+      }
+
+      function drawPoetThatchedCottage(phase, wx) {
+        if (W < 360 || H < 360) return;
+        const isNight = phase === "night";
+        const isAfternoon = phase === "afternoon";
+        const isMorning = phase === "morning";
+        const season = resolveActiveSeason();
+        const riverCond = getRiverCondition(wx, season);
+        const snowy = wx === "snow" || wx === "blizzard" || wx === "sleet" || riverCond === "frozen";
+        const isRain = wx === "rain" || wx === "heavy_rain";
+        const isStorm = wx === "heavy_rain" || wx === "blizzard";
+        const isCloudy = wx === "cloudy";
+        const isFemale = typeof window.getActiveScholarCharacter === "function" && window.getActiveScholarCharacter() === "female";
+
+        // Căn sát góc dưới bên phải (nền đất phẳng tự nhiên ở tiền cảnh, khuất êm 1 phần ra mép phải)
+        const s = Math.max(0.76, Math.min(1.16, W / 1280));
+        const lampOn = isNight || isAfternoon || isStorm || isRain;
+        const lampStrength = isNight ? 1.0 : isStorm ? 0.88 : isAfternoon ? 0.72 : isRain ? 0.6 : 0;
+        const lampFlicker = lampOn ? (0.94 + 0.06 * Math.sin(tick * 3.1 + 0.7)) : 1;
+        const windForce = isStorm ? 2.1 : isRain ? 1.25 : 0.6;
+        const sway = Math.sin(tick * (isStorm ? 2.5 : 1.15));
+
+        // Bảng sắc độ thủy mặc đồng nhất với bối cảnh nền & mái đình bên trái
+        const silTop = snowy
+          ? (wx === "blizzard" ? "#1e293b" : "#334155")
+          : isNight ? "#042f26"
+          : isAfternoon ? "#432818"
+          : (isRain || isCloudy) ? "#233630"
+          : season === "autumn" ? "#3b2716"
+          : "#1e3f28";
+        const silMid = snowy
+          ? "#172334"
+          : isNight ? "#021e19"
+          : isAfternoon ? "#2b1910"
+          : (isRain || isCloudy) ? "#162420"
+          : season === "autumn" ? "#281a0f"
+          : "#142c1c";
+        const silDark = snowy
+          ? "#0d1626"
+          : isNight ? "#011310"
+          : isAfternoon ? "#1a0f0a"
+          : (isRain || isCloudy) ? "#0d1714"
+          : "#0b1a10";
+        const roofTint = snowy
+          ? (isNight ? "#243247" : "#3b4c63")
+          : isNight ? "#062a22"
+          : isAfternoon ? "#4d2b16"
+          : season === "autumn" ? "#452913"
+          : (isRain || isCloudy) ? "#1f3028"
+          : "#25442b";
+        const rimCol = snowy
+          ? "rgba(248, 250, 252, 0.90)"
+          : isNight ? "rgba(254, 240, 138, 0.22)"
+          : isAfternoon ? "rgba(253, 186, 116, 0.44)"
+          : isRain ? "rgba(186, 230, 253, 0.26)"
+          : "rgba(254, 249, 195, 0.30)";
+
+        ctx.save();
+        ctx.translate(W, H);
+        ctx.scale(s, s);
+
+        // 1. Quầng sáng ấm cực dịu phía sau mái hiên khi lên đèn
+        if (lampOn && lampStrength > 0) {
+          const glowR = 165 * lampFlicker;
+          const aura = ctx.createRadialGradient(-95, -52, 12, -95, -52, glowR);
+          aura.addColorStop(0, `rgba(254, 240, 138, ${(0.20 * lampStrength).toFixed(3)})`);
+          aura.addColorStop(0.45, `rgba(251, 146, 60, ${(0.08 * lampStrength).toFixed(3)})`);
+          aura.addColorStop(1, "rgba(2, 44, 34, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(-95, -52, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Bóng đổ mềm nhẹ dưới chân hiên trên nền cỏ sẵn có (không dựng mỏm đá)
+        const footShadow = ctx.createRadialGradient(-95, 2, 18, -95, 2, 165);
+        footShadow.addColorStop(0, "rgba(1, 16, 12, 0.45)");
+        footShadow.addColorStop(0.65, "rgba(1, 16, 12, 0.16)");
+        footShadow.addColorStop(1, "rgba(1, 16, 12, 0)");
+        ctx.fillStyle = footShadow;
+        ctx.beginPath();
+        ctx.ellipse(-95, 2, 165, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Cành cây thủy mặc mọc trực tiếp từ nền đất bên góc trái mái nhà (đổi theo mùa & Nam/Nữ thi nhân)
+        ctx.save();
+        ctx.translate(-174, 4);
+        if (!isFemale && (season === "summer" || season === "spring")) {
+          // Vài thân trúc thanh cao dáng thủy mặc khẽ lay
+          ctx.lineCap = "round";
+          [[-18, -126, 2.8], [-5, -152, 3.2], [7, -112, 2.2]].forEach(([bx, bh, bw], idx) => {
+            const bend = sway * (2.4 + idx * 0.7);
+            ctx.strokeStyle = silDark;
+            ctx.lineWidth = bw;
+            ctx.beginPath();
+            ctx.moveTo(bx, 6);
+            ctx.quadraticCurveTo(bx + bend * 0.45, bh * 0.55, bx + bend, bh);
+            ctx.stroke();
+            // Lá trúc chữ "个" thanh thoát
+            ctx.fillStyle = silMid;
+            [0.72, 0.86, 0.98].forEach((f, li) => {
+              const lx = bx + bend * f;
+              const ly = bh * f;
+              const dir = (li + idx) % 2 === 0 ? 1 : -1;
+              ctx.beginPath();
+              ctx.ellipse(lx + dir * 9, ly + 2, 11, 2.1, dir * 0.36, 0, Math.PI * 2);
+              ctx.ellipse(lx + dir * 5, ly + 7, 8.5, 1.8, dir * 0.72, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          });
+        } else {
+          // Cành cổ thụ / mai / liễu uốn cong duyên dáng kiểu thủy mặc
+          ctx.strokeStyle = silDark;
+          ctx.lineCap = "round";
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.quadraticCurveTo(-18, -60, 16 + sway * 1.4, -134);
+          ctx.stroke();
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-7, -70);
+          ctx.quadraticCurveTo(-36, -94, -60 + sway * 2.0, -98);
+          ctx.moveTo(4, -104);
+          ctx.quadraticCurveTo(26, -120, 46 + sway * 1.5, -114);
+          ctx.stroke();
+
+          // Tán lá thủy mặc xếp lớp mềm (đồng bộ tán tùng bên góc trái)
+          const leafFill = snowy
+            ? "rgba(26, 48, 56, 0.88)"
+            : season === "autumn"
+              ? (isNight ? "rgba(120, 42, 16, 0.82)" : "rgba(180, 83, 9, 0.75)")
+              : (season === "spring" || isFemale)
+                ? (isNight ? "rgba(76, 24, 52, 0.78)" : "rgba(157, 23, 77, 0.42)")
+                : (isNight ? "rgba(3, 35, 28, 0.9)" : "rgba(20, 62, 38, 0.86)");
+          [[-54, -98, 22, 7.5], [-30, -102, 24, 8], [-4, -124, 26, 8.5], [22, -132, 24, 8], [42, -114, 20, 7]].forEach(([lx, ly, rx, ry]) => {
+            ctx.fillStyle = leafFill;
+            ctx.beginPath();
+            ctx.ellipse(lx + sway * 1.6, ly, rx, ry, -0.07, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.save();
+            ctx.fillStyle = snowy ? "rgba(248, 250, 252, 0.82)" : rimCol;
+            ctx.globalAlpha = snowy ? 0.95 : 0.45;
+            ctx.beginPath();
+            ctx.ellipse(lx + sway * 1.6, ly - ry * 0.36, rx * 0.72, ry * (snowy ? 0.52 : 0.36), -0.07, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+          // Chấm hoa mai / đào nở mảnh
+          if (snowy || season === "spring" || isFemale) {
+            ctx.fillStyle = isNight ? "rgba(251, 113, 133, 0.85)" : "rgba(244, 63, 94, 0.82)";
+            [[-48, -96], [-24, -100], [-6, -120], [18, -130], [38, -112], [4, -110]].forEach(([px, py]) => {
+              ctx.beginPath();
+              ctx.arc(px + sway * 1.6, py, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+        }
+        ctx.restore();
+
+        // 4. Hàng rào tre thấp chạy ngang trên nền đất bên trái nhà (gọn, thanh mảnh)
+        ctx.strokeStyle = silDark;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let fx = -238; fx <= -172; fx += 16) {
+          ctx.moveTo(fx, 4);
+          ctx.lineTo(fx, -20);
+        }
+        ctx.moveTo(-244, -14); ctx.lineTo(-168, -14);
+        ctx.moveTo(-244, -6); ctx.lineTo(-168, -6);
+        ctx.stroke();
+
+        // 5. Ống khói nhà tranh kiểu cổ (nhô cao thanh thoát trên sống mái + chụp ngói nhỏ che mưa) + Dải khói bếp uốn lượn liền mạch
+        ctx.fillStyle = silMid;
+        ctx.beginPath();
+        ctx.moveTo(-54, -144);
+        ctx.lineTo(-49, -198);
+        ctx.lineTo(-33, -198);
+        ctx.lineTo(-28, -144);
+        ctx.closePath();
+        ctx.fill();
+        // Gờ cổ ống khói & chụp mái ngói nhỏ che mưa (đặc trưng nhà cổ Á Đông)
+        ctx.fillStyle = silDark;
+        ctx.fillRect(-51, -199, 20, 3);
+        ctx.beginPath();
+        ctx.moveTo(-56, -203);
+        ctx.quadraticCurveTo(-41, -213, -26, -203);
+        ctx.quadraticCurveTo(-41, -205, -56, -203);
+        ctx.closePath();
+        ctx.fill();
+        // Hai trụ nhỏ đỡ chụp ống khói
+        ctx.fillRect(-48, -204, 2.2, 6);
+        ctx.fillRect(-36, -204, 2.2, 6);
+        if (snowy) {
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.9)";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-54, -204);
+          ctx.quadraticCurveTo(-41, -213, -28, -204);
+          ctx.stroke();
+        }
+
+        // Dải khói bếp uốn lượn mềm như nét mây thủy mặc bay hướng lên bầu trời (không bị cắt mép phải)
+        const smokeOp = snowy ? 0.30 : isNight ? 0.22 : (isMorning || isAfternoon) ? 0.25 : isRain ? 0.14 : 0.19;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let r = 0; r < 2; r++) {
+          const ph = tick * 0.85 + r * 2.1;
+          const driftL = -16 - 14 * windForce;
+          const sg = ctx.createLinearGradient(-41, -206, -41 + driftL, -304);
+          const colRgb = isAfternoon ? "254, 215, 170" : "226, 232, 240";
+          sg.addColorStop(0, `rgba(${colRgb}, ${(smokeOp * (r === 0 ? 0.9 : 0.55)).toFixed(3)})`);
+          sg.addColorStop(0.55, `rgba(${colRgb}, ${(smokeOp * 0.42).toFixed(3)})`);
+          sg.addColorStop(1, `rgba(${colRgb}, 0)`);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = r === 0 ? 6.2 : 11.5;
+          ctx.beginPath();
+          ctx.moveTo(-41 + (r === 0 ? -1 : 1), -206);
+          ctx.bezierCurveTo(
+            -41 - 10 * windForce + Math.sin(ph) * 9, -232,
+            -41 + 6 * windForce - Math.cos(ph * 0.85) * 12, -264,
+            -41 + driftL + Math.sin(ph * 0.7) * 14, -302
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 6. Thân nhà gỗ & hiên trước đặt trực tiếp trên nền đất phẳng góc dưới phải
+        const wallGrad = ctx.createLinearGradient(0, -94, 0, 8);
+        wallGrad.addColorStop(0, silMid);
+        wallGrad.addColorStop(1, silDark);
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(-146, -92, 172, 100);
+
+        // Bóng đổ mềm dưới mái tranh lên phần tường trên
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.fillRect(-146, -92, 172, 16);
+
+        // Nền bậc hiên gỗ thấp + cột hiên & lan can gỗ cổ (美人靠)
+        ctx.fillStyle = silDark;
+        ctx.fillRect(-166, -12, 192, 16);   // Sàn bậc hiên sát đất
+        ctx.fillRect(-160, -84, 5.5, 86);   // Cột hiên ngoài bên trái
+        ctx.fillRect(-144, -88, 4.5, 90);   // Cột góc tường
+        ctx.fillRect(-28, -88, 4.5, 90);    // Cột giữa
+        // Lan can gỗ mảnh
+        ctx.strokeStyle = silDark;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-160, -28); ctx.lineTo(-144, -28);
+        ctx.moveTo(-152, -28); ctx.lineTo(-152, -12);
+        ctx.stroke();
+
+        // 7. Cửa sổ cổ phát sáng đèn dầu đa lớp + Cửa chớp gỗ chống mở (支摘窗)
+        if (isFemale) {
+          // Nhà Nữ Thi Nhân: Cửa sổ tròn Nguyệt Môn (月窗) duyên dáng với ánh đèn ấm đa lớp & bóng nhánh mai bên trong
+          const wx0 = -86, wy0 = -50, wr = 20;
+          if (lampOn) {
+            // Ánh sáng hắt xuống sàn hiên gỗ
+            const spill = ctx.createRadialGradient(wx0, -14, 4, wx0, -14, 48);
+            spill.addColorStop(0, `rgba(253, 224, 118, ${(0.24 * lampStrength * lampFlicker).toFixed(3)})`);
+            spill.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.fillStyle = spill;
+            ctx.beginPath();
+            ctx.ellipse(wx0, -12, 46, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Nền giấy cửa sổ với sắc độ ấm tự nhiên (sáng ấm ở lõi, trầm dần ra viền)
+          if (lampOn) {
+            const wg = ctx.createRadialGradient(wx0, wy0 + 4, 2, wx0, wy0, wr);
+            wg.addColorStop(0, `rgba(254, 249, 195, ${(0.95 * lampStrength * lampFlicker).toFixed(2)})`);
+            wg.addColorStop(0.58, `rgba(251, 191, 36, ${(0.78 * lampStrength).toFixed(2)})`);
+            wg.addColorStop(1, `rgba(180, 83, 9, ${(0.55 * lampStrength).toFixed(2)})`);
+            ctx.fillStyle = wg;
+          } else {
+            ctx.fillStyle = isMorning ? "rgba(186, 230, 253, 0.30)" : "rgba(148, 163, 184, 0.18)";
+          }
+          ctx.beginPath();
+          ctx.arc(wx0, wy0, wr, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bóng mờ nhành hoa nhỏ in trên nền giấy cửa sổ khi bật đèn
+          if (lampOn) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(wx0, wy0, wr - 1, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.strokeStyle = "rgba(120, 53, 15, 0.32)";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(wx0 + 16, wy0 + 14);
+            ctx.quadraticCurveTo(wx0 + 4, wy0 + 2, wx0 - 8, wy0 - 6);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Khung gỗ tròn & hoa văn song cửa thanh mảnh
+          ctx.strokeStyle = silDark;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(wx0, wy0, wr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(wx0, wy0 - wr); ctx.lineTo(wx0, wy0 + wr);
+          ctx.moveTo(wx0 - wr, wy0); ctx.lineTo(wx0 + wr, wy0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(wx0, wy0, wr * 0.52, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          // Nhà Nam Thi Sĩ: Cửa sổ gỗ cổ có cánh chớp chống mở lên (支摘窗) + ánh đèn dầu ấm hắt xuống hiên
+          const wx0 = -114, wy0 = -68, ww = 50, wh = 32;
+          if (lampOn) {
+            const spill = ctx.createRadialGradient(wx0 + ww / 2, -14, 4, wx0 + ww / 2, -14, 52);
+            spill.addColorStop(0, `rgba(253, 224, 118, ${(0.24 * lampStrength * lampFlicker).toFixed(3)})`);
+            spill.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.fillStyle = spill;
+            ctx.beginPath();
+            ctx.ellipse(wx0 + ww / 2, -12, 50, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const wg = ctx.createRadialGradient(wx0 + ww / 2, wy0 + wh * 0.65, 3, wx0 + ww / 2, wy0 + wh / 2, 34);
+            wg.addColorStop(0, `rgba(254, 249, 195, ${(0.95 * lampStrength * lampFlicker).toFixed(2)})`);
+            wg.addColorStop(0.55, `rgba(251, 191, 36, ${(0.76 * lampStrength).toFixed(2)})`);
+            wg.addColorStop(1, `rgba(180, 83, 9, ${(0.52 * lampStrength).toFixed(2)})`);
+            ctx.fillStyle = wg;
+          } else {
+            ctx.fillStyle = isMorning ? "rgba(186, 230, 253, 0.30)" : "rgba(148, 163, 184, 0.18)";
+          }
+          ctx.fillRect(wx0, wy0, ww, wh);
+
+          // Khung cửa & song gỗ mảnh (kiểu 3 ô × 2 hàng cổ điển)
+          ctx.strokeStyle = silDark;
+          ctx.lineWidth = 2.6;
+          ctx.strokeRect(wx0, wy0, ww, wh);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(wx0 + 16.5, wy0); ctx.lineTo(wx0 + 16.5, wy0 + wh);
+          ctx.moveTo(wx0 + 33.5, wy0); ctx.lineTo(wx0 + 33.5, wy0 + wh);
+          ctx.moveTo(wx0, wy0 + 16); ctx.lineTo(wx0 + ww, wy0 + 16);
+          ctx.stroke();
+
+          // Bệ cửa sổ + cánh cửa gỗ chống mở nghiêng nhẹ phía trên
+          ctx.fillStyle = silDark;
+          ctx.fillRect(wx0 - 4, wy0 + wh, ww + 8, 3.8);
+          ctx.beginPath();
+          ctx.moveTo(wx0 - 2, wy0);
+          ctx.lineTo(wx0 + ww + 2, wy0);
+          ctx.lineTo(wx0 + ww - 5, wy0 - 9);
+          ctx.lineTo(wx0 - 9, wy0 - 9);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 8. Mái nhà lá cổ uốn cong mềm 2 tầng (dáng mái tranh cổ điển)
+        const roofGrad = ctx.createLinearGradient(0, -172, 0, -76);
+        roofGrad.addColorStop(0, roofTint);
+        roofGrad.addColorStop(0.65, silMid);
+        roofGrad.addColorStop(1, silDark);
+        ctx.fillStyle = roofGrad;
+        ctx.beginPath();
+        // Đuôi mái trái vươn dài cong mềm hơi hếch nhẹ -> dốc cong lên đỉnh sống mái -> chạy êm sang mép phải
+        ctx.moveTo(-204, -78);
+        ctx.quadraticCurveTo(-152, -100, -108, -140);
+        ctx.quadraticCurveTo(-78, -161, -52, -163);
+        ctx.quadraticCurveTo(-12, -164, 28, -161);
+        ctx.lineTo(28, -82);
+        ctx.quadraticCurveTo(-48, -88, -118, -84);
+        ctx.quadraticCurveTo(-166, -82, -204, -78);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lớp mái tranh xếp tầng (2 đường uốn lượn mềm tạo độ dày mái lá rơm)
+        ctx.strokeStyle = silDark;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-200, -79);
+        ctx.quadraticCurveTo(-172, -75, -146, -81);
+        ctx.quadraticCurveTo(-116, -76, -86, -82);
+        ctx.quadraticCurveTo(-46, -77, 26, -83);
+        ctx.stroke();
+
+        ctx.strokeStyle = isNight ? "rgba(0, 0, 0, 0.35)" : "rgba(15, 23, 42, 0.22)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-168, -102);
+        ctx.quadraticCurveTo(-96, -110, 26, -104);
+        ctx.moveTo(-136, -126);
+        ctx.quadraticCurveTo(-76, -134, 26, -128);
+        ctx.stroke();
+
+        // Viền ánh sáng dịu hoặc lớp tuyết trắng phủ dày mềm mại dọc mái lá cong
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = snowy ? 5.6 : 1.7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-198, -80);
+        ctx.quadraticCurveTo(-148, -102, -106, -141);
+        ctx.quadraticCurveTo(-77, -161, -52, -163);
+        ctx.quadraticCurveTo(-12, -164, 26, -161);
+        ctx.stroke();
+
+        // Vài giọt mưa mảnh rơi từ mép mái hiên khi trời mưa
+        if (isRain) {
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.34)";
+          ctx.lineWidth = 1.0;
+          for (let d = 0; d < 4; d++) {
+            const dp = (tick * 1.45 + d * 0.25) % 1;
+            const dx = -188 + d * 46;
+            ctx.beginPath();
+            ctx.moveTo(dx, -77 + dp * 32);
+            ctx.lineTo(dx - 1.5, -69 + dp * 32);
+            ctx.stroke();
+          }
+        }
+
+        // 9. Lồng đèn cổ treo đầu mái hiên trái (3 lớp phát sáng hệt lồng đèn mái đình bên trái!)
+        ctx.save();
+        ctx.translate(-174, -80);
+        ctx.rotate(sway * (isStorm ? 0.2 : 0.065));
+        ctx.strokeStyle = lampOn ? "rgba(253, 230, 138, 0.72)" : silDark;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(0, 13);
+        ctx.stroke();
+        const lanBody = isFemale
+          ? (lampOn ? "#e11d48" : "#881337")
+          : (lampOn ? "#d97706" : "#78350f");
+        if (lampOn) {
+          const lg = ctx.createRadialGradient(0, 20, 2, 0, 20, 36 * lampFlicker);
+          lg.addColorStop(0, isFemale ? `rgba(251, 113, 133, ${(0.52 * lampStrength).toFixed(2)})` : `rgba(251, 191, 36, ${(0.55 * lampStrength).toFixed(2)})`);
+          lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(0, 20, 36 * lampFlicker, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = lanBody;
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 5.2, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (lampOn) {
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.ellipse(0, 20, 2.0, 4.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Nắp + tua rua nhỏ dưới đèn lồng
+        ctx.fillStyle = silDark;
+        ctx.fillRect(-3.6, 12.2, 7.2, 2.0);
+        ctx.fillRect(-3.0, 26.8, 6.0, 1.8);
+        ctx.strokeStyle = lanBody;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(0, 28.5); ctx.lineTo(0, 34);
+        ctx.stroke();
+        ctx.restore();
 
         ctx.restore();
       }
@@ -28959,6 +29441,7 @@ window.ygHandleExpiredServerSession = ygHandleExpiredServerSession;
         } else {
           drawWeatherScholarScene(phase, wx);
         }
+        drawPoetThatchedCottage(phase, wx);
         if (!particlesOff) {
           const curSeason = resolveActiveSeason();
           const leafColor = curSeason === "spring" ? "rgba(244, 114, 182, 0.68)"
